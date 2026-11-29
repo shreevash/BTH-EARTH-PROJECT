@@ -1,0 +1,2 @@
+# BTH-EARTH-PROJECT
+BEYOND THE HORIZON: FINDING PEACE — Fresh Unity HDRP PC-first game development.
