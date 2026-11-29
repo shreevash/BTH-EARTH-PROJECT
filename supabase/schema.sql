@@ -27,7 +27,7 @@ create index if not exists submissions_user_created_idx on public.submissions(us
 create index if not exists submissions_status_created_idx on public.submissions(status, created_at desc);
 
 create or replace function public.is_bth_reviewer()
-returns boolean language sql stable security definer set search_path = public
+returns boolean language sql stable security invoker set search_path = public
 as $$ select exists (select 1 from public.user_roles where user_id = auth.uid() and role in ('admin','reviewer')); $$;
 
 alter table public.user_roles enable row level security;
