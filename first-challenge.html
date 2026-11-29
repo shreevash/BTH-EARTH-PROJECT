@@ -4,39 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eeeade">
-  <meta name="description" content="BTH First Public Challenge: imagine an original, historically inspired 18th-century village street.">
-  <title>First Public Challenge — BTH</title>
+  <meta name="description" content="Join BTH Challenge 001: create a small, original 18th-century-inspired village scene.">
+  <title>First Challenge — BTH</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <style>
-    .challenge-hero{padding:76px max(8vw,25px) 68px;background:#e7e4d8;border-bottom:1px solid var(--line)}
-    .challenge-hero h1{font-size:clamp(52px,8vw,104px);margin:28px 0 20px;line-height:.98}
-    .challenge-hero .intro{max-width:690px;color:#626b60;font:clamp(18px,2vw,22px)/1.65 var(--serif)}
-    .challenge-state{display:inline-flex;align-items:center;gap:10px;margin-top:28px;padding:10px 13px;border:1px solid rgba(163,111,76,.45);font:9px var(--mono);letter-spacing:1px;color:#79573f}
-    .challenge-state:before{content:"";width:7px;height:7px;border-radius:50%;background:#a36f4c}
-    .challenge-wrap{max-width:1050px;margin:auto;padding:68px 28px 100px}
-    .challenge-grid{display:grid;grid-template-columns:1fr 270px;gap:65px}
-    .challenge-main h2{font-size:32px;margin:0 0 15px}
-    .challenge-main p,.challenge-main li{font-size:13px;line-height:1.9;color:#5e685c}
-    .challenge-main section{padding:0 0 30px;margin:0 0 30px;border-bottom:1px solid var(--line)}
-    .challenge-main ul{padding-left:20px}
-    .challenge-side{align-self:start;background:#e7e4d8;padding:25px 23px;border-top:2px solid var(--copper)}
-    .challenge-side h3{font-size:24px;margin:0 0 15px}
-    .challenge-side p{font-size:12px;line-height:1.8;color:#626b60}
-    .challenge-side .side-label{font:9px var(--mono);letter-spacing:1px;color:var(--copper)}
-    .challenge-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:25px}
-    .challenge-step{padding:18px;background:#e7e4d8}
-    .challenge-step span{font:9px var(--mono);color:var(--copper)}
-    .challenge-step h3{font-size:20px;margin:9px 0}
-    .challenge-step p{font-size:11px;line-height:1.7;color:#626b60;margin:0}
-    .challenge-actions{display:flex;gap:24px;flex-wrap:wrap;margin-top:26px}
-    .challenge-footer{background:var(--green);color:var(--paper);padding:48px 25px;text-align:center}
-    .challenge-footer h2{font-size:clamp(30px,5vw,48px);margin:0 0 12px}
-    .challenge-footer p{font-size:12px;color:#d0d6c9;margin-bottom:24px}
+    .challenge-hero{padding:70px max(8vw,25px) 60px;background:#e7e4d8;border-bottom:1px solid var(--line)}
+    .challenge-hero h1{font-size:clamp(48px,8vw,96px);margin:25px 0 18px;line-height:1}
+    .challenge-hero .intro{max-width:700px;color:#626b60;font:clamp(18px,2vw,22px)/1.65 var(--serif)}
+    .challenge-state{display:inline-flex;align-items:center;gap:10px;margin-top:25px;padding:11px 14px;border:1px solid rgba(163,111,76,.45);font:10px var(--mono);letter-spacing:.7px;color:#79573f}
+    .challenge-state:before{content:"";width:8px;height:8px;border-radius:50%;background:#a36f4c}
+    .challenge-wrap{max-width:1050px;margin:auto;padding:55px 28px 85px}
+    .challenge-grid{display:grid;grid-template-columns:1fr 270px;gap:55px}
+    .challenge-main h2{font-size:30px;margin:0 0 12px}
+    .challenge-main p,.challenge-main li{font-size:14px;line-height:1.8;color:#5e685c}
+    .challenge-main section{padding:0 0 26px;margin:0 0 26px;border-bottom:1px solid var(--line)}
+    .challenge-main ul{padding-left:21px}
+    .challenge-main li{padding:3px 0}
+    .challenge-side{align-self:start;background:#e7e4d8;padding:23px;border-top:2px solid var(--copper)}
+    .challenge-side h3{font-size:24px;margin:0 0 12px}
+    .challenge-side p{font-size:13px;line-height:1.75;color:#626b60}
+    .challenge-side .side-label{font:10px var(--mono);letter-spacing:1px;color:var(--copper)}
+    .simple-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+    .simple-step{padding:17px;background:#e7e4d8}
+    .simple-step span{font:10px var(--mono);color:var(--copper)}
+    .simple-step h3{font-size:19px;margin:8px 0}
+    .simple-step p{font-size:12px;line-height:1.7;margin:0}
+    .challenge-actions{display:flex;gap:22px;flex-wrap:wrap;margin-top:25px}
+    .challenge-footer{background:var(--green);color:var(--paper);padding:45px 25px;text-align:center}
+    .challenge-footer h2{font-size:clamp(28px,5vw,46px);margin:0 0 12px}
+    .challenge-footer p{font-size:13px;color:#d0d6c9;margin-bottom:22px}
     .challenge-footer .underlined-link{color:var(--paper);border-color:var(--paper)}
-    @media(max-width:700px){.challenge-hero{padding:55px 23px 48px}.challenge-wrap{padding:42px 23px 70px}.challenge-grid{grid-template-columns:1fr;gap:30px}.challenge-steps{grid-template-columns:1fr}.challenge-side{max-width:none}}
+    @media(max-width:700px){.challenge-hero{padding:48px 23px}.challenge-wrap{padding:38px 23px 60px}.challenge-grid{grid-template-columns:1fr;gap:25px}.simple-steps{grid-template-columns:1fr}.challenge-side{max-width:none}}
   </style>
 </head>
 <body>
@@ -50,78 +51,79 @@
   </header>
   <main>
     <section class="challenge-hero">
-      <p class="eyebrow">BTH / PUBLIC CHALLENGE 001</p>
-      <h1>Build the<br><em>18th-century world.</em></h1>
-      <p class="intro">Imagine one small street in a living historical world. Give it a sense of place through its buildings, materials, objects, light and everyday details.</p>
-      <div class="challenge-state">PREPARATION IN PROGRESS · SUBMISSIONS NOT YET OPEN</div>
+      <p class="eyebrow">BTH / CHALLENGE 001</p>
+      <h1>Create a<br><em>village street.</em></h1>
+      <p class="intro">Help us imagine a village from the 18th century. Create one small part of it—such as a house, a street, a shop or a complete street scene.</p>
+      <div class="challenge-state">COMING SOON · UPLOADS ARE NOT OPEN YET</div>
     </section>
     <div class="challenge-wrap">
       <div class="challenge-grid">
         <div class="challenge-main">
           <section>
-            <p class="eyebrow">THE BRIEF / 01</p>
-            <h2>A village street with a story.</h2>
-            <p>Create an original visual interpretation of a fictional village street inspired by the 18th century. It might sit beside a river, near a market square, along a forest road or at the edge of a larger settlement. The place should feel believable and thoughtfully designed—not like a collection of unrelated assets.</p>
-            <p>Use historical references to guide architecture, clothing, tools, signs, surfaces and daily life. The setting is fictional, so you can invent its identity while being respectful and clear about any real-world references.</p>
+            <p class="eyebrow">01 / YOUR TASK</p>
+            <h2>What do I have to make?</h2>
+            <p>Make an original design for a fictional village street inspired by the 18th century. You can include houses, shops, a market, a river, trees, roads, people or everyday objects.</p>
+            <p><strong>Keep it small and do it well.</strong> You do not need to build a whole village or a complete game. One well-made house or one small street scene is enough for this challenge.</p>
           </section>
           <section>
-            <p class="eyebrow">WHAT TO CREATE / 02</p>
-            <h2>Choose a format.</h2>
+            <p class="eyebrow">02 / PICK ONE WAY TO TAKE PART</p>
+            <h2>What can I submit?</h2>
             <ul>
-              <li><strong>Concept artist:</strong> one to three original images showing the street, mood, layout or key details.</li>
-              <li><strong>3D artist:</strong> one original environment asset, building or small street scene. GLB/GLTF is preferred where practical.</li>
-              <li><strong>Worldbuilder:</strong> a PDF design board with a layout, reference notes, materials and a short explanation.</li>
+              <li><strong>Drawing or concept art:</strong> 1–3 pictures of your idea.</li>
+              <li><strong>3D model:</strong> one house, shop, object or small street scene.</li>
+              <li><strong>Design document:</strong> a PDF with your drawing, layout and a short explanation.</li>
             </ul>
-            <p>You do not need to complete a huge environment. A carefully made small section is better than an unfinished large scene.</p>
+            <p>Beginners are welcome. You can use the tools you already know.</p>
           </section>
           <section>
-            <p class="eyebrow">QUALITY CHECK / 03</p>
-            <h2>What we will look for.</h2>
+            <p class="eyebrow">03 / BEFORE YOU SUBMIT</p>
+            <h2>Simple checklist</h2>
             <ul>
-              <li>A clear 18th-century-inspired visual direction and believable materials.</li>
-              <li>Good composition, readable forms and attention to small environmental details.</li>
-              <li>Original work, or clear disclosure of any third-party assets and their licenses.</li>
-              <li>A short note explaining your idea, tools used and any AI assistance.</li>
-              <li>For 3D work: sensible scale, clean presentation and manageable file size.</li>
+              <li>Make the work yourself, or clearly tell us which parts came from someone else.</li>
+              <li>Use images, models and sounds only if you have permission to use them.</li>
+              <li>Tell us which software you used.</li>
+              <li>Tell us if you used AI tools to help make the work.</li>
+              <li>Add a short explanation of what you created.</li>
             </ul>
           </section>
           <section>
-            <p class="eyebrow">HOW IT WILL WORK / 04</p>
-            <h2>Prepare now. Submit when open.</h2>
-            <div class="challenge-steps">
-              <div class="challenge-step"><span>STEP 01</span><h3>Explore</h3><p>Collect references and sketch a small, clear idea.</p></div>
-              <div class="challenge-step"><span>STEP 02</span><h3>Create</h3><p>Make your original work and document the process.</p></div>
-              <div class="challenge-step"><span>STEP 03</span><h3>Submit</h3><p>When entries open, upload through the BTH Creator Portal.</p></div>
+            <p class="eyebrow">04 / HOW TO JOIN</p>
+            <h2>Three easy steps</h2>
+            <div class="simple-steps">
+              <div class="simple-step"><span>STEP 1</span><h3>Plan</h3><p>Choose what you want to make. Look at historical references and sketch your idea.</p></div>
+              <div class="simple-step"><span>STEP 2</span><h3>Create</h3><p>Make your drawing, 3D model or PDF. Save your final file.</p></div>
+              <div class="simple-step"><span>STEP 3</span><h3>Upload</h3><p>When the challenge opens, sign in to the Creator Portal and upload your file.</p></div>
             </div>
           </section>
           <section>
-            <p class="eyebrow">IMPORTANT / 05</p>
-            <h2>Creator rights come first.</h2>
-            <p>You keep ownership of your original work. Submitting it allows private review only; it does not automatically give BTH permission to publish or use it in the game. Read the <a href="contributor-rules.html" style="text-decoration:underline;color:var(--green)">Contributor Guidelines</a> before taking part. If you are under 18, involve a parent or guardian before any separate agreement involving rights, payment or personal information.</p>
+            <p class="eyebrow">05 / YOUR WORK BELONGS TO YOU</p>
+            <h2>Who owns my creation?</h2>
+            <p>You keep ownership of your work. Sending it to BTH only lets our team review it privately. It does not give BTH permission to put it in the game or publish it. We would ask for separate permission first. Please read our <a href="contributor-rules.html" style="text-decoration:underline;color:var(--green)">Contributor Rules</a>.</p>
+            <p>If you are under 18, ask a parent or guardian to review any separate agreement about your work, payment or personal information.</p>
           </section>
           <div class="challenge-actions">
-            <a class="underlined-link" href="creator.html">Prepare your Creator Portal account ↗</a>
-            <a class="underlined-link" href="contributor-rules.html">Read contributor rules ↗</a>
+            <a class="underlined-link" href="creator.html">Open Creator Portal ↗</a>
+            <a class="underlined-link" href="contributor-rules.html">Read Contributor Rules ↗</a>
           </div>
         </div>
         <aside class="challenge-side">
-          <p class="side-label">CHALLENGE CARD / 001</p>
+          <p class="side-label">CHALLENGE 001</p>
           <h3>The Village Street</h3>
-          <p><strong>Theme</strong><br>Fictional 18th-century-inspired settlement</p>
-          <p><strong>Formats</strong><br>2D concept · 3D asset · PDF design board</p>
-          <p><strong>Deadline</strong><br>To be announced</p>
-          <p><strong>Entry status</strong><br>Preparation only — entries are not open</p>
-          <p><strong>Submission route</strong><br>BTH Creator Portal</p>
+          <p><strong>Theme</strong><br>A fictional 18th-century village</p>
+          <p><strong>Who can join?</strong><br>Artists, 3D creators and beginners</p>
+          <p><strong>What to send</strong><br>Pictures, a 3D model or a PDF</p>
+          <p><strong>Deadline</strong><br>Will be announced later</p>
+          <p><strong>Can I upload now?</strong><br>No. Uploads are not open yet.</p>
         </aside>
       </div>
     </div>
     <section class="challenge-footer">
-      <p class="eyebrow">BTH / THE FIRST FIELD STUDY</p>
-      <h2>Start with one street.<br><em>Build a whole world.</em></h2>
-      <p>Follow the project journal for the official launch announcement.</p>
-      <a class="underlined-link" href="https://github.com/shreevash/BTH-EARTH-PROJECT" target="_blank" rel="noopener noreferrer">FOLLOW THE PROJECT JOURNAL ↗</a>
+      <p class="eyebrow">BTH / CHALLENGE 001</p>
+      <h2>One small creation.<br><em>A world of possibilities.</em></h2>
+      <p>We will announce the opening date and deadline here.</p>
+      <a class="underlined-link" href="https://github.com/shreevash/BTH-EARTH-PROJECT" target="_blank" rel="noopener noreferrer">VISIT THE BTH PROJECT ↗</a>
     </section>
   </main>
-  <footer class="site-footer"><a class="footer-brand" href="index.html">BTH<span> / BEYOND THE HORIZON</span></a><span>© <span id="year"></span> BTH PROJECT</span><a href="#top">BACK TO THE TOP ↑</a></footer>
+  <footer class="site-footer"><a class="footer-brand" href="index.html">BTH<span> / BEYOND THE HORIZON</span></a><span>© <span id="year"></span> BTH PROJECT</span><a href="index.html">BACK TO HOME ↑</a></footer>
 </body>
 </html>
