@@ -20,7 +20,7 @@ $("auth-form").addEventListener("submit",async(e)=>{
  e.preventDefault(); if(!client)return;
  const email=$("email").value.trim(), password=$("password").value;
  const mode=$("auth-mode").value;
- const result=mode==="signup"?await client.auth.signUp({email,password}):await client.auth.signInWithPassword({email,password});
+ const result=mode==="signup"?await client.auth.signUp({email,password,options:{emailRedirectTo:"https://shreevash.github.io/BTH-EARTH-PROJECT/creator.html"}}):await client.auth.signInWithPassword({email,password});
  if(result.error){notice(result.error.message,"error");return;}
  if(mode==="signup"&&!result.data.session){notice("Account created. Check your email to confirm it, then sign in.","success");return;}
  notice("Signed in successfully.","success"); setSignedIn(result.data.user);
