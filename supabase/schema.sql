@@ -26,9 +26,23 @@ create table if not exists public.submissions (
 create index if not exists submissions_user_created_idx on public.submissions(user_id, created_at desc);
 create index if not exists submissions_status_created_idx on public.submissions(status, created_at desc);
 
+-- Only the single verified BTH owner email may act as admin/reviewer.
 create or replace function public.is_bth_reviewer()
-returns boolean language sql stable security invoker set search_path = public
-as $$ select exists (select 1 from public.user_roles where user_id = auth.uid() and role in ('admin','reviewer')); $$;
+returns boolean
+language sql stable
+security definer
+set search_path = public, auth
+as $
+  select exists (
+    select 1 from auth.users u
+    join public.user_roles r on r.user_id = u.id
+    where u.id = auth.uid()
+      and lower(u.email) = 'mydreamteams2016@gmail.com'
+      and r.role = 'admin'
+  );
+$;
+revoke all on function public.is_bth_reviewer() from public, anon;
+grant execute on function public.is_bth_reviewer() to authenticated;
 
 alter table public.user_roles enable row level security;
 alter table public.submissions enable row level security;
@@ -44,6 +58,9 @@ create policy "Creators submit own work" on public.submissions for insert to aut
 
 drop policy if exists "Reviewers update submissions" on public.submissions;
 create policy "Reviewers update submissions" on public.submissions for update to authenticated using (public.is_bth_reviewer()) with check (public.is_bth_reviewer());
+-- Limit reviewer writes to review fields only; creators cannot update submissions.
+revoke update on public.submissions from authenticated;
+grant update (status, reviewer_note, updated_at) on public.submissions to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('bth-submissions','bth-submissions',false,52428800,
@@ -62,6 +79,6 @@ drop policy if exists "Creators delete own files" on storage.objects;
 create policy "Creators delete own files" on storage.objects for delete to authenticated
 using (bucket_id = 'bth-submissions' and (storage.foldername(name))[1] = auth.uid()::text);
 
--- After creating your own account, promote the trusted adult project owner
--- from the Supabase SQL editor using their Auth user UUID:
--- insert into public.user_roles(user_id, role) values ('AUTH-USER-UUID','admin');
+-- The live BTH project additionally assigns admin only to the verified
+-- mydreamteams2016@gmail.com account. Never grant roles to contributor accounts.
+-- Keep the Supabase service_role key private; only the publishable/anon key belongs in the website.
