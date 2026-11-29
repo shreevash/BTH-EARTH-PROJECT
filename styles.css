@@ -8,3 +8,35 @@
 .floating-challenge-link:hover{background:var(--copper);color:#fff}
 @media(max-width:850px){.floating-challenge-link{right:8px;padding:12px 8px;font-size:8px}}
 @media(max-width:520px){.floating-challenge-link{top:auto;bottom:18px;right:12px;transform:none;writing-mode:horizontal-tb;flex-direction:row;padding:11px 14px;border-radius:2px;box-shadow:0 5px 18px rgba(32,43,36,.2)}.floating-challenge-link span{font-size:13px}}
+
+
+/* Color-accented challenge highlight */
+.challenge-cta{
+  position:relative;
+  border:1px solid transparent;
+  background:
+    linear-gradient(#fff8ec,#fff8ec) padding-box,
+    linear-gradient(110deg,#e09a42,#d85d79,#7668c9,#4d9d91) border-box;
+  color:#263b2e;
+  box-shadow:0 5px 18px rgba(118,104,201,.13),4px 4px 0 rgba(224,154,66,.18);
+}
+.challenge-cta::before{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:0;
+  height:3px;
+  background:linear-gradient(90deg,#e09a42,#d85d79,#7668c9,#4d9d91);
+}
+.challenge-cta:hover{
+  background:
+    linear-gradient(#f6e9f0,#f6e9f0) padding-box,
+    linear-gradient(110deg,#e09a42,#d85d79,#7668c9,#4d9d91) border-box;
+  box-shadow:0 8px 24px rgba(118,104,201,.2),6px 6px 0 rgba(224,154,66,.2);
+}
+.floating-challenge-link{
+  background:linear-gradient(155deg,#354d3b 0%,#4c5275 52%,#805b55 100%);
+  border:1px solid rgba(255,220,168,.9);
+  box-shadow:0 8px 26px rgba(65,57,91,.28),0 0 0 3px rgba(213,164,123,.16);
+}
+.floating-challenge-link span{color:#ffe0a6}
+.floating-challenge-link:hover{background:linear-gradient(155deg,#8a613d,#80506e,#4c7180);color:#fff}
