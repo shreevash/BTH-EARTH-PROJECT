@@ -16,6 +16,8 @@
     .challenge-hero .intro{max-width:700px;color:#626b60;font:clamp(18px,2vw,22px)/1.65 var(--serif)}
     .challenge-state{display:inline-flex;align-items:center;gap:10px;margin-top:25px;padding:11px 14px;border:1px solid rgba(163,111,76,.45);font:10px var(--mono);letter-spacing:.7px;color:#79573f}
     .challenge-state:before{content:"";width:8px;height:8px;border-radius:50%;background:#a36f4c}
+    .marks-jump{display:inline-flex;align-items:center;gap:9px;margin:22px 0 0;padding:13px 18px;border-radius:3px;background:#263b2e;color:#f4efe2;text-decoration:none;font:11px var(--mono);letter-spacing:.7px;transition:background .2s}
+    .marks-jump:hover{background:#a36f4c}
     .challenge-wrap{max-width:1050px;margin:auto;padding:55px 28px 85px}
     .challenge-grid{display:grid;grid-template-columns:1fr 270px;gap:55px}
     .challenge-main h2{font-size:30px;margin:0 0 12px}
@@ -79,6 +81,7 @@
       <h1>Create a<br><em>village street.</em></h1>
       <p class="intro">Help us imagine a village from the 18th century. Create one small part of it—such as a house, a street, a shop or a complete street scene.</p>
       <div class="challenge-state">COMING SOON · UPLOADS ARE NOT OPEN YET</div>
+      <a class="marks-jump" href="#marks">VIEW MARKS TABLE <span aria-hidden="true">↓</span></a>
     </section>
     <div class="challenge-wrap">
       <div class="challenge-grid">
@@ -111,7 +114,7 @@
             </ul>
           </section>
 
-          <section class="score-section">
+          <section class="score-section" id="marks">
             <p class="eyebrow">04 / HOW WE REVIEW WORK</p>
             <h2>How are marks given?</h2>
             <p class="score-intro">Every submission is reviewed using the same 100-mark guide. We look at the work itself—not the creator's age, background or experience. These marks help reviewers give clear and useful feedback.</p>
