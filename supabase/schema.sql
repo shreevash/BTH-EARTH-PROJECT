@@ -26,8 +26,13 @@ create table if not exists public.submissions (
 create index if not exists submissions_user_created_idx on public.submissions(user_id, created_at desc);
 create index if not exists submissions_status_created_idx on public.submissions(status, created_at desc);
 
--- Only the single verified BTH owner email may act as admin/reviewer.
-create or replace function public.is_bth_reviewer()
+-- Keep the reviewer gate outside Supabase's exposed public API schema.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+-- Only the single verified BTH owner email may act as admin.
+create or replace function private.is_bth_reviewer()
 returns boolean
 language sql stable
 security definer
@@ -41,8 +46,8 @@ as $
       and r.role = 'admin'
   );
 $;
-revoke all on function public.is_bth_reviewer() from public, anon;
-grant execute on function public.is_bth_reviewer() to authenticated;
+revoke all on function private.is_bth_reviewer() from public, anon;
+grant execute on function private.is_bth_reviewer() to authenticated;
 
 alter table public.user_roles enable row level security;
 alter table public.submissions enable row level security;
@@ -51,7 +56,7 @@ drop policy if exists "Users can read own role" on public.user_roles;
 create policy "Users can read own role" on public.user_roles for select to authenticated using (user_id = auth.uid());
 
 drop policy if exists "Creators read own submissions" on public.submissions;
-create policy "Creators read own submissions" on public.submissions for select to authenticated using (user_id = auth.uid() or public.is_bth_reviewer());
+create policy "Creators read own submissions" on public.submissions for select to authenticated using (user_id = auth.uid() or private.is_bth_reviewer());
 
 drop policy if exists "Creators submit own work" on public.submissions;
 create policy "Creators submit own work" on public.submissions for insert to authenticated with check (user_id = auth.uid() and status = 'Received' and reviewer_note is null);
