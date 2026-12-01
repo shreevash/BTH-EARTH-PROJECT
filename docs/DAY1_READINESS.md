@@ -23,7 +23,7 @@ Make the existing repository safe and measurable for AI-assisted development. Da
 - [x] Create an isolated Day 1 feature branch.
 - [x] Document AI contribution and GitHub review rules.
 - [x] Add a CI workflow for typecheck and production build.
-- [x] Run dependency installation; npm generated package-lock.json in the CI workspace and preserved it as a workflow artifact. The lockfile is not yet committed to the repository.
+- [x] Generate and commit package-lock.json to the Day 1 branch.
 - [x] Run TypeScript typecheck in GitHub Actions (passed).
 - [x] Run production build in GitHub Actions (passed; dist/ was present).
 - [ ] Resolve any dependency, type or build errors.
@@ -42,7 +42,9 @@ Make the existing repository safe and measurable for AI-assisted development. Da
 
 - Push workflow run: https://github.com/shreevash/BTH-EARTH-PROJECT/actions/runs/46716763880 — success.
 - Pull request workflow run: https://github.com/shreevash/BTH-EARTH-PROJECT/actions/runs/46716777179 — success.
-- The generated npm lockfile is preserved in the GitHub Actions artifact named gtv6-package-lock. It still needs to be committed to the branch before Day 1 is fully closed.
+- package-lock.json is committed at the repository root.
+- Locked-install validation: https://github.com/shreevash/BTH-EARTH-PROJECT/actions/runs/46717291144 — success on commit 755f0539ca9cd2284db0f90dcecb373cdbf9b2dc.
+- The CI workflow now uses npm ci and read-only repository permissions.
 
 ## Important limitation
 
