@@ -1,5 +1,7 @@
 # GTV 6
 
+> **[▶ PLAY GTV 6 — Open the browser build](https://shreevash.github.io/BTH-EARTH-PROJECT/)**
+
 An original, browser-first open-world action game for PC and Android.
 
 ## Project status
