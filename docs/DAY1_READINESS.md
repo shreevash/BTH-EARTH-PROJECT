@@ -23,9 +23,9 @@ Make the existing repository safe and measurable for AI-assisted development. Da
 - [x] Create an isolated Day 1 feature branch.
 - [x] Document AI contribution and GitHub review rules.
 - [x] Add a CI workflow for typecheck and production build.
-- [ ] Run dependency installation and generate a lockfile.
-- [ ] Run TypeScript typecheck locally or in CI and record result.
-- [ ] Run production build and record result.
+- [x] Run dependency installation; npm generated package-lock.json in the CI workspace and preserved it as a workflow artifact. The lockfile is not yet committed to the repository.
+- [x] Run TypeScript typecheck in GitHub Actions (passed).
+- [x] Run production build in GitHub Actions (passed; dist/ was present).
 - [ ] Resolve any dependency, type or build errors.
 - [ ] Create/confirm the Day 2 playable-character task with acceptance criteria.
 
@@ -37,6 +37,12 @@ Make the existing repository safe and measurable for AI-assisted development. Da
 4. npm run build passes and produces dist/.
 5. A lockfile is committed so future installs can use npm ci.
 6. Any failure is documented with its actual log; no unverified success claims.
+
+## CI evidence
+
+- Push workflow run: https://github.com/shreevash/BTH-EARTH-PROJECT/actions/runs/46716763880 — success.
+- Pull request workflow run: https://github.com/shreevash/BTH-EARTH-PROJECT/actions/runs/46716777179 — success.
+- The generated npm lockfile is preserved in the GitHub Actions artifact named gtv6-package-lock. It still needs to be committed to the branch before Day 1 is fully closed.
 
 ## Important limitation
 
