@@ -11,6 +11,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
   pitchRef: MutableRefObject<number>;
 }) {
   const bodyRef = useRef<RapierRigidBody>(null);
+  const visualRef = useRef<THREE.Group>(null);
   const keysRef = useRef(new Set<string>());
   const desiredCamera = useRef(new THREE.Vector3());
   const lookTarget = useRef(new THREE.Vector3());
@@ -51,6 +52,9 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
     const velocity = body.linvel();
     body.setLinvel({ x: x * speed, y: velocity.y, z: z * speed }, true);
 
+    // Keep the physics body upright, but rotate the visible character to face camera-forward.
+    if (visualRef.current) visualRef.current.rotation.y = -yaw;
+
     const position = body.translation();
     const distance = 7.2;
     const pitch = pitchRef.current;
@@ -76,18 +80,20 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
       ccd
     >
       <CapsuleCollider args={[0.48, 0.34]} />
-      <mesh castShadow>
-        <capsuleGeometry args={[0.34, 0.9, 8, 16]} />
-        <meshStandardMaterial color="#d3a16d" roughness={0.72} />
-      </mesh>
-      <mesh castShadow position={[0, 0.82, 0]}>
-        <sphereGeometry args={[0.27, 20, 16]} />
-        <meshStandardMaterial color="#c78f68" roughness={0.78} />
-      </mesh>
-      <mesh castShadow position={[0, 0.42, -0.31]}>
-        <boxGeometry args={[0.42, 0.12, 0.08]} />
-        <meshStandardMaterial color="#243748" roughness={0.8} />
-      </mesh>
+      <group ref={visualRef}>
+        <mesh castShadow>
+          <capsuleGeometry args={[0.34, 0.9, 8, 16]} />
+          <meshStandardMaterial color="#d3a16d" roughness={0.72} />
+        </mesh>
+        <mesh castShadow position={[0, 0.82, 0]}>
+          <sphereGeometry args={[0.27, 20, 16]} />
+          <meshStandardMaterial color="#c78f68" roughness={0.78} />
+        </mesh>
+        <mesh castShadow position={[0, 0.42, -0.31]}>
+          <boxGeometry args={[0.42, 0.12, 0.08]} />
+          <meshStandardMaterial color="#243748" roughness={0.8} />
+        </mesh>
+      </group>
     </RigidBody>
   );
 }
