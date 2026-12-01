@@ -42,3 +42,11 @@ jobs:
           echo "GTV 6 typecheck and production build passed."
           test -d dist
           du -sh dist
+
+      - name: Preserve generated npm lockfile
+        if: always() && hashFiles('package-lock.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: gtv6-package-lock
+          path: package-lock.json
+          if-no-files-found: error
