@@ -19,10 +19,9 @@ body { min-height: 100vh; overflow: hidden; }
 .hud-brand small, .hud-help { color: #f1f4f5; font-size: 10px; font-weight: 750; letter-spacing: .15em; text-shadow: 0 1px 5px #1d2b31; }
 .hud-help { padding: 10px 13px; border: 1px solid rgba(255,255,255,.28); border-radius: 8px; background: rgba(12,22,29,.38); }
 .touch-controls { position: absolute; z-index: 3; left: 22px; bottom: 28px; display: none; align-items: end; gap: 16px; touch-action: none; }
-.joystick-base { position: relative; width: 144px; height: 144px; flex: 0 0 144px; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; background: radial-gradient(circle, rgba(30,48,58,.52), rgba(10,20,28,.62)); box-shadow: inset 0 0 22px rgba(0,0,0,.24), 0 5px 20px rgba(0,0,0,.2); backdrop-filter: blur(7px); touch-action: none; user-select: none; -webkit-user-select: none; }
-.joystick-ring { position: absolute; inset: 20%; border: 1px dashed rgba(255,255,255,.22); border-radius: 50%; pointer-events: none; }
-.joystick-knob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; border: 1px solid rgba(255,255,255,.58); border-radius: 50%; background: linear-gradient(145deg, rgba(235,190,119,.96), rgba(177,112,55,.94)); box-shadow: 0 4px 14px rgba(0,0,0,.35), inset 0 1px 3px rgba(255,255,255,.4); pointer-events: none; will-change: transform; }
-.joystick-base:active .joystick-knob { filter: brightness(1.08); }
+.move-hold { width: 112px; height: 112px; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #fff; background: radial-gradient(circle at 35% 25%, rgba(235,190,119,.88), rgba(117,77,43,.9)); box-shadow: inset 0 1px 5px rgba(255,255,255,.24), 0 5px 20px rgba(0,0,0,.28); font: inherit; font-size: 9px; font-weight: 850; letter-spacing: .08em; touch-action: none; user-select: none; -webkit-user-select: none; }
+.move-hold:active { filter: brightness(1.16); transform: scale(.97); }
+.move-arrow { font-size: 32px; line-height: 1; }
 .touch-hint { color: white; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-shadow: 0 2px 5px #14232a; padding-bottom: 8px; }
 .build-tag { position: absolute; z-index: 2; right: 22px; bottom: 18px; color: #f2f5f4; font-size: 9px; font-weight: 700; letter-spacing: .14em; text-shadow: 0 1px 5px #1d2b31; pointer-events: none; }
 @media (pointer: coarse), (max-width: 700px) {
@@ -33,6 +32,6 @@ body { min-height: 100vh; overflow: hidden; }
 }
 @media (max-width: 420px) {
   .touch-controls { left: 12px; bottom: 16px; gap: 8px; }
-  .dpad { transform: scale(.88); transform-origin: bottom left; margin-right: -16px; margin-bottom: -8px; }
+  .move-hold { width: 96px; height: 96px; }
   .touch-hint { max-width: 112px; line-height: 1.5; }
 }
