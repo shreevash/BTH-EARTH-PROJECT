@@ -47,13 +47,14 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
     const length = Math.hypot(forward, strafe) || 1;
     const yaw = yawRef.current;
     const speed = 5.2;
-    const x = (Math.sin(yaw) * forward + Math.cos(yaw) * strafe) / length;
-    const z = (-Math.cos(yaw) * forward + Math.sin(yaw) * strafe) / length;
+    // Touch-stick horizontal input was arriving mirrored; invert only the strafe axis.
+    const x = (Math.sin(yaw) * forward - Math.cos(yaw) * strafe) / length;
+    const z = (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) / length;
     const velocity = body.linvel();
     body.setLinvel({ x: x * speed, y: velocity.y, z: z * speed }, true);
 
     // Keep the physics body upright, but rotate the visible character to face camera-forward.
-    if (visualRef.current) visualRef.current.rotation.y = -yaw;
+    if (visualRef.current) visualRef.current.rotation.y = Math.PI - yaw;
 
     const position = body.translation();
     const distance = 7.2;
