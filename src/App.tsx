@@ -71,7 +71,7 @@ export default function App() {
     const length = Math.hypot(dx, dy);
     const scale = length > radius ? radius / length : 1;
     inputRef.current.x = (dx * scale) / radius;
-    inputRef.current.y = -(dy * scale) / radius;
+    inputRef.current.y = -(dy * scale) / radius;\n    const knob = e.currentTarget.querySelector(".joystick-knob") as HTMLElement | null;\n    if (knob) knob.style.transform = `translate(${inputRef.current.x * 30}px, ${-inputRef.current.y * 30}px)`;
   };
   const stickDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     e.preventDefault(); e.stopPropagation();
@@ -85,7 +85,7 @@ export default function App() {
   const stickUp = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (stickPointer.current !== e.pointerId) return;
     stickPointer.current = null;
-    inputRef.current.x = 0; inputRef.current.y = 0;
+    inputRef.current.x = 0; inputRef.current.y = 0;\n    const knob = e.currentTarget.querySelector(".joystick-knob") as HTMLElement | null;\n    if (knob) knob.style.transform = "translate(0px, 0px)";
   };
 
   return <main className="game-shell">
@@ -103,7 +103,7 @@ export default function App() {
         <div className="joystick-base" role="group" aria-label="Movement joystick"
           onPointerDown={stickDown} onPointerMove={stickMove} onPointerUp={stickUp}
           onPointerCancel={stickUp} onLostPointerCapture={stickUp}>
-          <div className="joystick-knob" style={{ transform: `translate(${inputRef.current.x * 30}px, ${-inputRef.current.y * 30}px)` }} />
+          <div className="joystick-knob" />
         </div>
         <div className="touch-hint">LEFT JOYSTICK · RIGHT SIDE DRAG TO LOOK</div>
       </div>
