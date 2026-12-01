@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "day1/**"
+      - "day2/**"
       - "feature/**"
   pull_request:
     branches:
