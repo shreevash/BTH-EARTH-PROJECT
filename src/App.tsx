@@ -1,6 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 import { Physics, RigidBody, CuboidCollider } from "@react-three/rapier";
-import { Suspense, useRef, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
+import { Suspense, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
 import { PlayerController, type PlayerInput } from "./characters/PlayerController";
 
 const initialInput: PlayerInput = { forward: 0, strafe: 0 };
@@ -54,6 +54,8 @@ export default function App() {
   const yawRef = useRef(0);
   const pitchRef = useRef(0.28);
   const dragRef = useRef<{ active: boolean; x: number; y: number }>({ active: false, x: 0, y: 0 });
+  const joystickPointer = useRef<number | null>(null);
+  const [joystickKnob, setJoystickKnob] = useState({ x: 0, y: 0 });
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest(".touch-controls")) return;
@@ -72,8 +74,49 @@ export default function App() {
   };
   const stopDrag = () => { dragRef.current.active = false; };
 
-  const setDirection = (key: "forward" | "strafe", value: number) => {
-    inputRef.current[key] = value;
+  const updateJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const radius = Math.min(rect.width, rect.height) * 0.36;
+    const dx = event.clientX - (rect.left + rect.width / 2);
+    const dy = event.clientY - (rect.top + rect.height / 2);
+    const distance = Math.hypot(dx, dy);
+    const scale = distance > radius ? radius / distance : 1;
+    const x = dx * scale;
+    const y = dy * scale;
+    const strafe = x / radius;
+    const forward = -y / radius;
+    const magnitude = Math.hypot(strafe, forward);
+    const deadzone = 0.09;
+    if (magnitude < deadzone) {
+      inputRef.current.forward = 0;
+      inputRef.current.strafe = 0;
+    } else {
+      const adjusted = Math.min(1, (magnitude - deadzone) / (1 - deadzone)) / magnitude;
+      inputRef.current.forward = forward * adjusted;
+      inputRef.current.strafe = strafe * adjusted;
+    }
+    setJoystickKnob({ x, y });
+  };
+
+  const startJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    joystickPointer.current = event.pointerId;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    updateJoystick(event);
+  };
+  const moveJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (joystickPointer.current !== event.pointerId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    updateJoystick(event);
+  };
+  const stopJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (joystickPointer.current !== null && event.pointerId !== joystickPointer.current) return;
+    joystickPointer.current = null;
+    inputRef.current.forward = 0;
+    inputRef.current.strafe = 0;
+    setJoystickKnob({ x: 0, y: 0 });
   };
 
   return (
@@ -97,13 +140,20 @@ export default function App() {
           <div className="hud-help">WASD / ARROWS · DRAG TO LOOK</div>
         </div>
         <div className="touch-controls" aria-label="Touch movement controls">
-          <div className="dpad">
-            <button className="move-up" aria-label="Move forward" onPointerDown={() => setDirection("forward", 1)} onPointerUp={() => setDirection("forward", 0)} onPointerLeave={() => setDirection("forward", 0)} onPointerCancel={() => setDirection("forward", 0)}>▲</button>
-            <button className="move-left" aria-label="Move left" onPointerDown={() => setDirection("strafe", -1)} onPointerUp={() => setDirection("strafe", 0)} onPointerLeave={() => setDirection("strafe", 0)} onPointerCancel={() => setDirection("strafe", 0)}>◀</button>
-            <button className="move-down" aria-label="Move backward" onPointerDown={() => setDirection("forward", -1)} onPointerUp={() => setDirection("forward", 0)} onPointerLeave={() => setDirection("forward", 0)} onPointerCancel={() => setDirection("forward", 0)}>▼</button>
-            <button className="move-right" aria-label="Move right" onPointerDown={() => setDirection("strafe", 1)} onPointerUp={() => setDirection("strafe", 0)} onPointerLeave={() => setDirection("strafe", 0)} onPointerCancel={() => setDirection("strafe", 0)}>▶</button>
+          <div
+            className="joystick-base"
+            role="application"
+            aria-label="Virtual movement joystick"
+            onPointerDown={startJoystick}
+            onPointerMove={moveJoystick}
+            onPointerUp={stopJoystick}
+            onPointerCancel={stopJoystick}
+            onLostPointerCapture={stopJoystick}
+          >
+            <div className="joystick-ring" />
+            <div className="joystick-knob" style={{ transform: `translate(calc(-50% + ${joystickKnob.x}px), calc(-50% + ${joystickKnob.y}px))` }} />
           </div>
-          <div className="touch-hint">DRAG SCREEN TO ROTATE CAMERA</div>
+          <div className="touch-hint">MOVE · DRAG TO LOOK</div>
         </div>
         <div className="build-tag">PLAYABLE PROTOTYPE · 0.2.0</div>
       </section>
