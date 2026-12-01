@@ -19,10 +19,10 @@ body { min-height: 100vh; overflow: hidden; }
 .hud-brand small, .hud-help { color: #f1f4f5; font-size: 10px; font-weight: 750; letter-spacing: .15em; text-shadow: 0 1px 5px #1d2b31; }
 .hud-help { padding: 10px 13px; border: 1px solid rgba(255,255,255,.28); border-radius: 8px; background: rgba(12,22,29,.38); }
 .touch-controls { position: absolute; z-index: 3; left: 22px; bottom: 28px; display: none; align-items: end; gap: 16px; touch-action: none; }
-.dpad { width: 150px; height: 138px; display: grid; grid-template: repeat(2, 62px) / repeat(3, 46px); gap: 6px; }
-.dpad button { border: 1px solid rgba(255,255,255,.34); border-radius: 13px; color: white; background: rgba(17,30,39,.64); font-size: 20px; font-weight: 800; backdrop-filter: blur(8px); touch-action: none; user-select: none; }
-.dpad button:active { background: rgba(222,166,91,.85); }
-.move-up { grid-area: 1 / 2; }.move-left { grid-area: 2 / 1; }.move-down { grid-area: 2 / 2; }.move-right { grid-area: 2 / 3; }
+.joystick-base { position: relative; width: 144px; height: 144px; flex: 0 0 144px; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; background: radial-gradient(circle, rgba(30,48,58,.52), rgba(10,20,28,.62)); box-shadow: inset 0 0 22px rgba(0,0,0,.24), 0 5px 20px rgba(0,0,0,.2); backdrop-filter: blur(7px); touch-action: none; user-select: none; -webkit-user-select: none; }
+.joystick-ring { position: absolute; inset: 20%; border: 1px dashed rgba(255,255,255,.22); border-radius: 50%; pointer-events: none; }
+.joystick-knob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; border: 1px solid rgba(255,255,255,.58); border-radius: 50%; background: linear-gradient(145deg, rgba(235,190,119,.96), rgba(177,112,55,.94)); box-shadow: 0 4px 14px rgba(0,0,0,.35), inset 0 1px 3px rgba(255,255,255,.4); pointer-events: none; will-change: transform; }
+.joystick-base:active .joystick-knob { filter: brightness(1.08); }
 .touch-hint { color: white; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-shadow: 0 2px 5px #14232a; padding-bottom: 8px; }
 .build-tag { position: absolute; z-index: 2; right: 22px; bottom: 18px; color: #f2f5f4; font-size: 9px; font-weight: 700; letter-spacing: .14em; text-shadow: 0 1px 5px #1d2b31; pointer-events: none; }
 @media (pointer: coarse), (max-width: 700px) {
