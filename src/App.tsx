@@ -68,7 +68,7 @@ export default function App() {
     dragRef.current.x = event.clientX;
     dragRef.current.y = event.clientY;
     yawRef.current -= dx * 0.006;
-    pitchRef.current = Math.max(0.12, Math.min(0.72, pitchRef.current + dy * 0.003));
+    pitchRef.current = Math.max(-0.18, Math.min(1.42, pitchRef.current + dy * 0.003));
   };
   const stopDrag = () => { dragRef.current.active = false; };
 
