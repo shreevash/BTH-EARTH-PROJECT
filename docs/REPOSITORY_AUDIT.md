@@ -3,7 +3,7 @@
 Audit baseline: 2026-12-01
 Target runtime: browser-first, React + TypeScript + Three.js.
 
-This document records the repositories supplied during GTV 6 planning and the decision about how each may be used. A repository being public or open-source does not grant rights to reuse every asset bundled with it.
+This document records the repositories and technical references supplied during GTV 6 planning and the decision about how each may be used. A repository being public or open-source does not grant rights to reuse every asset bundled with it.
 
 ## Adopt for the project
 
@@ -24,11 +24,13 @@ This document records the repositories supplied during GTV 6 planning and the de
 
 ## Reference only — do not copy code or bundled assets without a separate review
 
-| Repository | What to study | Why not adopt directly |
+| Repository / reference | What to study | Why not adopt directly |
 |---|---|---|
 | https://github.com/nullspawn/gta7-web | Render-loop separation, entity/component presentation, throttled UI state and build/deploy structure | Its own credits describe low-poly vehicle content; that does not meet the project's realistic visual bar. Check the repository licence and every asset licence before reuse. |
 | https://github.com/Tomoneczek/lowge | ECS-lite separation, event-driven systems, headless simulation tests and architecture checks | It intentionally targets a lightweight retro/noir presentation, not GTV 6's high-detail art direction. Verify root and asset licences before any reuse. |
 | https://github.com/obecerra3/OpenWorldJS | Basic Three.js open-world demo, camera and movement examples | Treat as a learning reference only. Verify licence, dependencies and code quality before considering any code reuse. |
+| https://github.com/sufyanwithcode/neon-grid-prototype | Visual/layout inspiration only | Repository was identified as proprietary / all-rights-reserved in the earlier review. Do not copy its code, art or assets. |
+| Rapier 3D vehicle-controller documentation supplied in chat | Understand physics concepts and API behavior | Documentation is a learning reference, not an automatic licence to copy sample code or assets. Validate any implementation independently. |
 
 ## Not part of the selected browser stack
 
