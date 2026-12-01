@@ -1,5 +1,5 @@
 import { Canvas } from "@react-three/fiber";
-import { Physics, RigidBody, CuboidCollider, CapsuleCollider, type RapierRigidBody } from "@react-three/rapier";
+import { Physics, RigidBody, CuboidCollider } from "@react-three/rapier";
 import { Suspense, useRef, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
 import { PlayerController, type PlayerInput } from "./characters/PlayerController";
 
@@ -8,7 +8,7 @@ const initialInput: PlayerInput = { forward: 0, strafe: 0 };
 function WorldStage({ inputRef, yawRef, pitchRef }: {
   inputRef: MutableRefObject<PlayerInput>;
   yawRef: MutableRefObject<number>;
-  pitchRef: React.MutableRefObject<number>;
+  pitchRef: MutableRefObject<number>;
 }) {
   return (
     <>
