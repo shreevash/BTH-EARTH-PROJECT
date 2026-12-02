@@ -12,6 +12,7 @@ function PlayerAvatar({ visualRef }: { visualRef: MutableRefObject<THREE.Group |
   const trousers = new THREE.MeshStandardMaterial({ color: "#30343a", roughness: 0.95 });
   const boots = new THREE.MeshStandardMaterial({ color: "#171b20", roughness: 0.88 });
   const hair = new THREE.MeshStandardMaterial({ color: "#201b19", roughness: 1 });
+  const eyes = new THREE.MeshStandardMaterial({ color: "#171311", roughness: 0.65 });
 
   return (
     <group ref={visualRef}>
@@ -23,6 +24,18 @@ function PlayerAvatar({ visualRef }: { visualRef: MutableRefObject<THREE.Group |
       </mesh>
       <mesh castShadow position={[0, 0.83, 0.015]} material={hair}>
         <sphereGeometry args={[0.207, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
+      </mesh>
+      {/* Facial features on local +Z make the avatar front visibly distinguishable. */}
+      {([-1, 1] as const).map((side) => (
+        <mesh key={`eye-${side}`} position={[side * 0.072, 0.755, 0.177]} material={eyes}>
+          <sphereGeometry args={[0.018, 10, 8]} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.705, 0.194]} material={skin}>
+        <coneGeometry args={[0.025, 0.07, 8]} />
+      </mesh>
+      <mesh position={[0, 0.36, 0.276]} material={trim}>
+        <boxGeometry args={[0.12, 0.12, 0.025]} />
       </mesh>
       <mesh castShadow position={[0, 0.02, -0.015]} material={trim}>
         <boxGeometry args={[0.42, 0.1, 0.34]} />
@@ -115,7 +128,9 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
     body.setLinvel({ x: moveX * speed, y: velocity.y, z: moveZ * speed }, true);
 
     if (visualRef.current) {
-      // The avatar model faces local +Z. At camera yaw 0, the camera is behind\n      // the player on +Z, so the player must face -Z (PI radians).\n      // Subtract camera yaw so the avatar turns with the camera, including while idle.\n      visualRef.current.rotation.y = Math.PI - yaw;
+      // Camera position is (sin(yaw), cos(yaw)); face directly away from it.
+      // The avatar's local +Z therefore rotates to (-sin(yaw), -cos(yaw)).
+      visualRef.current.rotation.y = Math.PI + yaw;
       const moving = length > 0.08;
       visualRef.current.position.y = moving ? Math.sin(state.clock.elapsedTime * 10) * 0.025 : 0;
     }
