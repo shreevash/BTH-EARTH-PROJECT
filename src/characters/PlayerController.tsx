@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { CapsuleCollider, RigidBody, type RapierRigidBody } from "@react-three/rapier";
+import { CapsuleCollider, RigidBody, type RapierRigidBody, useRapier } from "@react-three/rapier";
 import { useEffect, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
 
@@ -90,6 +90,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
   yawRef: MutableRefObject<number>;
   pitchRef: MutableRefObject<number>;
 }) {
+  const { world, rapier } = useRapier();
   const bodyRef = useRef<RapierRigidBody>(null);
   const visualRef = useRef<THREE.Group>(null);
   const leftLegRef = useRef<THREE.Group>(null);
@@ -157,7 +158,13 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
     body.setLinvel({ x: moveX * speed, y: velocity.y, z: moveZ * speed }, true);
 
     const position = body.translation();
-    const grounded = position.y <= 0.82 && velocity.y <= 0.18;
+    // Check for the actual floor beneath the capsule instead of guessing its world Y.
+    const groundRay = new rapier.Ray(
+      { x: position.x, y: position.y, z: position.z },
+      { x: 0, y: -1, z: 0 }
+    );
+    const groundHit = world.castRay(groundRay, 0.78, true, undefined, undefined, undefined, body);
+    const grounded = groundHit !== null && velocity.y <= 0.12;
     const jumpRequested = pressed.has(" ") || inputRef.current.jump;
     if (jumpRequested && !jumpLatch.current && grounded) {
       body.applyImpulse({ x: 0, y: 5.2, z: 0 }, true);
