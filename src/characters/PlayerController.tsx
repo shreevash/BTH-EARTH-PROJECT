@@ -63,7 +63,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
   const movement = useRef(new THREE.Vector2());
 
   useEffect(() => {
-    const accepted = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
+    const accepted = new Set(["w", "a", "s", "d", "shift", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
       if (accepted.has(key)) {
