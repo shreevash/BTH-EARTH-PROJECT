@@ -74,6 +74,8 @@ export default function App() {
       collectedCollectibles,
       cityTourCompleted,
       talkedToNpcIds,
+      ownedOutfitIds,
+      equippedOutfitId,
     });
   }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits, collectedCollectibles, cityTourCompleted, talkedToNpcIds, ownedOutfitIds, equippedOutfitId]);
 
@@ -88,6 +90,11 @@ export default function App() {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
       const code = event.code;
+      if (useGameStore.getState().shopOpen && code === "Escape" && !event.repeat) {
+        clearGameInput(input); keys.clear(); mousePointer.current = null;
+        useGameStore.getState().closeMarketShop();
+        return;
+      }
       if (mapOpenRef.current && code === "Escape" && !event.repeat) {
         clearGameInput(input); keys.clear(); mousePointer.current = null;
         setMapOpen(false); setPaused(false);
@@ -201,9 +208,9 @@ export default function App() {
           gl={{ antialias: quality === "PC", powerPreference: "high-performance" }}>
           <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused || mapOpen || shopOpen}>
             <BlockoutWorld />
-            <VehicleController inputRef={inputRef} cameraYawRef={yawRef} cameraPitchRef={pitchRef} poseRef={vehiclePoseRef} paused={paused || mapOpen} />
+            <VehicleController inputRef={inputRef} cameraYawRef={yawRef} cameraPitchRef={pitchRef} poseRef={vehiclePoseRef} paused={paused || mapOpen || shopOpen} />
             <PlayerController inputRef={inputRef} yawRef={yawRef} pitchRef={pitchRef}
-              vehiclePoseRef={vehiclePoseRef} paused={paused || mapOpen} />
+              vehiclePoseRef={vehiclePoseRef} paused={paused || mapOpen || shopOpen} />
           </Physics>
         </Canvas>
 
@@ -216,7 +223,8 @@ export default function App() {
             <span className="eyebrow">{isDriving ? "VEHICLE MODE" : "CURRENT DISTRICT"}</span>
             <strong>{isDriving ? "Compact Test Car" : currentDistrict.name}</strong>
             <small>{isDriving ? "W/S accelerate · A/D steer · E exit" : currentDistrict.type}</small>
-            <small>Credits: {credits}</small>\n          <small>Outfit: {equippedOutfitId === "outfit_default" ? "Everyday Traveller" : equippedOutfitId.replace("outfit_", "").replace("_", " ")}</small>
+            <small>Credits: {credits}</small>
+          <small>Outfit: {equippedOutfitId === "outfit_default" ? "Everyday Traveller" : equippedOutfitId.replace("outfit_", "").replace("_", " ")}</small>
           </div>
         </header>
 
@@ -239,7 +247,9 @@ export default function App() {
           </div>
         )}
 
-        {shopOpen && <MarketShop />}\n\n        <div className="mission-card" data-ui>
+        {shopOpen && <MarketShop />}
+
+        <div className="mission-card" data-ui>
           <span className="eyebrow">{deliveryMissionStatus === "completed" ? "MISSION COMPLETE" : deliveryMissionStatus === "active" ? "ACTIVE MISSION" : "FIRST STORY TASK"}</span>
           <strong>{missionTitle}</strong>
           <small>{missionDescription}</small>
