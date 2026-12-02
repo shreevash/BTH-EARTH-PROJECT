@@ -1,6 +1,6 @@
 import { DISTRICTS } from "../game/districts";
 import { DISTRICT_ROAD_PATHS } from "../game/roadNetwork";
-import { WORLD_BOUNDS, MAINLAND_SHORELINE, GATEWAY_SHORELINE } from "../game/worldLayout";
+import { WORLD_BOUNDS, MAINLAND_SHORELINE, GATEWAY_SHORELINE, NORTH_NECK_SHORELINE } from "../game/worldLayout";
 import { DELIVERY_MISSION } from "../game/missions/deliveryMission";
 import { WORLD_COLLECTIBLES } from "../game/collectibles";
 import { useGameStore } from "../game/store";
@@ -38,6 +38,7 @@ export function WorldMap({ onClose }: WorldMapProps) {
           <rect x="0" y="0" width="600" height="600" fill="#4e8992" />
           <path d={landPath(MAINLAND_SHORELINE)} fill="#829276" stroke="#d5c39c" strokeWidth="5" strokeLinejoin="round" />
           <path d={landPath(GATEWAY_SHORELINE)} fill="#89977b" stroke="#d5c39c" strokeWidth="5" strokeLinejoin="round" />
+          <path d={landPath(NORTH_NECK_SHORELINE)} fill="#829276" stroke="#d5c39c" strokeWidth="4" strokeLinejoin="round" />
           {DISTRICT_ROAD_PATHS.map((route) => (
             <polyline key={route.id} points={roadPoints(route.points)} fill="none"
               stroke="#26363b" strokeWidth={Math.max(2.5, route.width * MAP_SCALE * 0.72)}
