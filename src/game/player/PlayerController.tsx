@@ -169,7 +169,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
   });
 
   return (
-    <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[0, 0.9, 0]}
+    <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[14, 0.9, 14]}
       enabledRotations={[false, false, false]} linearDamping={3.5} angularDamping={8}
       ccd canSleep={false}>
       <CapsuleCollider args={[0.45, 0.34]} friction={0.75} restitution={0} />

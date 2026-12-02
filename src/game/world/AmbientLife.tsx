@@ -6,23 +6,22 @@ import { DISTRICTS, DISTRICT_CONNECTIONS } from "../districts";
 interface PedestrianProps {
   center: [number, number];
   phase: number;
-  radius: number;
+  lane: number;
   color: string;
 }
 
-function Pedestrian({ center, phase, radius, color }: PedestrianProps) {
+function Pedestrian({ center, phase, lane, color }: PedestrianProps) {
   const ref = useRef<Group>(null);
 
   useFrame(({ clock }) => {
     const group = ref.current;
     if (!group) return;
-    const angle = clock.elapsedTime * 0.2 + phase;
-    group.position.set(
-      center[0] + Math.cos(angle) * radius,
-      0,
-      center[1] + Math.sin(angle) * radius * 0.72,
-    );
-    group.rotation.y = -angle;
+    // Walk along the existing sidewalk instead of looping across the road.
+    const progress = (clock.elapsedTime * 0.035 + phase) % 2;
+    const alpha = progress <= 1 ? progress : 2 - progress;
+    const direction = progress <= 1 ? 1 : -1;
+    group.position.set(center[0] - 42 + alpha * 84, 0, center[1] + lane);
+    group.rotation.y = direction > 0 ? Math.PI / 2 : -Math.PI / 2;
   });
 
   return (
@@ -107,7 +106,7 @@ export function AmbientLife() {
             key={district.id + "-ped-" + personIndex}
             center={district.center}
             phase={districtIndex * 1.7 + personIndex * Math.PI}
-            radius={13 + personIndex * 5}
+            lane={personIndex === 0 ? -5.8 : 5.8}
             color={PEDESTRIAN_COLORS[(districtIndex + personIndex) % PEDESTRIAN_COLORS.length]}
           />
         )),
