@@ -1,8 +1,9 @@
 import type { DeliveryMissionStatus } from "./missions/deliveryMission";
 import { DEFAULT_OUTFIT_ID, VALID_OUTFIT_IDS } from "./shop";
+import { SIDE_MISSIONS } from "./missions/sideMissions";
 
 export interface GameSave {
-  version: 6;
+  version: 7;
   discoveredDistricts: string[];
   deliveryMissionStatus: DeliveryMissionStatus;
   credits: number;
@@ -11,9 +12,12 @@ export interface GameSave {
   talkedToNpcIds: string[];
   ownedOutfitIds: string[];
   equippedOutfitId: string;
+  activeSideMissionId: string | null;
+  completedSideMissionIds: string[];
 }
 
-const SAVE_KEY = "gtv6-save-v6";
+const SAVE_KEY = "gtv6-save-v7";
+const PREVIOUS_V6_SAVE_KEY = "gtv6-save-v6";
 const PREVIOUS_SAVE_KEY = "gtv6-save-v5";
 const LEGACY_V4_SAVE_KEY = "gtv6-save-v4";
 const LEGACY_V3_SAVE_KEY = "gtv6-save-v3";
@@ -21,7 +25,7 @@ const LEGACY_V2_SAVE_KEY = "gtv6-save-v2";
 const LEGACY_SAVE_KEY = "gtv6-blockout-save-v1";
 
 const DEFAULT_SAVE: GameSave = {
-  version: 6,
+  version: 7,
   discoveredDistricts: [],
   deliveryMissionStatus: "available",
   credits: 0,
@@ -30,6 +34,8 @@ const DEFAULT_SAVE: GameSave = {
   talkedToNpcIds: [],
   ownedOutfitIds: [DEFAULT_OUTFIT_ID],
   equippedOutfitId: DEFAULT_OUTFIT_ID,
+  activeSideMissionId: null,
+  completedSideMissionIds: [],
 };
 
 function isMissionStatus(value: unknown): value is DeliveryMissionStatus {
@@ -46,7 +52,7 @@ function normalizedProgress(candidate: Partial<GameSave>, validDistrictIds: read
   const discoveredDistricts = validIds(candidate.discoveredDistricts, validDistrictIds);
   const ownedOutfitIds = Array.from(new Set([DEFAULT_OUTFIT_ID, ...validIds(candidate.ownedOutfitIds, VALID_OUTFIT_IDS)]));
   return {
-    version: 6,
+    version: 7,
     discoveredDistricts,
     deliveryMissionStatus: isMissionStatus(candidate.deliveryMissionStatus) ? candidate.deliveryMissionStatus : "available",
     credits: typeof candidate.credits === "number" && Number.isFinite(candidate.credits) ? Math.max(0, Math.floor(candidate.credits)) : 0,
@@ -55,17 +61,19 @@ function normalizedProgress(candidate: Partial<GameSave>, validDistrictIds: read
     talkedToNpcIds: validIds(candidate.talkedToNpcIds, validNpcIds),
     ownedOutfitIds,
     equippedOutfitId: typeof candidate.equippedOutfitId === "string" && ownedOutfitIds.includes(candidate.equippedOutfitId) ? candidate.equippedOutfitId : DEFAULT_OUTFIT_ID,
+    activeSideMissionId: typeof candidate.activeSideMissionId === "string" && SIDE_MISSIONS.some((mission) => mission.id === candidate.activeSideMissionId) && !validIds(candidate.completedSideMissionIds, SIDE_MISSIONS.map((mission) => mission.id)).includes(candidate.activeSideMissionId) ? candidate.activeSideMissionId : null,
+    completedSideMissionIds: validIds(candidate.completedSideMissionIds, SIDE_MISSIONS.map((mission) => mission.id)),
   };
 }
 
 export function loadGameSave(validDistrictIds: readonly string[], validCollectibleIds: readonly string[] = [], validNpcIds: readonly string[] = []): GameSave {
   try {
-    const keys = [SAVE_KEY, PREVIOUS_SAVE_KEY, LEGACY_V4_SAVE_KEY, LEGACY_V3_SAVE_KEY, LEGACY_V2_SAVE_KEY];
+    const keys = [SAVE_KEY, PREVIOUS_V6_SAVE_KEY, PREVIOUS_SAVE_KEY, LEGACY_V4_SAVE_KEY, LEGACY_V3_SAVE_KEY, LEGACY_V2_SAVE_KEY];
     for (const key of keys) {
       const raw = localStorage.getItem(key);
       if (!raw) continue;
       const parsed: unknown = JSON.parse(raw);
-      if (parsed && typeof parsed === "object" && "version" in parsed && [2, 3, 4, 5, 6].includes(Number(parsed.version))) {
+      if (parsed && typeof parsed === "object" && "version" in parsed && [2, 3, 4, 5, 6, 7].includes(Number(parsed.version))) {
         return normalizedProgress(parsed as Partial<GameSave>, validDistrictIds, validCollectibleIds, validNpcIds);
       }
     }
