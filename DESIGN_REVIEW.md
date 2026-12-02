@@ -26,7 +26,7 @@ Implemented in the current blockout:
 - One delivery mission from Central Plaza to Sunline Coast with a reward-credit loop and version-2 local save.
 
 Not yet implemented:
-- Detailed top-down world map, road-level junctions, bridges, elevation and district streaming.
+- Detailed scale-accurate top-down world map, road-level junctions, bridges, elevation and district streaming. A schematic map overlay is implemented.
 - Additional vehicle classes, garages, parking and repair.
 - NPCs, pedestrians, traffic and wider world simulation.
 - Full mission catalogue, story chapters, dialogue, checkpoints, failure/retry and campaign progression.
@@ -34,7 +34,7 @@ Not yet implemented:
 - Robust IndexedDB save slots and online multiplayer.
 
 ## 4. Remaining design and verification gaps
-- Top-down map and detailed district road layout are still required.
+- A schematic top-down map is implemented; a scale-accurate world map and detailed district road layout are still required.
 - Coastline, bridges, elevation zones, transport nodes and landmark placement need more detailed design.
 - NPC/character roles, chapter beats, activity definitions, vehicle handling targets, UI wireframes and asset pipeline remain incomplete.
 - Asset provenance and licence/attribution checks are required before external art integration.
