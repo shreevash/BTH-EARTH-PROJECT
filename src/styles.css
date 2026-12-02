@@ -112,3 +112,5 @@ button { font: inherit; cursor: pointer; }
   .map-legend { gap: 9px; font-size: 9px; }
   .map-legend small { width: 100%; margin-left: 0; }
 }
+
+.legend-keepsake { background: #f0c477; border: 1px solid #fff0c9; }
