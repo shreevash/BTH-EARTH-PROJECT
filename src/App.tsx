@@ -135,16 +135,21 @@ export default function App() {
   const togglePause = () => {
     clearGameInput(inputRef.current);
     keysRef.current.clear();
+    mousePointer.current = null;
     setPaused((value) => !value);
   };
   const resetSave = () => useGameStore.getState().resetGameProgress();
   const openMap = () => {
     clearGameInput(inputRef.current);
     keysRef.current.clear();
+    mousePointer.current = null;
     setPaused(true);
     setMapOpen(true);
   };
   const closeMap = () => {
+    clearGameInput(inputRef.current);
+    keysRef.current.clear();
+    mousePointer.current = null;
     setMapOpen(false);
     setPaused(false);
   };
