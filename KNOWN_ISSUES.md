@@ -10,6 +10,6 @@
 8. The world is a single loaded scene. District streaming, interiors and large-world memory management remain future work.
 9. The current PC/Phone quality toggle only changes pixel ratio and shadow use; it is not a complete manual graphics settings system.
 10. The world uses procedural primitive geometry. Buildings, roads, landmarks, vegetation and vehicle visuals are temporary blockout art.
-11. The island boundary and district roads are greybox approximations. Detailed junctions, bridges, elevation, shoreline shaping and a top-down map remain incomplete.
+11. The island boundary and district roads are greybox approximations. A schematic top-down map exists, but it is not scale-accurate. Detailed junctions, bridges, elevation, shoreline shaping and the final world map remain incomplete.
 12. Android and low-end PC gameplay performance have not been measured. No FPS or compatibility claim is made.
 13. The GitHub repository description still contains old Unity HDRP wording; the available GitHub connection can read but not edit that repository metadata.
