@@ -4,7 +4,7 @@ import { useRef, type MutableRefObject } from "react";
 import { Group, Vector3 } from "three";
 import { DISTRICTS } from "../districts";
 import { PLAYER_SPAWN } from "../worldLayout";
-import { PLAYER_SPAWN } from "../worldLayout";
+
 import type { GameInput } from "../controls/input";
 import type { VehiclePose } from "../vehicles/vehicleTypes";
 import { useGameStore } from "../store";
