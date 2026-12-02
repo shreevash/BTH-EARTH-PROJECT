@@ -9,7 +9,7 @@ This plan translates the approved district anchors and road concepts in `docs/WO
 - X increases east; Z increases south; Y increases upward.
 - 1 world unit = 1 metre.
 - Downtown Civic Square is the origin: (0, 0).
-- Planning bounds: X = -1,050 to +1,250 m; Z = -850 to +1,100 m.
+- Planning bounds: X = -1,050 to +1,250 m; Z = -950 to +1,200 m.
 - All road vertices are centreline points. Road mesh width is applied perpendicular to the centreline.
 - Every named shared node must use one exact coordinate in every route that touches it. Do not approximate a junction by drawing two roads close together.
 - These are greybox planning coordinates. Terrain elevation and final curve smoothing are separate measured passes.
@@ -40,7 +40,7 @@ Footprint envelopes are planning constraints, not building placement. Keep arter
 | J-COUNTRY | (-720, -520) | Countryside trail / rural-road junction |
 | J-GATEWAY | (+930, +760) | Airport / marina access roundabout |
 | J-NORTH-NECK | (+780, +100) | Inland land-neck junction; no bridge required |
-| J-GATEWAY-WEST | (+880, +600) | Shared approach junction for A6 and A7 |
+| J-GATEWAY-NORTH | (+850, +680) | Inland A6 gateway approach |\n| J-GATEWAY-WEST | (+880, +560) | Coastal bridge A7 gateway approach |
 | J-PORT-BRIDGE-WEST | (+650, +690) | West end of Port Link bridge |
 | J-PORT-BRIDGE-EAST | (+870, +750) | East end of Port Link bridge |
 
@@ -55,8 +55,8 @@ Each ordered list is a single continuous road. Consecutive routes connect only a
 | A3 Port Avenue | Freight arterial / 18 m | (0,0) → (120,125) → (265,315) → (420,540) |
 | A4 Hill Road | Suburban arterial / 14 m | (-470,130) → (-525,270) → (-600,430) → (-680,610) |
 | A5 Country Route | Rural two-lane / 12 m | (-680,610) → (-810,390) → (-865,120) → (-820,-210) → (-720,-520) |
-| A6 Inland Connector | Regional route / 14 m | (-720,-520) → (-470,-660) → (-130,-710) → (220,-650) → (500,-500) → (680,-300) → (760,-80) → (780,100) → (830,420) → (880,600) → (930,760) |
-| A7 Coastal Bridge | Coastal arterial / 18 m | (620,-180) → (710,-70) → (780,100) → (850,330) → (880,600) → (930,760) |
+| A6 Inland Connector | Regional route / 14 m | (-720,-520) → (-470,-660) → (-130,-710) → (220,-650) → (500,-500) → (680,-300) → (760,-80) → (780,100) → (830,400) → (850,680) → (930,760) |
+| A7 Coastal Bridge | Coastal arterial / 18 m | (620,-180) → (710,-70) → (780,100) → (850,330) → (880,560) → (930,760) |
 | A8 Port Link | Freight bridge / 16 m | (420,540) → (550,620) → (650,690) → (790,735) → (870,750) → (930,760) |
 
 ### Shared junction rules
@@ -67,7 +67,7 @@ Each ordered list is a single continuous road. Consecutive routes connect only a
 - A4 and A5 meet at J-SUBURBS.
 - A5 and A6 meet at J-COUNTRY.
 - A3 and A8 meet at J-PORT.
-- A6 and A7 share J-NORTH-NECK (780,100) and J-GATEWAY-WEST (880,600).
+- A6 and A7 share J-NORTH-NECK (780,100) only; they then take separate land and bridge approaches.
 - A6, A7 and A8 terminate at J-GATEWAY.
 - A8 bridge span runs from J-PORT-BRIDGE-WEST to J-PORT-BRIDGE-EAST. Its alignment must remain visibly distinct from A7.
 - A7 bridge span begins at J-NORTH-NECK and ends at J-GATEWAY-WEST.
