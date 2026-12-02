@@ -35,6 +35,7 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, acti
   }, [paused, onMove, onSprint]);
 
   const updateJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (paused) return;
     const dx = event.clientX - joystickCenter.current.x;
     const dy = event.clientY - joystickCenter.current.y;
     const radius = Math.max(34, event.currentTarget.clientWidth * 0.36);
@@ -47,6 +48,7 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, acti
     onMove(Math.max(-1, Math.min(1, rawX * scale)), Math.max(-1, Math.min(1, rawY * scale)));
   };
   const onJoystickDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (paused) return;
     if (joystickPointer.current !== null) return;
     event.preventDefault(); event.stopPropagation();
     joystickPointer.current = event.pointerId;
@@ -56,6 +58,7 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, acti
     updateJoystick(event);
   };
   const onJoystickMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (paused) return;
     if (joystickPointer.current !== event.pointerId) return;
     event.preventDefault(); updateJoystick(event);
   };
@@ -64,11 +67,13 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, acti
     joystickPointer.current = null; onMove(0, 0);
   };
   const onLookDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (paused) return;
     event.preventDefault(); event.stopPropagation();
     lookPointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const onLookMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (paused) return;
     const previous = lookPointers.current.get(event.pointerId);
     if (!previous) return;
     event.preventDefault();
@@ -81,21 +86,24 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, acti
     <div className="touch-layer" data-ui>
       <div className="look-zone" aria-label="Drag to rotate camera"
         onPointerDown={onLookDown} onPointerMove={onLookMove} onPointerUp={onLookEnd}
-        onPointerCancel={onLookEnd} onLostPointerCapture={onLookEnd} />
+        onPointerCancel={onLookEnd} onLostPointerCapture={onLookEnd} style={{ pointerEvents: paused ? "none" : "auto" }} />
       <div className="joystick" aria-label="Movement joystick"
         onPointerDown={onJoystickDown} onPointerMove={onJoystickMove} onPointerUp={onJoystickEnd}
-        onPointerCancel={onJoystickEnd} onLostPointerCapture={onJoystickEnd}>
+        onPointerCancel={onJoystickEnd} onLostPointerCapture={onJoystickEnd} style={{ pointerEvents: paused ? "none" : "auto" }}>
         <span className="joystick-ring" /><span className="joystick-center" />
       </div>
       <div className="touch-actions">
-        {actionLabel && <button className="touch-button discover-button" onPointerDown={(event) => {
+        {actionLabel && <button className="touch-button discover-button" disabled={paused} onPointerDown={(event) => {
+          if (paused) return;
           event.preventDefault(); event.stopPropagation(); onAction();
         }}>{actionLabel}</button>}
-        <button className="touch-button sprint-button" onPointerDown={(event) => {
+        <button className="touch-button sprint-button" disabled={paused} onPointerDown={(event) => {
+          if (paused) return;
           event.preventDefault(); event.stopPropagation(); onSprint(true);
         }} onPointerUp={() => onSprint(false)} onPointerCancel={() => onSprint(false)}
           onLostPointerCapture={() => onSprint(false)}>{isDriving ? "BOOST" : "RUN"}</button>
-        {!isDriving && <button className="touch-button jump-button" onPointerDown={(event) => {
+        {!isDriving && <button className="touch-button jump-button" disabled={paused} onPointerDown={(event) => {
+          if (paused) return;
           event.preventDefault(); event.stopPropagation(); onJump();
         }}>JUMP</button>}
       </div>
