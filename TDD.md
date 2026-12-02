@@ -1,4 +1,4 @@
-# GTV 6 Technical Design Document (working draft v0.4)
+# GTV 6 Technical Design Document (working draft v0.5)
 
 Status: **Working draft**. The current main branch contains an early playable procedural blockout and a first delivery-mission vertical slice. It is not a complete game.
 
@@ -8,7 +8,7 @@ Status: **Working draft**. The current main branch contains an early playable pr
 - Rapier through @react-three/rapier 2.
 - Zustand 5 for explicit game/UI state.
 - Custom Pointer Events touch controls and keyboard/mouse input.
-- Version-2 localStorage save for district discoveries, delivery mission status and credits; migration from the earlier discovery-only array.
+- Version-4 localStorage save for district discoveries, delivery mission status, credits, keepsake collection and City Explorer challenge completion; migrations from v3, v2 and the original discovery-only array.
 - npm lockfile v3 and reproducible `npm ci`.
 
 R3F 9 pairs with React 19; Rapier wrapper 2 supports React 19 and Fiber 9. References: https://github.com/pmndrs/react-three-fiber and https://pmndrs.github.io/react-three-rapier/.
@@ -27,7 +27,7 @@ R3F 9 pairs with React 19; Rapier wrapper 2 supports React 19 and Fiber 9. Refer
 Do not keep per-frame transforms in React state. Use one source of truth for player transform and physics body, one renderer/input layer/controller, reuse scratch vectors, and dispose resources when future chunks unload.
 
 ## 3. Planned systems
-World chunk streaming, detailed road network, interiors, additional vehicles and garages, traffic, pedestrians, data-driven mission catalogue, full story/dialogue, shops/economy, clothing, activities, audio, day/night/weather, robust save slots/migrations, complete graphics settings and online expansion.
+World chunk streaming, detailed road network, interiors, additional vehicles and garages, full traffic/pedestrian AI, data-driven mission catalogue, five-chapter story/dialogue, shops/economy, clothing, additional activities, audio, day/night/weather, save slots, complete graphics settings and online expansion.
 
 ## 4. Dependency adoption gate
 For every new package document need, compatibility, maintenance, licence, bundle size, mobile cost and fallback. The original source mentions NippleJS. Current controls use custom Pointer Events instead; this remains a recorded design divergence for owner review.
