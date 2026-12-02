@@ -51,6 +51,9 @@ function validIds(value: unknown, allowed: readonly string[]): string[] {
 function normalizedProgress(candidate: Partial<GameSave>, validDistrictIds: readonly string[], validCollectibleIds: readonly string[], validNpcIds: readonly string[]): GameSave {
   const discoveredDistricts = validIds(candidate.discoveredDistricts, validDistrictIds);
   const ownedOutfitIds = Array.from(new Set([DEFAULT_OUTFIT_ID, ...validIds(candidate.ownedOutfitIds, VALID_OUTFIT_IDS)]));
+  const completedSideMissionIds = validIds(candidate.completedSideMissionIds, SIDE_MISSIONS.map((mission) => mission.id));
+  const savedActiveSideMissionId = typeof candidate.activeSideMissionId === "string" ? candidate.activeSideMissionId : null;
+  const activeSideMissionId = savedActiveSideMissionId && SIDE_MISSIONS.some((mission) => mission.id === savedActiveSideMissionId) && !completedSideMissionIds.includes(savedActiveSideMissionId) ? savedActiveSideMissionId : null;
   return {
     version: 7,
     discoveredDistricts,
@@ -61,8 +64,8 @@ function normalizedProgress(candidate: Partial<GameSave>, validDistrictIds: read
     talkedToNpcIds: validIds(candidate.talkedToNpcIds, validNpcIds),
     ownedOutfitIds,
     equippedOutfitId: typeof candidate.equippedOutfitId === "string" && ownedOutfitIds.includes(candidate.equippedOutfitId) ? candidate.equippedOutfitId : DEFAULT_OUTFIT_ID,
-    activeSideMissionId: typeof candidate.activeSideMissionId === "string" && SIDE_MISSIONS.some((mission) => mission.id === candidate.activeSideMissionId) && !validIds(candidate.completedSideMissionIds, SIDE_MISSIONS.map((mission) => mission.id)).includes(candidate.activeSideMissionId) ? candidate.activeSideMissionId : null,
-    completedSideMissionIds: validIds(candidate.completedSideMissionIds, SIDE_MISSIONS.map((mission) => mission.id)),
+    activeSideMissionId,
+    completedSideMissionIds,
   };
 }
 
