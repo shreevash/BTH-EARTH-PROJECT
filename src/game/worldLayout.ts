@@ -1,0 +1,69 @@
+export type WorldPoint = [number, number];
+
+export const WORLD_BOUNDS = {
+  minX: -1050, maxX: 1250, minZ: -950, maxZ: 1200,
+} as const;
+
+export const WORLD_DISTRICT_ANCHORS: Record<string, WorldPoint> = {
+  d1_meridian_core: [0, 0],
+  d2_sunline_coast: [620, -180],
+  d3_lanternwick: [-470, 130],
+  d4_ironquay: [420, 540],
+  d5_cedar_rise: [-680, 610],
+  d6_willowmere_reserve: [-720, -520],
+  d7_gullwing_gateway: [930, 760],
+};
+
+// World-space shoreline controls. These are deliberately irregular, not a circular island.
+export const MAINLAND_SHORELINE: WorldPoint[] = [
+  [-1050,-650],[-980,-830],[-720,-900],[-350,-920],[0,-880],[330,-790],
+  [560,-650],[700,-440],[780,-210],[810,0],[790,180],[740,320],[650,440],
+  [560,540],[450,700],[250,870],[-80,960],[-450,1030],[-820,960],[-1030,800],
+];
+
+// Airport / marina land on the far side of the sheltered inlet.
+export const GATEWAY_SHORELINE: WorldPoint[] = [
+  [840,260],[960,340],[1090,500],[1170,690],[1190,900],[1100,1080],
+  [930,1120],[760,1020],[700,850],[700,700],[760,580],[850,500],
+];
+
+export const DISTRICT_BUILDING_OFFSETS: Record<string, WorldPoint[]> = {
+  d1_meridian_core: [[-36,-36],[-60,-36],[-84,-36],[-36,-60],[-60,-60],[-84,-60],[-36,-84],[-60,-84]],
+  d2_sunline_coast: [[-36,-36],[0,-36],[36,-36],[-36,-60],[0,-60],[36,-60],[-36,-84],[0,-84]],
+  d3_lanternwick: [[36,36],[60,36],[84,36],[36,60],[60,60],[84,60],[36,84],[60,84]],
+  d4_ironquay: [[-36,36],[-60,36],[-84,36],[-36,60],[-60,60],[-84,60],[-36,84],[-60,84]],
+  d5_cedar_rise: [[-36,36],[0,36],[36,36],[-36,60],[0,60],[36,60],[-36,84],[0,84]],
+  d6_willowmere_reserve: [[-36,-36],[-60,-36],[-84,-36],[-36,-60],[-60,-60],[-84,-60],[-36,-84],[-60,-84]],
+  d7_gullwing_gateway: [[36,36],[60,36],[84,36],[36,60],[60,60],[84,60],[36,84],[60,84]],
+};
+
+export interface WorldRoadPath {
+  id: string;
+  fromId: string;
+  toId: string;
+  width: number;
+  kind: "arterial" | "rural" | "bridge";
+  points: WorldPoint[];
+}
+
+export const WORLD_ROAD_PATHS: WorldRoadPath[] = [
+  { id:"A1", fromId:"d1_meridian_core", toId:"d2_sunline_coast", width:18, kind:"arterial", points:[[0,0],[180,-45],[380,-115],[620,-180]] },
+  { id:"A2", fromId:"d1_meridian_core", toId:"d3_lanternwick", width:18, kind:"arterial", points:[[0,0],[-160,35],[-320,85],[-470,130]] },
+  { id:"A3", fromId:"d1_meridian_core", toId:"d4_ironquay", width:18, kind:"arterial", points:[[0,0],[120,125],[265,315],[420,540]] },
+  { id:"A4", fromId:"d3_lanternwick", toId:"d5_cedar_rise", width:14, kind:"arterial", points:[[-470,130],[-525,270],[-600,430],[-680,610]] },
+  { id:"A5", fromId:"d5_cedar_rise", toId:"d6_willowmere_reserve", width:12, kind:"rural", points:[[-680,610],[-810,390],[-865,120],[-820,-210],[-720,-520]] },
+  { id:"A6", fromId:"d6_willowmere_reserve", toId:"d7_gullwing_gateway", width:14, kind:"rural", points:[[-720,-520],[-470,-660],[-130,-710],[220,-650],[500,-500],[680,-300],[760,-80],[780,100],[830,400],[850,680],[930,760]] },
+  { id:"A7", fromId:"d2_sunline_coast", toId:"d7_gullwing_gateway", width:18, kind:"bridge", points:[[620,-180],[710,-70],[780,100],[850,330],[880,560],[930,760]] },
+  { id:"A8", fromId:"d4_ironquay", toId:"d7_gullwing_gateway", width:16, kind:"bridge", points:[[420,540],[550,620],[650,690],[790,735],[870,750],[930,760]] },
+];
+
+export const PLAYER_SPAWN: WorldPoint = [38, 25];
+export const VEHICLE_SPAWN: WorldPoint = [54, 25];
+export const MARKET_STALL_POSITION: WorldPoint = [-445, 150];
+export const CIVIC_LANDMARK_POSITION: WorldPoint = [80, -80];
+export const BEACH_PIER_POSITION: WorldPoint = [680, -110];
+export const PORT_LANDMARK_POSITION: WorldPoint = [420, 540];
+export const SUBURB_LOOKOUT_POSITION: WorldPoint = [-680, 660];
+export const NATURE_LAKE_POSITION: WorldPoint = [-780, -570];
+export const AIRPORT_TERMINAL_POSITION: WorldPoint = [1000, 800];
+export const AIRPORT_RUNWAY_POSITION: WorldPoint = [1050, 900];
