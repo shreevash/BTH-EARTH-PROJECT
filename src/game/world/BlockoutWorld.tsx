@@ -1,4 +1,6 @@
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import * as THREE from "three";
 import { DISTRICTS, DISTRICT_CONNECTIONS } from "../districts";
 import { useGameStore } from "../store";
 import { AmbientLife } from "./AmbientLife";
@@ -80,6 +82,60 @@ function DistrictBuildings({ districtIndex, center }: { districtIndex: number; c
       })}
     </>
   );
+}
+
+
+function DistrictFacadeDetails() {
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  const details = useMemo(() => {
+    const items: Array<{ position: [number, number, number]; scale: [number, number, number] }> = [];
+    DISTRICTS.forEach((district, districtIndex) => {
+      OFFSETS.forEach(([ox, oz], index) => {
+        const width = 13 + ((districtIndex * 3 + index) % 4) * 3;
+        const depth = 12 + ((districtIndex + index * 2) % 3) * 3;
+        const height = districtIndex === 0
+          ? 22 + ((index * 7) % 5) * 9
+          : districtIndex === 2 ? 8 + ((index * 3) % 4) * 2 : 10 + ((districtIndex * 2 + index * 5) % 5) * 4;
+        const x = district.center[0] + ox;
+        const z = district.center[1] + oz + depth / 2 + 0.085;
+        const columns = Math.max(2, Math.floor(width / 5));
+        const rows = Math.max(1, Math.floor((height - 2.5) / 3.5));
+        for (let row = 0; row < rows; row += 1) {
+          for (let column = 0; column < columns; column += 1) {
+            const spacing = width / (columns + 1);
+            items.push({
+              position: [x - width / 2 + spacing * (column + 1), 3.1 + row * 3.5, z],
+              scale: [1.45, 1.35, 0.09],
+            });
+          }
+        }
+        items.push({ position: [x, 1.22, z + 0.012], scale: [1.8, 2.35, 0.12] });
+      });
+    });
+    return items;
+  }, []);
+  const geometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
+  const material = useMemo(() => new THREE.MeshStandardMaterial({
+    color: "#344d56",
+    roughness: 0.62,
+    metalness: 0.12,
+    emissive: "#172a30",
+    emissiveIntensity: 0.18,
+  }), []);
+
+  useLayoutEffect(() => {
+    if (!mesh.current) return;
+    const object = new THREE.Object3D();
+    details.forEach((detail, index) => {
+      object.position.set(...detail.position);
+      object.scale.set(...detail.scale);
+      object.updateMatrix();
+      mesh.current!.setMatrixAt(index, object.matrix);
+    });
+    mesh.current.instanceMatrix.needsUpdate = true;
+  }, [details]);
+
+  return <instancedMesh ref={mesh} args={[geometry, material, details.length]} frustumCulled={false} />;
 }
 
 function Beacon({ position, color }: { position: [number, number, number]; color: string }) {
@@ -291,6 +347,7 @@ export function BlockoutWorld() {
           <Beacon position={[district.center[0], 0, district.center[1]]} color={district.color} />
         </group>
       ))}
+      <DistrictFacadeDetails />
 
       <NatureTrees />
       <CommunityNPCs />
