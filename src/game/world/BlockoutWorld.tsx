@@ -115,6 +115,28 @@ function MissionMarker({ position, color }: { position: [number, number, number]
   );
 }
 
+function IslandBoundary() {
+  const segmentCount = 48;
+  const radius = 260;
+  const halfSegment = (Math.PI * radius) / segmentCount + 0.35;
+  return (
+    <RigidBody type="fixed" colliders={false}>
+      {Array.from({ length: segmentCount }, (_, index) => {
+        const angle = (index / segmentCount) * Math.PI * 2;
+        return (
+          <CuboidCollider
+            key={index}
+            args={[1.25, 3, halfSegment]}
+            position={[Math.cos(angle) * radius, 3, Math.sin(angle) * radius]}
+            rotation={[0, -angle, 0]}
+            friction={0.8}
+          />
+        );
+      })}
+    </RigidBody>
+  );
+}
+
 function NatureTrees() {
   const trees: [number, number, number][] = [];
   for (let row = 0; row < 5; row += 1) {
@@ -168,6 +190,7 @@ export function BlockoutWorld() {
       <RigidBody type="fixed" colliders={false}>
         <CuboidCollider args={[265, 0.25, 265]} position={[0, -0.25, 0]} friction={1} />
       </RigidBody>
+      <IslandBoundary />
 
       {DISTRICTS.map((district) => (
         <mesh key={"district-ring-" + district.id} rotation={[-Math.PI / 2, 0, 0]}
