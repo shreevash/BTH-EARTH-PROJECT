@@ -1,12 +1,12 @@
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
-import { DISTRICTS } from "../districts";
+import { DISTRICTS, DISTRICT_CONNECTIONS } from "../districts";
 
 const OFFSETS: [number, number][] = [
   [-36, -34], [-5, -43], [34, -34], [-43, 2], [43, 2], [-35, 37], [4, 44], [37, 36],
 ];
 
-function RoadSegment({ from, to, width = 11, color = "#303b41" }: {
-  from: [number, number]; to: [number, number]; width?: number; color?: string;
+function RoadSegment({ from, to, width = 11, color = "#303b41", marking = false }: {
+  from: [number, number]; to: [number, number]; width?: number; color?: string; marking?: boolean;
 }) {
   const dx = to[0] - from[0];
   const dz = to[1] - from[1];
@@ -20,6 +20,13 @@ function RoadSegment({ from, to, width = 11, color = "#303b41" }: {
       <boxGeometry args={[width, 0.12, length]} />
       <meshStandardMaterial color={color} roughness={0.95} />
     </mesh>
+      {marking && (
+        <mesh position={[(from[0] + to[0]) / 2, 0.126, (from[1] + to[1]) / 2]}
+          rotation={[0, Math.atan2(dx, dz), 0]}>
+          <boxGeometry args={[0.22, 0.018, Math.max(0.1, length - 1)]} />
+          <meshBasicMaterial color="#d9c99b" />
+        </mesh>
+      )}
   );
 }
 
@@ -123,13 +130,17 @@ export function BlockoutWorld() {
         shadow-camera-left={-280} shadow-camera-right={280}
         shadow-camera-top={280} shadow-camera-bottom={-280} />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.2, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.18, 0]}>
         <planeGeometry args={[1400, 1400]} />
-        <meshStandardMaterial color="#2c7986" roughness={0.42} metalness={0.08} />
+        <meshStandardMaterial color="#2c7986" roughness={0.38} metalness={0.04} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.025, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.012, 0]} receiveShadow>
         <circleGeometry args={[265, 96]} />
         <meshStandardMaterial color="#829276" roughness={1} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.004, 0]} receiveShadow>
+        <ringGeometry args={[249, 265, 96]} />
+        <meshStandardMaterial color="#c5b28a" roughness={1} />
       </mesh>
       <RigidBody type="fixed" colliders={false}>
         <CuboidCollider args={[265, 0.25, 265]} position={[0, -0.25, 0]} friction={1} />
@@ -143,9 +154,15 @@ export function BlockoutWorld() {
         </mesh>
       ))}
 
-      {DISTRICTS.slice(1).map((district) => (
-        <RoadSegment key={"highway-" + district.id} from={[0, 0]} to={district.center} width={13} color="#303c40" />
-      ))}
+      {DISTRICT_CONNECTIONS.map(([fromId, toId]) => {
+        const from = DISTRICTS.find((district) => district.id === fromId);
+        const to = DISTRICTS.find((district) => district.id === toId);
+        if (!from || !to) return null;
+        return (
+          <RoadSegment key={"road-" + fromId + "-" + toId}
+            from={from.center} to={to.center} width={13} color="#303c40" marking />
+        );
+      })}
 
       {DISTRICTS.map((district, index) => (
         <group key={district.id}>
