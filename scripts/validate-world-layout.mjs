@@ -9,7 +9,8 @@ function readExport(name) {
   const marker = new RegExp("export\\s+const\\s+" + name + "(?:\\s*:[^=]+)?\\s*=");
   const match = marker.exec(source);
   if (!match) throw new Error("Missing world layout export: " + name);
-  const start = match.index + match[0].length;
+  let start = match.index + match[0].length;
+  while (/\s/.test(source[start] ?? "")) start += 1;
   const opening = source[start];
   const closing = opening === "[" ? "]" : opening === "{" ? "}" : null;
   if (!closing) throw new Error("Unsupported world layout value: " + name);
