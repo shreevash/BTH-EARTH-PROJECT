@@ -138,6 +138,82 @@ function DistrictFacadeDetails() {
   return <instancedMesh ref={mesh} args={[geometry, material, details.length]} frustumCulled={false} />;
 }
 
+
+function DistrictStreetDetails() {
+  const sidewalks = useRef<THREE.InstancedMesh>(null);
+  const lampPosts = useRef<THREE.InstancedMesh>(null);
+  const lampHeads = useRef<THREE.InstancedMesh>(null);
+  const layout = useMemo(() => {
+    const paths: Array<{ position: [number, number, number]; scale: [number, number, number]; rotationY: number }> = [];
+    const posts: Array<[number, number, number]> = [];
+    const heads: Array<[number, number, number]> = [];
+    DISTRICTS.forEach((district) => {
+      const [x, z] = district.center;
+      paths.push(
+        { position: [x, 0.075, z - 5.8], scale: [2.4, 0.15, 108], rotationY: Math.PI / 2 },
+        { position: [x, 0.075, z + 5.8], scale: [2.4, 0.15, 108], rotationY: Math.PI / 2 },
+        { position: [x - 5.8, 0.075, z], scale: [2.4, 0.15, 108], rotationY: 0 },
+        { position: [x + 5.8, 0.075, z], scale: [2.4, 0.15, 108], rotationY: 0 },
+      );
+      const lampPositions: Array<[number, number, number]> = [
+        [x - 44, 0, z - 7], [x + 44, 0, z + 7],
+        [x - 7, 0, z - 44], [x + 7, 0, z + 44],
+      ];
+      lampPositions.forEach(([lx, , lz]) => {
+        posts.push([lx, 2.55, lz]);
+        heads.push([lx, 5.15, lz]);
+      });
+    });
+    return { paths, posts, heads };
+  }, []);
+  const boxGeometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
+  const sidewalkMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: "#a7a398", roughness: 0.96 }), []);
+  const postMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: "#39464a", metalness: 0.58, roughness: 0.48 }), []);
+  const headMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: "#d5c69f", emissive: "#9c8050", emissiveIntensity: 0.12, roughness: 0.65 }), []);
+
+  useLayoutEffect(() => {
+    const object = new THREE.Object3D();
+    if (sidewalks.current) {
+      layout.paths.forEach((item, index) => {
+        object.position.set(...item.position);
+        object.scale.set(...item.scale);
+        object.rotation.set(0, item.rotationY, 0);
+        object.updateMatrix();
+        sidewalks.current!.setMatrixAt(index, object.matrix);
+      });
+      sidewalks.current.instanceMatrix.needsUpdate = true;
+    }
+    object.rotation.set(0, 0, 0);
+    object.scale.set(1, 1, 1);
+    if (lampPosts.current) {
+      layout.posts.forEach((position, index) => {
+        object.position.set(...position);
+        object.scale.set(0.16, 5.1, 0.16);
+        object.updateMatrix();
+        lampPosts.current!.setMatrixAt(index, object.matrix);
+      });
+      lampPosts.current.instanceMatrix.needsUpdate = true;
+    }
+    if (lampHeads.current) {
+      layout.heads.forEach((position, index) => {
+        object.position.set(...position);
+        object.scale.set(0.78, 0.34, 0.58);
+        object.updateMatrix();
+        lampHeads.current!.setMatrixAt(index, object.matrix);
+      });
+      lampHeads.current.instanceMatrix.needsUpdate = true;
+    }
+  }, [layout]);
+
+  return (
+    <>
+      <instancedMesh ref={sidewalks} args={[boxGeometry, sidewalkMaterial, layout.paths.length]} receiveShadow />
+      <instancedMesh ref={lampPosts} args={[boxGeometry, postMaterial, layout.posts.length]} />
+      <instancedMesh ref={lampHeads} args={[boxGeometry, headMaterial, layout.heads.length]} />
+    </>
+  );
+}
+
 function Beacon({ position, color }: { position: [number, number, number]; color: string }) {
   return (
     <group position={position}>
@@ -348,6 +424,7 @@ export function BlockoutWorld() {
         </group>
       ))}
       <DistrictFacadeDetails />
+      <DistrictStreetDetails />
 
       <NatureTrees />
       <CommunityNPCs />
