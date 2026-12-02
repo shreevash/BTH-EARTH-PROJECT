@@ -20,6 +20,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Validate asset provenance
+        run: npm run validate:assets
       - name: TypeScript check
         run: npm run typecheck
       - name: Production build
