@@ -11,4 +11,9 @@
 - Player/vehicle: player exits beside the vehicle relative to its current heading instead of always spawning on the world +X side.
 - Docs: updated world layout, milestones and known issues to distinguish implemented greybox systems from outstanding work.
 
-
+- Controls/UI: connected the world map to the live HUD, added the PC `M` shortcut, and made `Escape` close the map and resume safely.
+- World: added lightweight ambient pedestrians around all seven districts and moving blockout traffic on the starter road connections. These are visual-only prototypes, not full traffic/NPC AI.
+- Gameplay: added seven district keepsakes with visible world/map markers, proximity collection, 75-credit rewards and persistent progress.
+- Progression: added the City Explorer challenge; discovering all seven districts awards 500 credits once.
+- Save: upgraded to version 4, preserving v3/v2 progress and the original discovery-only save format during migration.
+- CI: added a dedicated pull-request workflow for reproducible dependency installation, TypeScript checking and production builds.
