@@ -114,3 +114,9 @@ button { font: inherit; cursor: pointer; }
 }
 
 .legend-keepsake { background: #f0c477; border: 1px solid #fff0c9; }
+
+.npc-dialogue { position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(88vw, 390px); padding: 16px 18px; border: 1px solid rgba(230,189,123,.58); border-radius: 14px; color: #f4f0e7; background: rgba(17,29,33,.94); box-shadow: 0 16px 48px rgba(0,0,0,.36); }
+.npc-dialogue strong { display: block; color: #e9c58d; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.npc-dialogue p { margin: 9px 0 12px; color: rgba(255,255,255,.86); font-size: 13px; line-height: 1.55; }
+.npc-dialogue button { padding: 8px 14px; border: 0; border-radius: 8px; color: #18282e; background: #e5b979; font-size: 9px; font-weight: 900; letter-spacing: .1em; }
+@media (pointer: coarse), (max-width: 760px) { .npc-dialogue { top: auto; bottom: 175px; width: min(88vw, 340px); padding: 12px 14px; } .npc-dialogue p { font-size: 12px; } }

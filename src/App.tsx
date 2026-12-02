@@ -13,6 +13,7 @@ import { DELIVERY_MISSION } from "./game/missions/deliveryMission";
 import { loadGameSave, writeGameSave } from "./game/save";
 import { WorldMap } from "./ui/WorldMap";
 import { WORLD_COLLECTIBLES } from "./game/collectibles";
+import { COMMUNITY_NPCS } from "./game/communityNpcs";
 
 export default function App() {
   const inputRef = useRef<GameInput>(createGameInput());
@@ -43,14 +44,18 @@ export default function App() {
   const nearbyCollectibleId = useGameStore((state) => state.nearbyCollectibleId);
   const collectedCollectibles = useGameStore((state) => state.collectedCollectibles);
   const cityTourCompleted = useGameStore((state) => state.cityTourCompleted);
+  const nearbyNpcId = useGameStore((state) => state.nearbyNpcId);
+  const talkedToNpcIds = useGameStore((state) => state.talkedToNpcIds);
+  const lastNpcGreeting = useGameStore((state) => state.lastNpcGreeting);
   const currentDistrict = DISTRICTS.find((district) => district.id === currentDistrictId) ?? DISTRICTS[0];
   const nearbyDistrict = DISTRICTS.find((district) => district.id === nearbyDistrictId);
   const nearbyCollectible = WORLD_COLLECTIBLES.find((item) => item.id === nearbyCollectibleId);
+  const nearbyNpc = COMMUNITY_NPCS.find((item) => item.id === nearbyNpcId);
   const canDiscover = Boolean(nearbyDistrict && !discoveredDistricts.includes(nearbyDistrict.id));
-  const actionLabel = nearbyMissionAction === "start" ? "START" : nearbyMissionAction === "complete" ? "DELIVER" : isDriving ? "EXIT" : nearbyVehicle ? "DRIVE" : nearbyCollectible ? "COLLECT" : canDiscover ? "EXPLORE" : null;
+  const actionLabel = nearbyMissionAction === "start" ? "START" : nearbyMissionAction === "complete" ? "DELIVER" : isDriving ? "EXIT" : nearbyVehicle ? "DRIVE" : nearbyCollectible ? "COLLECT" : nearbyNpc ? "TALK" : canDiscover ? "EXPLORE" : null;
 
   useEffect(() => {
-    const save = loadGameSave(DISTRICTS.map((district) => district.id), WORLD_COLLECTIBLES.map((item) => item.id));
+    const save = loadGameSave(DISTRICTS.map((district) => district.id), WORLD_COLLECTIBLES.map((item) => item.id), COMMUNITY_NPCS.map((npc) => npc.id));
     useGameStore.getState().loadGameProgress(save);
     setSaveReady(true);
   }, []);
@@ -58,14 +63,15 @@ export default function App() {
   useEffect(() => {
     if (!saveReady) return;
     writeGameSave({
-      version: 4,
+      version: 5,
       discoveredDistricts,
       deliveryMissionStatus,
       credits,
       collectedCollectibles,
       cityTourCompleted,
+      talkedToNpcIds,
     });
-  }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits, collectedCollectibles, cityTourCompleted]);
+  }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits, collectedCollectibles, cityTourCompleted, talkedToNpcIds]);
 
   useEffect(() => {
     const input = inputRef.current;
@@ -216,9 +222,18 @@ export default function App() {
           <div className="progress-track"><span style={{ width: (discoveredDistricts.length / DISTRICTS.length * 100) + "%" }} /></div>
           <small>{discoveredDistricts.length} / {DISTRICTS.length} districts discovered</small>
           <small>{collectedCollectibles.length} / {WORLD_COLLECTIBLES.length} keepsakes collected</small>
+          <small>{talkedToNpcIds.length} / {COMMUNITY_NPCS.length} neighbours met</small>
           <small>{cityTourCompleted ? "Citywide tour complete · +500 credits" : "Visit all 7 districts · City tour reward: 500 credits"}</small>
           <small>Progress saved locally</small>
         </div>
+
+        {lastNpcGreeting && (
+          <div className="npc-dialogue" data-ui role="status">
+            <strong>Neighbourhood conversation</strong>
+            <p>{lastNpcGreeting}</p>
+            <button onClick={() => useGameStore.getState().clearNpcGreeting()}>CLOSE</button>
+          </div>
+        )}
 
         <div className="mission-card" data-ui>
           <span className="eyebrow">{deliveryMissionStatus === "completed" ? "MISSION COMPLETE" : deliveryMissionStatus === "active" ? "ACTIVE MISSION" : "FIRST STORY TASK"}</span>
@@ -239,10 +254,10 @@ export default function App() {
           })}
         </div>
 
-        {(nearbyDistrict && canDiscover) || nearbyVehicle || isDriving || nearbyMissionAction || nearbyCollectible ? (
+        {(nearbyDistrict && canDiscover) || nearbyVehicle || isDriving || nearbyMissionAction || nearbyCollectible || nearbyNpc ? (
           <div className="discover-prompt" data-ui>
-            <strong>{nearbyMissionAction === "start" ? "Delivery parcel" : nearbyMissionAction === "complete" ? "Delivery destination" : nearbyCollectible ? nearbyCollectible.name : isDriving ? "Compact Test Car" : nearbyVehicle ? "Parked compact car" : nearbyDistrict?.landmark}</strong>
-            <span>{nearbyMissionAction === "start" ? "Press E or tap START" : nearbyMissionAction === "complete" ? "Press E or tap DELIVER" : nearbyCollectible ? "Press E or tap COLLECT · +75 credits" : isDriving ? "Press E or tap EXIT to leave vehicle" : nearbyVehicle ? "Press E or tap DRIVE to enter" : "Press E or tap EXPLORE"}</span>
+            <strong>{nearbyMissionAction === "start" ? "Delivery parcel" : nearbyMissionAction === "complete" ? "Delivery destination" : nearbyCollectible ? nearbyCollectible.name : nearbyNpc ? `${nearbyNpc.name} · ${nearbyNpc.role}` : isDriving ? "Compact Test Car" : nearbyVehicle ? "Parked compact car" : nearbyDistrict?.landmark}</strong>
+            <span>{nearbyMissionAction === "start" ? "Press E or tap START" : nearbyMissionAction === "complete" ? "Press E or tap DELIVER" : nearbyCollectible ? "Press E or tap COLLECT · +75 credits" : nearbyNpc ? `Press E or tap TALK · +${talkedToNpcIds.includes(nearbyNpc.id) ? 0 : nearbyNpc.rewardCredits} credits` : isDriving ? "Press E or tap EXIT to leave vehicle" : nearbyVehicle ? "Press E or tap DRIVE to enter" : "Press E or tap EXPLORE"}</span>
           </div>
         ) : null}
 

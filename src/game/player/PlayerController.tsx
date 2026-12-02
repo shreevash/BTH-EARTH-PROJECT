@@ -8,6 +8,7 @@ import type { VehiclePose } from "../vehicles/vehicleTypes";
 import { useGameStore } from "../store";
 import { DELIVERY_MISSION, getDeliveryMissionInteraction } from "../missions/deliveryMission";
 import { WORLD_COLLECTIBLES, getNearbyCollectibleId } from "../collectibles";
+import { COMMUNITY_NPCS, getNearbyNpcId } from "../communityNpcs";
 
 interface PlayerControllerProps {
   inputRef: MutableRefObject<GameInput>;
@@ -113,6 +114,8 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
     if (store.nearbyMissionAction !== missionAction) store.setNearbyMissionAction(missionAction);
     const collectibleId = getNearbyCollectibleId(position.x, position.z, store.collectedCollectibles);
     if (store.nearbyCollectibleId !== collectibleId) store.setNearbyCollectible(collectibleId);
+    const npcId = getNearbyNpcId(position.x, position.z);
+    if (store.nearbyNpcId !== npcId) store.setNearbyNpc(npcId);
 
     if (input.interactPressed) {
       if (nearVehicle) {
@@ -125,6 +128,9 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
       } else if (collectibleId) {
         const collectible = WORLD_COLLECTIBLES.find((item) => item.id === collectibleId);
         if (collectible) store.collectCollectible(collectible.id, collectible.rewardCredits);
+      } else if (npcId) {
+        const npc = COMMUNITY_NPCS.find((item) => item.id === npcId);
+        if (npc) store.talkToNpc(npc.id, npc.greeting, npc.rewardCredits);
       } else if (nearbyId) {
         store.discoverDistrict(nearbyId);
       }
