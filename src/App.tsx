@@ -12,6 +12,7 @@ import { TouchControls } from "./ui/TouchControls";
 import { DELIVERY_MISSION } from "./game/missions/deliveryMission";
 import { loadGameSave, writeGameSave } from "./game/save";
 import { WorldMap } from "./ui/WorldMap";
+import { WORLD_COLLECTIBLES } from "./game/collectibles";
 
 export default function App() {
   const inputRef = useRef<GameInput>(createGameInput());
@@ -39,13 +40,16 @@ export default function App() {
   const nearbyMissionAction = useGameStore((state) => state.nearbyMissionAction);
   const deliveryMissionStatus = useGameStore((state) => state.deliveryMissionStatus);
   const credits = useGameStore((state) => state.credits);
+  const nearbyCollectibleId = useGameStore((state) => state.nearbyCollectibleId);
+  const collectedCollectibles = useGameStore((state) => state.collectedCollectibles);
   const currentDistrict = DISTRICTS.find((district) => district.id === currentDistrictId) ?? DISTRICTS[0];
   const nearbyDistrict = DISTRICTS.find((district) => district.id === nearbyDistrictId);
+  const nearbyCollectible = WORLD_COLLECTIBLES.find((item) => item.id === nearbyCollectibleId);
   const canDiscover = Boolean(nearbyDistrict && !discoveredDistricts.includes(nearbyDistrict.id));
-  const actionLabel = nearbyMissionAction === "start" ? "START" : nearbyMissionAction === "complete" ? "DELIVER" : isDriving ? "EXIT" : nearbyVehicle ? "DRIVE" : canDiscover ? "EXPLORE" : null;
+  const actionLabel = nearbyMissionAction === "start" ? "START" : nearbyMissionAction === "complete" ? "DELIVER" : isDriving ? "EXIT" : nearbyVehicle ? "DRIVE" : nearbyCollectible ? "COLLECT" : canDiscover ? "EXPLORE" : null;
 
   useEffect(() => {
-    const save = loadGameSave(DISTRICTS.map((district) => district.id));
+    const save = loadGameSave(DISTRICTS.map((district) => district.id), WORLD_COLLECTIBLES.map((item) => item.id));
     useGameStore.getState().loadGameProgress(save);
     setSaveReady(true);
   }, []);
@@ -53,12 +57,13 @@ export default function App() {
   useEffect(() => {
     if (!saveReady) return;
     writeGameSave({
-      version: 2,
+      version: 3,
       discoveredDistricts,
       deliveryMissionStatus,
       credits,
+      collectedCollectibles,
     });
-  }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits]);
+  }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits, collectedCollectibles]);
 
   useEffect(() => {
     const input = inputRef.current;
@@ -207,7 +212,8 @@ export default function App() {
           <span className="eyebrow">REGION EXPLORATION</span>
           <strong>Discover the seven districts</strong>
           <div className="progress-track"><span style={{ width: (discoveredDistricts.length / DISTRICTS.length * 100) + "%" }} /></div>
-          <small>{discoveredDistricts.length} / {DISTRICTS.length} discovered · Saved locally</small>
+          <small>{discoveredDistricts.length} / {DISTRICTS.length} districts discovered</small>
+          <small>{collectedCollectibles.length} / {WORLD_COLLECTIBLES.length} keepsakes collected · Saved locally</small>
         </div>
 
         <div className="mission-card" data-ui>
@@ -229,10 +235,10 @@ export default function App() {
           })}
         </div>
 
-        {(nearbyDistrict && canDiscover) || nearbyVehicle || isDriving || nearbyMissionAction ? (
+        {(nearbyDistrict && canDiscover) || nearbyVehicle || isDriving || nearbyMissionAction || nearbyCollectible ? (
           <div className="discover-prompt" data-ui>
-            <strong>{nearbyMissionAction === "start" ? "Delivery parcel" : nearbyMissionAction === "complete" ? "Delivery destination" : isDriving ? "Compact Test Car" : nearbyVehicle ? "Parked compact car" : nearbyDistrict?.landmark}</strong>
-            <span>{nearbyMissionAction === "start" ? "Press E or tap START" : nearbyMissionAction === "complete" ? "Press E or tap DELIVER" : isDriving ? "Press E or tap EXIT to leave vehicle" : nearbyVehicle ? "Press E or tap DRIVE to enter" : "Press E or tap EXPLORE"}</span>
+            <strong>{nearbyMissionAction === "start" ? "Delivery parcel" : nearbyMissionAction === "complete" ? "Delivery destination" : nearbyCollectible ? nearbyCollectible.name : isDriving ? "Compact Test Car" : nearbyVehicle ? "Parked compact car" : nearbyDistrict?.landmark}</strong>
+            <span>{nearbyMissionAction === "start" ? "Press E or tap START" : nearbyMissionAction === "complete" ? "Press E or tap DELIVER" : nearbyCollectible ? "Press E or tap COLLECT · +75 credits" : isDriving ? "Press E or tap EXIT to leave vehicle" : nearbyVehicle ? "Press E or tap DRIVE to enter" : "Press E or tap EXPLORE"}</span>
           </div>
         ) : null}
 
