@@ -1,6 +1,6 @@
 # Coastal World Foundation — Implementation Progress
 
-Status: **Implemented on `feat/coastal-world-foundation`; pending CI and browser review.**
+Status: **Coastal foundation merged to main with CI and Pages deployment successful; district local-access extension in progress.**
 
 ## Included in this phase
 
@@ -12,7 +12,7 @@ Status: **Implemented on `feat/coastal-world-foundation`; pending CI and browser
 - Updated the map to draw the same shoreline, road paths, districts, mission marker and keepsakes from shared world data.
 - Preserved stable district, mission, NPC, collectible and outfit IDs, plus save version 7.
 - Added a fall recovery to player and vehicle controllers so leaving land does not leave the prototype falling indefinitely.
-- Added `scripts/validate-world-layout.mjs` and wired it into `npm run build`.
+- Added `scripts/validate-world-layout.mjs` and wired it into `npm run build`; the validator now also checks local access road clearance and land coverage.
 
 ## Automated validation scope
 
