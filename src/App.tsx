@@ -78,7 +78,14 @@ export default function App() {
       if (code === "Space" && !event.repeat) input.jumpPressed = true;
       if (code === "KeyE" && !event.repeat) input.interactPressed = true;
       if (code === "Escape" && !event.repeat) {
-        clearGameInput(input); keys.clear(); setPaused((value) => !value);
+        clearGameInput(input);
+        keys.clear();
+        if (mapOpen) {
+          setMapOpen(false);
+          setPaused(false);
+        } else {
+          setPaused((value) => !value);
+        }
       }
     };
     const onKeyUp = (event: KeyboardEvent) => {
@@ -98,7 +105,7 @@ export default function App() {
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onBlur);
     };
-  }, []);
+  }, [mapOpen]);
 
   const applyLook = (dx: number, dy: number) => {
     yawRef.current -= dx * 0.006;
