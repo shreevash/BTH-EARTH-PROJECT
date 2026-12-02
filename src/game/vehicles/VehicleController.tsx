@@ -12,10 +12,11 @@ interface VehicleControllerProps {
   cameraYawRef: MutableRefObject<number>;
   cameraPitchRef: MutableRefObject<number>;
   poseRef: MutableRefObject<VehiclePose>;
+  paused: boolean;
 }
 
 export function VehicleController({
-  inputRef, cameraYawRef, cameraPitchRef, poseRef,
+  inputRef, cameraYawRef, cameraPitchRef, poseRef, paused,
 }: VehicleControllerProps) {
   const bodyRef = useRef<RapierRigidBody>(null);
   const camera = useThree((state) => state.camera);
@@ -26,6 +27,7 @@ export function VehicleController({
   const lookTarget = useRef(new Vector3());
 
   useFrame((_, frameDelta) => {
+    if (paused) return;
     const body = bodyRef.current;
     if (!body) return;
     const delta = Math.min(frameDelta, 0.05);
