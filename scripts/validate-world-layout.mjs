@@ -45,6 +45,7 @@ const bounds = readExport("WORLD_BOUNDS");
 const anchors = readExport("WORLD_DISTRICT_ANCHORS");
 const buildings = readExport("DISTRICT_BUILDING_OFFSETS");
 const roads = readExport("WORLD_ROAD_PATHS");
+const localRoads = readExport("WORLD_LOCAL_ROADS");
 const mainland = readExport("MAINLAND_SHORELINE");
 const gateway = readExport("GATEWAY_SHORELINE");
 const neck = readExport("NORTH_NECK_SHORELINE");
@@ -155,6 +156,36 @@ for (const road of roads) {
     }
   }
 }
+for (const road of localRoads) {
+  const anchor = anchors[road.districtId];
+  assert(anchor, "Local road has unknown district: " + road.id);
+  assert(JSON.stringify(road.points[0]) === JSON.stringify(anchor), "Local road must begin at its district anchor: " + road.id);
+  for (let segment = 1; segment < road.points.length; segment += 1) {
+    const a = road.points[segment - 1], b = road.points[segment];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const steps = Math.max(1, Math.ceil(length / 5));
+    for (let step = 0; step <= steps; step += 1) {
+      const t = step / steps;
+      const point = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      assert(inBounds(point), "Local road leaves world bounds: " + road.id);
+      assert(isLand(point) || isBridge(point), "Local road " + road.id + " crosses water");
+      roadSamples += 1;
+    }
+    for (const [districtId, offsets] of Object.entries(buildings)) {
+      const buildingAnchor = anchors[districtId];
+      const districtIndex = Object.keys(anchors).indexOf(districtId);
+      for (let index = 0; index < offsets.length; index += 1) {
+        const [ox, oz] = offsets[index];
+        const width = 13 + ((districtIndex * 3 + index) % 4) * 3;
+        const depth = 12 + ((districtIndex + index * 2) % 3) * 3;
+        const rect = { x: buildingAnchor[0] + ox, z: buildingAnchor[1] + oz, width, depth };
+        assert(!segmentHitsRect(a, b, rect, road.width / 2 + 0.75),
+          "Local road " + road.id + " overlaps " + districtId + " building #" + (index + 1));
+      }
+    }
+  }
+}
+
 const visited = new Set();
 const queue = [Object.keys(anchors)[0]];
 while (queue.length) {
