@@ -1,12 +1,207 @@
+import { Canvas } from "@react-three/fiber";
+import { Physics } from "@react-three/rapier";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { BlockoutWorld } from "./game/world/BlockoutWorld";
+import { PlayerController } from "./game/player/PlayerController";
+import { createGameInput, clearGameInput, type GameInput } from "./game/controls/input";
+import { DISTRICTS } from "./game/districts";
+import { useGameStore } from "./game/store";
+import { TouchControls } from "./ui/TouchControls";
+
+const SAVE_KEY = "gtv6-blockout-save-v1";
+
 export default function App() {
+  const inputRef = useRef<GameInput>(createGameInput());
+  const keysRef = useRef(new Set<string>());
+  const yawRef = useRef(0);
+  const pitchRef = useRef(0.24);
+  const mousePointer = useRef<number | null>(null);
+  const lastMouse = useRef({ x: 0, y: 0 });
+  const [quality, setQuality] = useState<"PHONE" | "PC">(
+    () => typeof window !== "undefined" && (window.innerWidth < 760 || window.matchMedia("(pointer: coarse)").matches) ? "PHONE" : "PC",
+  );
+  const [paused, setPaused] = useState(false);
+  const currentDistrictId = useGameStore((state) => state.currentDistrict);
+  const nearbyDistrictId = useGameStore((state) => state.nearbyDistrict);
+  const discoveredDistricts = useGameStore((state) => state.discoveredDistricts);
+  const currentDistrict = DISTRICTS.find((district) => district.id === currentDistrictId) ?? DISTRICTS[0];
+  const nearbyDistrict = DISTRICTS.find((district) => district.id === nearbyDistrictId);
+  const canDiscover = Boolean(nearbyDistrict && !discoveredDistricts.includes(nearbyDistrict.id));
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SAVE_KEY);
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter((id): id is string =>
+            typeof id === "string" && DISTRICTS.some((district) => district.id === id)
+          );
+          useGameStore.getState().loadDiscoveredDistricts(valid);
+        }
+      }
+    } catch {
+      localStorage.removeItem(SAVE_KEY);
+    }
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(discoveredDistricts)); }
+    catch { /* Local persistence can be disabled by browser privacy settings. */ }
+  }, [discoveredDistricts]);
+
+  useEffect(() => {
+    const input = inputRef.current;
+    const keys = keysRef.current;
+    const refreshMovement = () => {
+      input.moveX = Number(keys.has("KeyD") || keys.has("ArrowRight")) - Number(keys.has("KeyA") || keys.has("ArrowLeft"));
+      input.moveY = Number(keys.has("KeyW") || keys.has("ArrowUp")) - Number(keys.has("KeyS") || keys.has("ArrowDown"));
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+      const code = event.code;
+      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(code)) event.preventDefault();
+      keys.add(code);
+      refreshMovement();
+      if (code === "ShiftLeft" || code === "ShiftRight") input.sprint = true;
+      if (code === "ControlLeft" || code === "ControlRight") input.walk = true;
+      if (code === "Space" && !event.repeat) input.jumpPressed = true;
+      if (code === "KeyE" && !event.repeat) input.interactPressed = true;
+      if (code === "Escape" && !event.repeat) {
+        clearGameInput(input); keys.clear(); setPaused((value) => !value);
+      }
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      keys.delete(event.code);
+      refreshMovement();
+      if (event.code === "ShiftLeft" || event.code === "ShiftRight") input.sprint = keys.has("ShiftLeft") || keys.has("ShiftRight");
+      if (event.code === "ControlLeft" || event.code === "ControlRight") input.walk = keys.has("ControlLeft") || keys.has("ControlRight");
+    };
+    const onBlur = () => { clearGameInput(input); keys.clear(); };
+    window.addEventListener("keydown", onKeyDown, { passive: false });
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onBlur);
+    };
+  }, []);
+
+  const applyLook = (dx: number, dy: number) => {
+    yawRef.current -= dx * 0.006;
+    pitchRef.current = Math.max(-0.3, Math.min(1.0, pitchRef.current + dy * 0.004));
+  };
+  const onMouseDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    if ((event.target as HTMLElement).closest("[data-ui]")) return;
+    mousePointer.current = event.pointerId;
+    lastMouse.current = { x: event.clientX, y: event.clientY };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const onMouseMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (mousePointer.current !== event.pointerId) return;
+    applyLook(event.clientX - lastMouse.current.x, event.clientY - lastMouse.current.y);
+    lastMouse.current = { x: event.clientX, y: event.clientY };
+  };
+  const onMouseEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (mousePointer.current === event.pointerId) mousePointer.current = null;
+  };
+  const setMove = (x: number, y: number) => {
+    inputRef.current.moveX = x;
+    inputRef.current.moveY = y;
+  };
+  const discoverNearby = () => { inputRef.current.interactPressed = true; };
+  const togglePause = () => {
+    clearGameInput(inputRef.current);
+    keysRef.current.clear();
+    setPaused((value) => !value);
+  };
+  const resetSave = () => useGameStore.getState().loadDiscoveredDistricts([]);
+
   return (
-    <main className="shell">
-      <h1>GTV 6</h1>
-      <p className="status">Milestone 1: foundation build</p>
-      <p>
-        This is a placeholder page. The game itself has not been rebuilt yet.
-        See MILESTONES.md for the plan.
-      </p>
+    <main className="game-shell">
+      <section className="world-view" aria-label="GTV 6 open-world blockout"
+        onPointerDown={onMouseDown} onPointerMove={onMouseMove} onPointerUp={onMouseEnd}
+        onPointerCancel={onMouseEnd} onLostPointerCapture={onMouseEnd}>
+        <Canvas shadows={quality === "PC"} dpr={quality === "PHONE" ? [0.8, 1] : [1, 1.35]}
+          camera={{ position: [0, 4, 9], fov: 58, near: 0.1, far: 620 }}
+          gl={{ antialias: quality === "PC", powerPreference: "high-performance" }}>
+          <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused}>
+            <BlockoutWorld />
+            <PlayerController inputRef={inputRef} yawRef={yawRef} pitchRef={pitchRef} paused={paused} />
+          </Physics>
+        </Canvas>
+
+        <header className="top-hud" data-ui>
+          <div className="brand">
+            <div className="brand-title">GTV <span>6</span></div>
+            <div className="brand-subtitle">OPEN WORLD · BLOCKOUT BUILD</div>
+          </div>
+          <div className="district-card">
+            <span className="eyebrow">CURRENT DISTRICT</span>
+            <strong>{currentDistrict.name}</strong>
+            <small>{currentDistrict.type}</small>
+          </div>
+        </header>
+
+        <div className="objective-card" data-ui>
+          <span className="eyebrow">REGION EXPLORATION</span>
+          <strong>Discover the seven districts</strong>
+          <div className="progress-track"><span style={{ width: (discoveredDistricts.length / DISTRICTS.length * 100) + "%" }} /></div>
+          <small>{discoveredDistricts.length} / {DISTRICTS.length} discovered · Saved locally</small>
+        </div>
+
+        <div className="district-list" data-ui>
+          {DISTRICTS.map((district, index) => {
+            const found = discoveredDistricts.includes(district.id);
+            return (
+              <div className={found ? "district-row found" : "district-row"} key={district.id}>
+                <i style={{ background: found ? district.color : "#56656b" }} />
+                <span>{index + 1}. {district.name}</span>
+                <b>{found ? "✓" : "·"}</b>
+              </div>
+            );
+          })}
+        </div>
+
+        {nearbyDistrict && canDiscover && (
+          <div className="discover-prompt" data-ui>
+            <strong>{nearbyDistrict.landmark}</strong>
+            <span>Press E or tap EXPLORE</span>
+          </div>
+        )}
+
+        <div className="bottom-hint" data-ui>
+          <span className="pc-hint">WASD MOVE · CTRL WALK · SHIFT RUN · SPACE JUMP · E EXPLORE · DRAG LOOK</span>
+          <span className="phone-hint">JOYSTICK MOVE · RIGHT SIDE LOOK · EXPLORE TO DISCOVER</span>
+        </div>
+
+        <button className="quality-button" data-ui onClick={() => setQuality((value) => value === "PC" ? "PHONE" : "PC")}>
+          {quality === "PC" ? "PC QUALITY" : "PHONE QUALITY"} · CHANGE
+        </button>
+
+        <TouchControls onMove={setMove} onLook={applyLook}
+          onJump={() => { inputRef.current.jumpPressed = true; }}
+          onSprint={(pressed) => { inputRef.current.sprint = pressed; }}
+          onDiscover={discoverNearby} canDiscover={canDiscover} onPause={togglePause} />
+
+        {paused && (
+          <div className="pause-overlay" data-ui>
+            <div className="pause-panel">
+              <span className="eyebrow">GTV 6 · BLOCKOUT BUILD</span>
+              <h2>Paused</h2>
+              <p>Explore the blockout region and discover its seven districts. Progress is saved in this browser.</p>
+              <button onClick={togglePause}>RESUME</button>
+              <button className="secondary-button" onClick={resetSave}>RESET EXPLORATION</button>
+            </div>
+          </div>
+        )}
+        <div className="build-tag" data-ui>PROTOTYPE GEOMETRY <i /> NOT FINAL ART</div>
+      </section>
     </main>
   );
 }

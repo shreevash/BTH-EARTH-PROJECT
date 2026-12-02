@@ -1,0 +1,115 @@
+import { CapsuleCollider, RigidBody, type RapierRigidBody } from "@react-three/rapier";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useRef } from "react";
+import { Group, Vector3 } from "three";
+import { DISTRICTS } from "../districts";
+import type { GameInput } from "../controls/input";
+import { useGameStore } from "../store";
+
+interface PlayerControllerProps {
+  inputRef: React.MutableRefObject<GameInput>;
+  yawRef: React.MutableRefObject<number>;
+  pitchRef: React.MutableRefObject<number>;
+}
+
+function shortestAngleDelta(from: number, to: number): number {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+}
+
+export function PlayerController({ inputRef, yawRef, pitchRef, paused }: PlayerControllerProps & { paused: boolean }) {
+  const bodyRef = useRef<RapierRigidBody>(null);
+  const visualRef = useRef<Group>(null);
+  const camera = useThree((state) => state.camera);
+  const desiredCamera = useRef(new Vector3());
+  const lookTarget = useRef(new Vector3());
+  const forward = useRef(new Vector3());
+  const right = useRef(new Vector3());
+  const movement = useRef(new Vector3());
+
+  useFrame((_, frameDelta) => {
+    const body = bodyRef.current;
+    if (!body || paused) return;
+    const delta = Math.min(frameDelta, 0.05);
+    const position = body.translation();
+    const velocity = body.linvel();
+    const input = inputRef.current;
+
+    forward.current.set(-Math.sin(yawRef.current), 0, -Math.cos(yawRef.current));
+    right.current.set(Math.cos(yawRef.current), 0, -Math.sin(yawRef.current));
+    movement.current.copy(forward.current).multiplyScalar(input.moveY).addScaledVector(right.current, input.moveX);
+    const magnitude = Math.min(1, movement.current.length());
+    if (magnitude > 0.001) movement.current.normalize();
+
+    const speed = input.walk ? 1.8 : input.sprint ? 7 : 4.5;
+    const blend = 1 - Math.exp(-14 * delta);
+    const targetX = movement.current.x * speed * magnitude;
+    const targetZ = movement.current.z * speed * magnitude;
+    body.setLinvel({
+      x: velocity.x + (targetX - velocity.x) * blend,
+      y: velocity.y,
+      z: velocity.z + (targetZ - velocity.z) * blend,
+    }, true);
+
+    if (input.jumpPressed) {
+      if (position.y <= 0.94 && velocity.y <= 0.25) {
+        body.setLinvel({ x: velocity.x, y: 6.6, z: velocity.z }, true);
+      }
+      input.jumpPressed = false;
+    }
+
+    let closestId = DISTRICTS[0].id;
+    let closestDistance = Number.POSITIVE_INFINITY;
+    let nearbyId: string | null = null;
+    for (const district of DISTRICTS) {
+      const distance = Math.hypot(position.x - district.center[0], position.z - district.center[1]);
+      if (distance < closestDistance) { closestDistance = distance; closestId = district.id; }
+      if (distance < 15) nearbyId = district.id;
+    }
+    const store = useGameStore.getState();
+    if (closestDistance < 72 && store.currentDistrict !== closestId) store.setCurrentDistrict(closestId);
+    if (store.nearbyDistrict !== nearbyId) store.setNearbyDistrict(nearbyId);
+    if (input.interactPressed) {
+      if (nearbyId) store.discoverDistrict(nearbyId);
+      input.interactPressed = false;
+    }
+
+    if (visualRef.current && magnitude > 0.08) {
+      const targetAngle = Math.atan2(-movement.current.x, -movement.current.z);
+      const turn = shortestAngleDelta(visualRef.current.rotation.y, targetAngle);
+      visualRef.current.rotation.y += turn * (1 - Math.exp(-12 * delta));
+    }
+
+    const yaw = yawRef.current;
+    const pitch = pitchRef.current;
+    desiredCamera.current.set(
+      position.x + Math.sin(yaw) * 8.5 * Math.cos(pitch),
+      position.y + 2.3 + Math.sin(pitch) * 8.5,
+      position.z + Math.cos(yaw) * 8.5 * Math.cos(pitch),
+    );
+    camera.position.lerp(desiredCamera.current, 1 - Math.exp(-7 * delta));
+    lookTarget.current.set(position.x, position.y + 0.85, position.z);
+    camera.lookAt(lookTarget.current);
+  });
+
+  return (
+    <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[0, 0.9, 0]}
+      enabledRotations={[false, false, false]} linearDamping={3.5} angularDamping={8}
+      ccd canSleep={false}>
+      <CapsuleCollider args={[0.45, 0.34]} friction={0.75} restitution={0} />
+      <group ref={visualRef}>
+        <mesh position={[0, 0.1, 0]} castShadow>
+          <capsuleGeometry args={[0.34, 0.72, 6, 12]} />
+          <meshStandardMaterial color="#d6a76e" roughness={0.78} />
+        </mesh>
+        <mesh position={[0, 0.72, 0]} castShadow>
+          <sphereGeometry args={[0.23, 12, 10]} />
+          <meshStandardMaterial color="#b9835d" roughness={0.82} />
+        </mesh>
+        <mesh position={[0, 0.25, 0.34]}>
+          <boxGeometry args={[0.38, 0.2, 0.06]} />
+          <meshStandardMaterial color="#26383a" roughness={0.9} />
+        </mesh>
+      </group>
+    </RigidBody>
+  );
+}

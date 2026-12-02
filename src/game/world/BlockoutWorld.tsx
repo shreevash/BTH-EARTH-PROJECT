@@ -1,0 +1,190 @@
+import { CuboidCollider, RigidBody } from "@react-three/rapier";
+import { DISTRICTS } from "../districts";
+
+const OFFSETS: [number, number][] = [
+  [-36, -34], [-5, -43], [34, -34], [-43, 2], [43, 2], [-35, 37], [4, 44], [37, 36],
+];
+
+function RoadSegment({ from, to, width = 11, color = "#303b41" }: {
+  from: [number, number]; to: [number, number]; width?: number; color?: string;
+}) {
+  const dx = to[0] - from[0];
+  const dz = to[1] - from[1];
+  const length = Math.hypot(dx, dz);
+  return (
+    <mesh
+      position={[(from[0] + to[0]) / 2, 0.055, (from[1] + to[1]) / 2]}
+      rotation={[0, Math.atan2(dx, dz), 0]}
+      receiveShadow
+    >
+      <boxGeometry args={[width, 0.12, length]} />
+      <meshStandardMaterial color={color} roughness={0.95} />
+    </mesh>
+  );
+}
+
+function Building({ x, z, width, depth, height, color }: {
+  x: number; z: number; width: number; depth: number; height: number; color: string;
+}) {
+  return (
+    <RigidBody type="fixed" colliders={false} position={[x, height / 2, z]}>
+      <CuboidCollider args={[width / 2, height / 2, depth / 2]} />
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[width, height, depth]} />
+        <meshStandardMaterial color={color} roughness={0.88} />
+      </mesh>
+      <mesh position={[0, height * 0.28, depth / 2 + 0.012]}>
+        <boxGeometry args={[width * 0.72, 0.16, 0.025]} />
+        <meshStandardMaterial color="#d6d2c2" emissive="#20282c" />
+      </mesh>
+    </RigidBody>
+  );
+}
+
+function DistrictBuildings({ districtIndex, center }: { districtIndex: number; center: [number, number] }) {
+  return (
+    <>
+      {OFFSETS.map(([ox, oz], index) => {
+        const width = 13 + ((districtIndex * 3 + index) % 4) * 3;
+        const depth = 12 + ((districtIndex + index * 2) % 3) * 3;
+        const height = districtIndex === 0
+          ? 22 + ((index * 7) % 5) * 9
+          : districtIndex === 2 ? 8 + ((index * 3) % 4) * 2 : 10 + ((districtIndex * 2 + index * 5) % 5) * 4;
+        const palette = ["#a9a79b", "#8d9a9a", "#b7a58d", "#777f83", "#c1b69f"];
+        return (
+          <Building
+            key={districtIndex + "-" + index}
+            x={center[0] + ox}
+            z={center[1] + oz}
+            width={width}
+            depth={depth}
+            height={height}
+            color={palette[(districtIndex + index) % palette.length]}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+function Beacon({ position, color }: { position: [number, number, number]; color: string }) {
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.18, 0]}>
+        <cylinderGeometry args={[2.1, 2.8, 0.36, 16]} />
+        <meshStandardMaterial color="#26373a" roughness={0.65} />
+      </mesh>
+      <mesh position={[0, 2.4, 0]}>
+        <cylinderGeometry args={[0.19, 0.28, 4.2, 10]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.32} />
+      </mesh>
+      <mesh position={[0, 4.55, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.05, 0.15, 8, 20]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.55} />
+      </mesh>
+    </group>
+  );
+}
+
+function NatureTrees() {
+  const trees: [number, number, number][] = [];
+  for (let row = 0; row < 5; row += 1) {
+    for (let col = 0; col < 6; col += 1) {
+      trees.push([-40 + col * 16 + (row % 2) * 5, -220 + row * 16, 0.8 + ((row + col) % 3) * 0.15]);
+    }
+  }
+  return (
+    <group>
+      {trees.map(([x, z, scale], index) => (
+        <group key={index} position={[x, 0, z]} scale={scale}>
+          <mesh position={[0, 2, 0]} castShadow>
+            <cylinderGeometry args={[0.32, 0.48, 4, 7]} />
+            <meshStandardMaterial color="#77634f" roughness={1} />
+          </mesh>
+          <mesh position={[0, 4.4, 0]} castShadow>
+            <coneGeometry args={[2.4, 5, 7]} />
+            <meshStandardMaterial color="#4b7553" roughness={0.95} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+export function BlockoutWorld() {
+  return (
+    <group>
+      <color attach="background" args={["#8eb1b8"]} />
+      <fog attach="fog" args={["#a7bec0", 190, 520]} />
+      <ambientLight intensity={0.72} />
+      <hemisphereLight args={["#d7e9ee", "#53634f", 0.72]} />
+      <directionalLight position={[-90, 130, 70]} intensity={1.7} castShadow
+        shadow-mapSize-width={1024} shadow-mapSize-height={1024}
+        shadow-camera-left={-280} shadow-camera-right={280}
+        shadow-camera-top={280} shadow-camera-bottom={-280} />
+
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.2, 0]}>
+        <planeGeometry args={[1400, 1400]} />
+        <meshStandardMaterial color="#2c7986" roughness={0.42} metalness={0.08} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.025, 0]} receiveShadow>
+        <circleGeometry args={[265, 96]} />
+        <meshStandardMaterial color="#829276" roughness={1} />
+      </mesh>
+      <RigidBody type="fixed" colliders={false}>
+        <CuboidCollider args={[265, 0.25, 265]} position={[0, -0.25, 0]} friction={1} />
+      </RigidBody>
+
+      {DISTRICTS.map((district) => (
+        <mesh key={"district-ring-" + district.id} rotation={[-Math.PI / 2, 0, 0]}
+          position={[district.center[0], 0.012, district.center[1]]}>
+          <ringGeometry args={[49, 51, 56]} />
+          <meshBasicMaterial color={district.color} transparent opacity={0.8} />
+        </mesh>
+      ))}
+
+      {DISTRICTS.slice(1).map((district) => (
+        <RoadSegment key={"highway-" + district.id} from={[0, 0]} to={district.center} width={13} color="#303c40" />
+      ))}
+
+      {DISTRICTS.map((district, index) => (
+        <group key={district.id}>
+          <RoadSegment from={[district.center[0] - 54, district.center[1]} to={[district.center[0] + 54, district.center[1]]} width={8} />
+          <RoadSegment from={[district.center[0], district.center[1] - 54]} to={[district.center[0], district.center[1] + 54]} width={8} />
+          <DistrictBuildings districtIndex={index} center={district.center} />
+          <Beacon position={[district.center[0], 0, district.center[1]]} color={district.color} />
+        </group>
+      ))}
+
+      <NatureTrees />
+      <group position={[0, 0, 0]}>
+        <mesh position={[0, 6, 0]} castShadow>
+          <cylinderGeometry args={[8, 10, 12, 8]} />
+          <meshStandardMaterial color="#b69a72" roughness={0.8} />
+        </mesh>
+        <mesh position={[0, 12.4, 0]}>
+          <coneGeometry args={[7, 2, 8]} />
+          <meshStandardMaterial color="#d2bb8d" />
+        </mesh>
+      </group>
+      <group position={[0, 0, 205]}>
+        <mesh position={[0, 0.18, 22]}>
+          <boxGeometry args={[18, 0.35, 54]} />
+          <meshStandardMaterial color="#8a9b9d" />
+        </mesh>
+        <mesh position={[0, 1.8, 43]}>
+          <cylinderGeometry args={[1.2, 1.8, 3.6, 10]} />
+          <meshStandardMaterial color="#e4d5ae" />
+        </mesh>
+      </group>
+      <mesh position={[148, 0.04, -158]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[22, 92]} />
+        <meshStandardMaterial color="#414b50" roughness={0.95} />
+      </mesh>
+      <mesh position={[148, 0.07, -158]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[1.2, 92]} />
+        <meshBasicMaterial color="#d8d3bd" />
+      </mesh>
+    </group>
+  );
+}
