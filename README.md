@@ -8,8 +8,9 @@ The repository now contains an early playable procedural blockout:
 - A capsule player with keyboard/mouse and touch controls.
 - A basic third-person camera and jump.
 - One compact drivable test vehicle.
-- District discovery.
-- One first delivery mission with a credits reward and local save.
+- District discovery and a schematic top-down map.
+- One first delivery mission with a credits reward and versioned local save.
+- A basic compact-car driving loop with touch controls that adapt for driving.
 
 **This is an early blockout, not the complete game.** All world and character visuals are temporary primitive geometry. NPCs, traffic, full story, mission catalogue, shops, interiors, chunk streaming, full graphics settings, audio, weather and online multiplayer are still planned.
 
