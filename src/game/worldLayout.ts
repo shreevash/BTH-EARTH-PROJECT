@@ -27,6 +27,11 @@ export const GATEWAY_SHORELINE: WorldPoint[] = [
   [930,1120],[760,1020],[700,850],[700,700],[760,580],[850,500],
 ];
 
+// Narrow dry north-neck joins the mainland to the airport side; A6 stays on land.
+export const NORTH_NECK_SHORELINE: WorldPoint[] = [
+  [750,60],[790,75],[830,140],[860,230],[860,285],[830,300],[800,250],[775,180],
+];
+
 export const DISTRICT_BUILDING_OFFSETS: Record<string, WorldPoint[]> = {
   d1_meridian_core: [[-36,-36],[-60,-36],[-84,-36],[-36,-60],[-60,-60],[-84,-60],[-36,-84],[-60,-84]],
   d2_sunline_coast: [[-36,-36],[0,-36],[36,-36],[-36,-60],[0,-60],[36,-60],[-36,-84],[0,-84]],
