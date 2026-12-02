@@ -177,7 +177,6 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
     inputRef.current.jump = false;
 
     const moving = length > 0.08;
-    const airborne = !grounded;
     const horizontalSpeed = Math.hypot(velocity.x, velocity.z);
     const targetGaitWeight = grounded && moving
       ? THREE.MathUtils.clamp(horizontalSpeed / (sprinting ? 7.1 : 4.8), 0, 1)
