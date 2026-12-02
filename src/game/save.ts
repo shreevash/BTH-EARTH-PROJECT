@@ -1,43 +1,63 @@
 import type { DeliveryMissionStatus } from "./missions/deliveryMission";
 
 export interface GameSave {
-  version: 2;
+  version: 3;
   discoveredDistricts: string[];
   deliveryMissionStatus: DeliveryMissionStatus;
   credits: number;
+  collectedCollectibles: string[];
 }
 
-const SAVE_KEY = "gtv6-save-v2";
+const SAVE_KEY = "gtv6-save-v3";
+const PREVIOUS_SAVE_KEY = "gtv6-save-v2";
 const LEGACY_SAVE_KEY = "gtv6-blockout-save-v1";
 
 const DEFAULT_SAVE: GameSave = {
-  version: 2,
+  version: 3,
   discoveredDistricts: [],
   deliveryMissionStatus: "available",
   credits: 0,
+  collectedCollectibles: [],
 };
 
 function isMissionStatus(value: unknown): value is DeliveryMissionStatus {
   return value === "available" || value === "active" || value === "completed";
 }
 
-export function loadGameSave(validDistrictIds: readonly string[]): GameSave {
+function validIds(value: unknown, allowed: readonly string[]): string[] {
+  return Array.isArray(value)
+    ? Array.from(new Set(value.filter((id): id is string => typeof id === "string" && allowed.includes(id))))
+    : [];
+}
+
+function normalizedProgress(candidate: Partial<GameSave>, validDistrictIds: readonly string[], validCollectibleIds: readonly string[]): GameSave {
+  return {
+    version: 3,
+    discoveredDistricts: validIds(candidate.discoveredDistricts, validDistrictIds),
+    deliveryMissionStatus: isMissionStatus(candidate.deliveryMissionStatus) ? candidate.deliveryMissionStatus : "available",
+    credits: typeof candidate.credits === "number" && Number.isFinite(candidate.credits)
+      ? Math.max(0, Math.floor(candidate.credits))
+      : 0,
+    collectedCollectibles: validIds(candidate.collectedCollectibles, validCollectibleIds),
+  };
+}
+
+export function loadGameSave(validDistrictIds: readonly string[], validCollectibleIds: readonly string[] = []): GameSave {
   try {
     const current = localStorage.getItem(SAVE_KEY);
     if (current) {
       const parsed: unknown = JSON.parse(current);
+      if (parsed && typeof parsed === "object" && "version" in parsed && parsed.version === 3) {
+        return normalizedProgress(parsed as Partial<GameSave>, validDistrictIds, validCollectibleIds);
+      }
+    }
+
+    // Migrate version 2 saves without resetting exploration, mission progress or credits.
+    const previous = localStorage.getItem(PREVIOUS_SAVE_KEY);
+    if (previous) {
+      const parsed: unknown = JSON.parse(previous);
       if (parsed && typeof parsed === "object" && "version" in parsed && parsed.version === 2) {
-        const candidate = parsed as Partial<GameSave>;
-        return {
-          version: 2,
-          discoveredDistricts: Array.isArray(candidate.discoveredDistricts)
-            ? candidate.discoveredDistricts.filter((id): id is string => typeof id === "string" && validDistrictIds.includes(id))
-            : [],
-          deliveryMissionStatus: isMissionStatus(candidate.deliveryMissionStatus) ? candidate.deliveryMissionStatus : "available",
-          credits: typeof candidate.credits === "number" && Number.isFinite(candidate.credits)
-            ? Math.max(0, Math.floor(candidate.credits))
-            : 0,
-        };
+        return normalizedProgress(parsed as Partial<GameSave>, validDistrictIds, validCollectibleIds);
       }
     }
 
@@ -48,7 +68,7 @@ export function loadGameSave(validDistrictIds: readonly string[]): GameSave {
       if (Array.isArray(parsed)) {
         return {
           ...DEFAULT_SAVE,
-          discoveredDistricts: parsed.filter((id): id is string => typeof id === "string" && validDistrictIds.includes(id)),
+          discoveredDistricts: validIds(parsed, validDistrictIds),
         };
       }
     }
