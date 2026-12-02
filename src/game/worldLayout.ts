@@ -62,6 +62,26 @@ export const WORLD_ROAD_PATHS: WorldRoadPath[] = [
   { id:"A8", fromId:"d4_ironquay", toId:"d7_gullwing_gateway", width:16, kind:"bridge", points:[[420,540],[550,620],[650,690],[790,735],[870,750],[930,760]] },
 ];
 
+export interface WorldLocalRoad {
+  id: string;
+  districtId: string;
+  width: number;
+  points: WorldPoint[];
+}
+
+export const WORLD_LOCAL_ROADS: WorldLocalRoad[] = [
+  { id:"L-DOWNTOWN-CIVIC", districtId:"d1_meridian_core", width:7, points:[[0,0],[40,-40],[80,-80]] },
+  { id:"L-DOWNTOWN-PARKING", districtId:"d1_meridian_core", width:6, points:[[0,0],[38,25],[54,25]] },
+  { id:"L-BEACH-PIER", districtId:"d2_sunline_coast", width:7, points:[[620,-180],[700,-180],[700,-110]] },
+  { id:"L-RESIDENTIAL-MARKET", districtId:"d3_lanternwick", width:7, points:[[-470,130],[-470,170],[-500,175]] },
+  { id:"L-PORT-ACCESS", districtId:"d4_ironquay", width:7, points:[[420,540],[450,500],[460,585]] },
+  { id:"L-PORT-YARD", districtId:"d4_ironquay", width:7, points:[[420,540],[350,500]] },
+  { id:"L-SUBURB-LOOKOUT", districtId:"d5_cedar_rise", width:7, points:[[-680,610],[-760,540],[-760,700]] },
+  { id:"L-COUNTRY-LAKE", districtId:"d6_willowmere_reserve", width:7, points:[[-720,-520],[-850,-520],[-850,-630]] },
+  { id:"L-COUNTRY-KEEPSAKE", districtId:"d6_willowmere_reserve", width:6, points:[[-720,-520],[-620,-480]] },
+  { id:"L-GATEWAY-RUNWAY", districtId:"d7_gullwing_gateway", width:8, points:[[930,760],[1040,760],[1040,900],[1050,900],[1100,900]] },
+];
+
 export const PLAYER_SPAWN: WorldPoint = [38, 25];
 export const VEHICLE_SPAWN: WorldPoint = [54, 25];
 export const MARKET_STALL_POSITION: WorldPoint = [-470, 185];
