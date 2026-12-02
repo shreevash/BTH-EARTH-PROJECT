@@ -51,7 +51,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
 
     if (wasDriving.current) {
       body.setEnabled(true);
-      body.setTranslation([vehiclePoseRef.current.x + 2.4, 0.9, vehiclePoseRef.current.z], true);
+      body.setTranslation({ x: vehiclePoseRef.current.x + 2.4, y: 0.9, z: vehiclePoseRef.current.z }, true);
       body.setLinvel({ x: 0, y: 0, z: 0 }, true);
       if (visualRef.current) visualRef.current.visible = true;
       wasDriving.current = false;

@@ -86,7 +86,7 @@ export function VehicleController({
 
   return (
     <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[22, 0.72, 0]}
-      enabledRotations={[false, false, false]} linearDamping={1.1} angularDamping={8}
+      enabledRotations={[false, true, false]} linearDamping={1.1} angularDamping={8}
       ccd canSleep={false}>
       <CuboidCollider args={[1.08, 0.38, 2.0]} friction={0.8} restitution={0.02} />
       <group>
