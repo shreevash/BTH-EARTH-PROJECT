@@ -7,7 +7,7 @@ import type { VehiclePose } from "./vehicleTypes";
 import { useGameStore } from "../store";
 import { DELIVERY_MISSION, getDeliveryMissionInteraction } from "../missions/deliveryMission";
 import { VEHICLE_SPAWN } from "../worldLayout";
-import { VEHICLE_SPAWN } from "../worldLayout";
+
 
 interface VehicleControllerProps {
   inputRef: MutableRefObject<GameInput>;
