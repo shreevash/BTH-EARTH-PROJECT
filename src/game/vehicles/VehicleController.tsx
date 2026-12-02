@@ -7,6 +7,7 @@ import type { VehiclePose } from "./vehicleTypes";
 import { useGameStore } from "../store";
 import { DELIVERY_MISSION, getDeliveryMissionInteraction } from "../missions/deliveryMission";
 import { VEHICLE_SPAWN } from "../worldLayout";
+import { VEHICLE_SPAWN } from "../worldLayout";
 
 interface VehicleControllerProps {
   inputRef: MutableRefObject<GameInput>;
@@ -33,9 +34,16 @@ export function VehicleController({
     const delta = Math.min(frameDelta, 0.05);
     const position = body.translation();
     const velocity = body.linvel();
-    poseRef.current = { x: position.x, z: position.z, yaw: vehicleYaw.current };
-
     const store = useGameStore.getState();
+    if (position.y < -2) {
+      body.setTranslation({ x: VEHICLE_SPAWN[0], y: 0.72, z: VEHICLE_SPAWN[1] }, true);
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      vehicleYaw.current = 0;
+      poseRef.current = { x: VEHICLE_SPAWN[0], z: VEHICLE_SPAWN[1], yaw: 0 };
+      if (store.isDriving) store.setDriving(false);
+      return;
+    }
+    poseRef.current = { x: position.x, z: position.z, yaw: vehicleYaw.current };
     const driving = store.isDriving;
     if (driving) {
       store.setPlayerPosition(position.x, position.z);
