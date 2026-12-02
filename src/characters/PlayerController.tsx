@@ -118,9 +118,11 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
     const right = rightInput / divisor;
     const yaw = yawRef.current;
 
-    // Camera-relative basis: at yaw 0, forward is -Z and right is +X.
-    const moveX = Math.sin(yaw) * forward + Math.cos(yaw) * right;
-    const moveZ = -Math.cos(yaw) * forward + Math.sin(yaw) * right;
+    // Camera-relative basis from the orbit camera position (sin(yaw), cos(yaw)).
+    // Forward points away from the camera; screen-right is (cos(yaw), 0, -sin(yaw)).
+    // This keeps joystick LEFT/RIGHT aligned with the visible screen at every camera angle.
+    const moveX = -Math.sin(yaw) * forward + Math.cos(yaw) * right;
+    const moveZ = -Math.cos(yaw) * forward - Math.sin(yaw) * right;
     movement.current.set(moveX, moveZ);
 
     const velocity = body.linvel();
