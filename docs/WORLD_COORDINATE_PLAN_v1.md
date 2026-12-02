@@ -44,6 +44,22 @@ Footprint envelopes are planning constraints, not building placement. Keep arter
 | J-PORT-BRIDGE-WEST | (+650, +690) | West end of Port Link bridge |
 | J-PORT-BRIDGE-EAST | (+870, +750) | East end of Port Link bridge |
 
+## 3.1 District building placement clearance
+
+The current prototype creates eight collidable building blocks around each district centre. For the first coastal greybox, keep those blocks in the following local-offset sectors so they do not sit in the arterial approach corridors. Offsets are relative to the district anchor, in metres; keep the existing deterministic width/depth variation.
+
+| District | Eight local building offsets (X, Z) |
+|---|---|
+| Downtown | (-36,-36), (-60,-36), (-84,-36), (-36,-60), (-60,-60), (-84,-60), (-36,-84), (-60,-84) |
+| Beachfront | (-36,-36), (0,-36), (36,-36), (-36,-60), (0,-60), (36,-60), (-36,-84), (0,-84) |
+| Residential | (36,36), (60,36), (84,36), (36,60), (60,60), (84,60), (36,84), (60,84) |
+| Industrial/Port | (-36,36), (-60,36), (-84,36), (-36,60), (-60,60), (-84,60), (-36,84), (-60,84) |
+| Suburbs | (-36,36), (0,36), (36,36), (-36,60), (0,60), (36,60), (-36,84), (0,84) |
+| Countryside | (-36,-36), (-60,-36), (-84,-36), (-36,-60), (-60,-60), (-84,-60), (-36,-84), (-60,-84) |
+| Airport/Marina | (36,36), (60,36), (84,36), (36,60), (60,60), (84,60), (36,84), (60,84) |
+
+A preliminary segment-versus-footprint geometry check using the current prototype building dimensions and a conservative 18 m arterial corridor found **zero road/building overlaps** with these sector placements. This is a planning check, not a substitute for the automated validator and visual pass required during implementation. Local streets must also remain clear of building footprints.
+
 ## 4. Arterial road centrelines
 
 Each ordered list is a single continuous road. Consecutive routes connect only at shared named nodes or explicit shared coordinates.
