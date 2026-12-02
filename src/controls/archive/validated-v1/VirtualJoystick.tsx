@@ -1,6 +1,6 @@
 import { create } from "nipplejs";
 import { useEffect, useRef, type MutableRefObject } from "react";
-import type { PlayerInput } from "../characters/PlayerController";
+import type { PlayerInput } from "../../../characters/PlayerController";
 
 export function VirtualJoystick({ inputRef }: { inputRef: MutableRefObject<PlayerInput> }) {
   const zoneRef = useRef<HTMLDivElement>(null);
