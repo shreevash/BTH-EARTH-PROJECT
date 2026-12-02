@@ -1,6 +1,6 @@
 # GTV 6 — Gameplay Coordinate Migration Register v1
 
-Status: **Audit and target mapping prepared; no live gameplay coordinates changed.**
+Status: **Gameplay coordinate migration implemented on feature branch; CI and browser validation pending.**
 
 This register inventories the existing prototype's gameplay-critical coordinates and assigns new locations within the owner-approved coastal layout. District, mission, collectible and NPC IDs remain unchanged. The save format does not persist player or world-object coordinates, so this migration does not require a save-version bump; progress IDs must remain stable.
 
@@ -22,8 +22,8 @@ The seven stable IDs and the eight-edge connectivity graph remain unchanged.
 
 | Object | Current (X,Z) | Target (X,Z) | Notes |
 |---|---:|---:|---|
-| Player body | (14,14) | (40,25) | Downtown public plaza edge; safe start point |
-| Compact test vehicle | (22,0) | (44,25) | Marked Downtown parking bay; within interaction range of player spawn |
+| Player body | (14,14) | (38,25) | Downtown public plaza edge; safe start point |
+| Compact test vehicle | (22,0) | (54,25) | Marked Downtown parking bay; within interaction range of player spawn |
 
 Both target spawns must be checked against the final collider geometry and each other before enabling the new scene.
 
@@ -40,9 +40,9 @@ Keep the mission ID, pickup/destination interaction radii, reward and status tra
 
 | Stable mission ID | Current start → destination | Target start → destination |
 |---|---|---|
-| mission_willowmere_cleanup | (8,-180) → (-12,-198) | (-700,-500) → (-760,-560) |
-| mission_ironquay_schedule | (154,82) → (148,-94) | (400,560) → (955,755) |
-| mission_cedar_postcard | (-145,-94) → (0,176) | (-650,650) → (660,-120) |
+| mission_willowmere_cleanup | (8,-180) → (-12,-198) | (-700,-500) → (-820,-630) |
+| mission_ironquay_schedule | (154,82) → (148,-94) | (450,500) → (955,755) |
+| mission_cedar_postcard | (-145,-94) → (0,176) | (-760,700) → (660,-120) |
 
 Preserve each mission's stable ID, labels, reward and active/completed save state.
 
@@ -51,12 +51,12 @@ Preserve each mission's stable ID, labels, reward and active/completed save stat
 | Stable collectible ID | Current (X,Z) | Target (X,Z) |
 |---|---:|---:|
 | souvenir_meridian | (-22,-22) | (-25,30) |
-| souvenir_sunline | (20,154) | (660,-210) |
+| souvenir_sunline | (20,154) | (700,-220) |
 | souvenir_lanternwick | (-158,70) | (-500,175) |
 | souvenir_ironquay | (160,70) | (460,585) |
-| souvenir_cedar | (-163,-112) | (-710,680) |
-| souvenir_willowmere | (20,-200) | (-770,-570) |
-| souvenir_gullwing | (168,-118) | (1,000,820) |
+| souvenir_cedar | (-163,-112) | (-760,700) |
+| souvenir_willowmere | (20,-200) | (-620,-480) |
+| souvenir_gullwing | (168,-118) | (1,100,900) |
 
 Keep reward amounts, proximity logic and IDs unchanged. Verify every target is on walkable land and reachable from its district's local street network.
 
@@ -66,9 +66,9 @@ Keep reward amounts, proximity logic and IDs unchanged. Verify every target is o
 |---|---:|---:|
 | npc_meridian_guide | (9,8) | (12,20) |
 | npc_sunline_keeper | (12,164) | (660,-155) |
-| npc_lanternwick_vendor | (-128,78) | (-445,165) |
-| npc_ironquay_coordinator | (128,78) | (385,575) |
-| npc_cedar_host | (-132,-82) | (-645,640) |
+| npc_lanternwick_vendor | (-128,78) | (-468,181) |
+| npc_ironquay_coordinator | (128,78) | (450,520) |
+| npc_cedar_host | (-132,-82) | (-730,690) |
 | npc_willow_ranger | (12,-170) | (-700,-485) |
 | npc_gullwing_host | (130,-88) | (960,750) |
 
@@ -78,13 +78,13 @@ Preserve names, dialogue, role, reward, district ID and one-time conversation pr
 
 | Current prototype object | Current reference | Target placement direction |
 |---|---|---|
-| Downtown civic fountain / tower | Fountain near (20,-20); tower near (-20,-20) after road-clearance fix | Rebuild as an original civic square ensemble around, but not on, the Downtown junction |
-| Sunline pier | District centre (0,176), pier extends south | Curved public pier at Beachfront, around (680,-110) to (720,-20) |
-| Lanternwick market stall | Around (-128,70) | Residential market plaza, near (-445,150) |
-| Ironquay freight props | Around (142,88) | Port logistics yard, near (470,590), outside A8 bridge approach |
-| Cedar lookout | Around (-145,-94) | Ridge lookout near (-700,680) |
-| Willowmere lake / nature centre | Around (0,-184) | Lake basin near (-780,-570), nature centre on its dry eastern edge |
-| Gullwing terminal props | Around (148,-100) | Airport terminal near (1,000,800); runway on the low-gradient eastern pad |
+| Downtown civic fountain / tower | Fountain near (80,-80); tower near (110,-110) after road-clearance fix | Rebuild as an original civic square ensemble around, but not on, the Downtown junction |
+| Sunline pier | District centre (0,176), pier extends south | Curved public pier at Beachfront, around (680,-110) |
+| Lanternwick market stall | Around (-128,70) | Residential market plaza, near (-470,185) |
+| Ironquay freight props | Around (142,88) | Port logistics yard, near (350,500), outside A8 bridge approach |
+| Cedar lookout | Around (-145,-94) | Ridge lookout near (-760,730) |
+| Willowmere lake / nature centre | Around (0,-184) | Lake basin near (-820,-630), nature centre on its dry eastern edge |
+| Gullwing terminal props | Around (148,-100) | Airport terminal near (1,080,820); runway on the low-gradient eastern pad |
 | Reserve tree grove | Around X -40..+45, Z -228..-156 | Woodland cluster inside Countryside footprint, away from A5/A6 and local access roads |
 
 These are placement targets for the landmark pass, not exact final mesh pivots. Keep all collision-bearing objects out of road and bridge corridors.
