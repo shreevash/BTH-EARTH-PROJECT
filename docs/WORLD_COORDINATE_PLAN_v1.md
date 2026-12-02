@@ -40,7 +40,8 @@ Footprint envelopes are planning constraints, not building placement. Keep arter
 | J-COUNTRY | (-720, -520) | Countryside trail / rural-road junction |
 | J-GATEWAY | (+930, +760) | Airport / marina access roundabout |
 | J-NORTH-NECK | (+780, +100) | Inland land-neck junction; no bridge required |
-| J-GATEWAY-NORTH | (+850, +680) | Inland A6 gateway approach |\n| J-GATEWAY-WEST | (+880, +560) | Coastal bridge A7 gateway approach |
+| J-GATEWAY-NORTH | (+850, +680) | Inland A6 gateway approach |
+| J-GATEWAY-WEST | (+880, +560) | Coastal bridge A7 gateway approach |
 | J-PORT-BRIDGE-WEST | (+650, +690) | West end of Port Link bridge |
 | J-PORT-BRIDGE-EAST | (+870, +750) | East end of Port Link bridge |
 
