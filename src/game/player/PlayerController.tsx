@@ -4,6 +4,7 @@ import { useRef, type MutableRefObject } from "react";
 import { Group, Vector3 } from "three";
 import { DISTRICTS } from "../districts";
 import { PLAYER_SPAWN } from "../worldLayout";
+import { PLAYER_SPAWN } from "../worldLayout";
 import type { GameInput } from "../controls/input";
 import type { VehiclePose } from "../vehicles/vehicleTypes";
 import { useGameStore } from "../store";
@@ -75,6 +76,12 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
     const delta = Math.min(frameDelta, 0.05);
     const position = body.translation();
     const velocity = body.linvel();
+    if (position.y < -2) {
+      body.setTranslation({ x: PLAYER_SPAWN[0], y: 0.9, z: PLAYER_SPAWN[1] }, true);
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      store.setPlayerPosition(PLAYER_SPAWN[0], PLAYER_SPAWN[1]);
+      return;
+    }
     store.setPlayerPosition(position.x, position.z);
 
     forward.current.set(-Math.sin(yawRef.current), 0, -Math.cos(yawRef.current));
