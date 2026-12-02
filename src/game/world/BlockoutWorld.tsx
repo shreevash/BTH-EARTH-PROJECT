@@ -2,7 +2,7 @@ import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { DISTRICTS } from "../districts";
-import { AIRPORT_RUNWAY_POSITION, AIRPORT_TERMINAL_POSITION, BEACH_PIER_POSITION, CIVIC_LANDMARK_POSITION, DISTRICT_BUILDING_OFFSETS, GATEWAY_SHORELINE, MAINLAND_SHORELINE, MARKET_STALL_POSITION, NATURE_LAKE_POSITION, NORTH_NECK_SHORELINE, PORT_LANDMARK_POSITION, SUBURB_LOOKOUT_POSITION, WORLD_BRIDGE_SPANS } from "../worldLayout";
+import { AIRPORT_RUNWAY_POSITION, AIRPORT_TERMINAL_POSITION, BEACH_PIER_POSITION, CIVIC_LANDMARK_POSITION, DISTRICT_BUILDING_OFFSETS, GATEWAY_SHORELINE, MAINLAND_SHORELINE, MARKET_STALL_POSITION, NATURE_LAKE_POSITION, NORTH_NECK_SHORELINE, PORT_LANDMARK_POSITION, SUBURB_LOOKOUT_POSITION, WORLD_BRIDGE_SPANS, WORLD_LOCAL_ROADS } from "../worldLayout";
 import { DELIVERY_MISSION } from "../missions/deliveryMission";
 import { DISTRICT_ROAD_PATHS } from "../roadNetwork";
 import { useGameStore } from "../store";
@@ -581,6 +581,12 @@ export function BlockoutWorld() {
       )))}
       {WORLD_BRIDGE_SPANS.map((span) => span.points.slice(1).map((point, index) => (
         <BridgeSegment key={span.id + "-" + index} from={span.points[index]} to={point} width={span.width} />
+      )))}
+      {WORLD_LOCAL_ROADS.map((route) => route.points.slice(1).map((point, index) => (
+        <RoadSegment
+          key={route.id + "-" + index}
+          from={route.points[index]} to={point} width={route.width} color="#465257"
+        />
       )))}
 
       {WORLD_COLLECTIBLES.filter((item) => !collectedCollectibles.includes(item.id)).map((item) => (
