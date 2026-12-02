@@ -3,6 +3,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useRef, type MutableRefObject } from "react";
 import { Group, Vector3 } from "three";
 import { DISTRICTS } from "../districts";
+import { PLAYER_SPAWN } from "../worldLayout";
+
 import type { GameInput } from "../controls/input";
 import type { VehiclePose } from "../vehicles/vehicleTypes";
 import { useGameStore } from "../store";
@@ -74,6 +76,12 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
     const delta = Math.min(frameDelta, 0.05);
     const position = body.translation();
     const velocity = body.linvel();
+    if (position.y < -2) {
+      body.setTranslation({ x: PLAYER_SPAWN[0], y: 0.9, z: PLAYER_SPAWN[1] }, true);
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      store.setPlayerPosition(PLAYER_SPAWN[0], PLAYER_SPAWN[1]);
+      return;
+    }
     store.setPlayerPosition(position.x, position.z);
 
     forward.current.set(-Math.sin(yawRef.current), 0, -Math.cos(yawRef.current));
@@ -107,7 +115,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
       if (distance < closestDistance) { closestDistance = distance; closestId = district.id; }
       if (distance < 15) nearbyId = district.id;
     }
-    if (closestDistance < 72 && store.currentDistrict !== closestId) store.setCurrentDistrict(closestId);
+    if (store.currentDistrict !== closestId) store.setCurrentDistrict(closestId);
     if (store.nearbyDistrict !== nearbyId) store.setNearbyDistrict(nearbyId);
 
     const vehicleDistance = Math.hypot(position.x - vehiclePoseRef.current.x, position.z - vehiclePoseRef.current.z);
@@ -169,7 +177,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
   });
 
   return (
-    <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[14, 0.9, 14]}
+    <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[PLAYER_SPAWN[0], 0.9, PLAYER_SPAWN[1]]}
       enabledRotations={[false, false, false]} linearDamping={3.5} angularDamping={8}
       ccd canSleep={false}>
       <CapsuleCollider args={[0.45, 0.34]} friction={0.75} restitution={0} />

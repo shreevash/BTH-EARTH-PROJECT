@@ -40,10 +40,10 @@ Footprint envelopes are planning constraints, not building placement. Keep arter
 | J-COUNTRY | (-720, -520) | Countryside trail / rural-road junction |
 | J-GATEWAY | (+930, +760) | Airport / marina access roundabout |
 | J-NORTH-NECK | (+780, +100) | Inland land-neck junction; no bridge required |
-| J-GATEWAY-NORTH | (+850, +680) | Inland A6 gateway approach |
-| J-GATEWAY-WEST | (+880, +560) | Coastal bridge A7 gateway approach |
+| J-GATEWAY-NORTH | (+900, +380) | Inland A6 gateway approach |
+| J-GATEWAY-WEST | (+850, +330) | Coastal bridge A7 landing junction |
 | J-PORT-BRIDGE-WEST | (+650, +690) | West end of Port Link bridge |
-| J-PORT-BRIDGE-EAST | (+870, +750) | East end of Port Link bridge |
+| J-PORT-BRIDGE-EAST | (+790, +735) | East end of Port Link bridge |
 
 ## 3.1 District building placement clearance
 
@@ -72,7 +72,7 @@ Each ordered list is a single continuous road. Consecutive routes connect only a
 | A3 Port Avenue | Freight arterial / 18 m | (0,0) → (120,125) → (265,315) → (420,540) |
 | A4 Hill Road | Suburban arterial / 14 m | (-470,130) → (-525,270) → (-600,430) → (-680,610) |
 | A5 Country Route | Rural two-lane / 12 m | (-680,610) → (-810,390) → (-865,120) → (-820,-210) → (-720,-520) |
-| A6 Inland Connector | Regional route / 14 m | (-720,-520) → (-470,-660) → (-130,-710) → (220,-650) → (500,-500) → (680,-300) → (760,-80) → (780,100) → (830,400) → (850,680) → (930,760) |
+| A6 Inland Connector | Regional route / 14 m | (-720,-520) → (-470,-660) → (-130,-710) → (220,-650) → (500,-500) → (680,-300) → (760,-80) → (780,100) → (820,160) → (840,260) → (900,380) → (930,560) → (930,760) |
 | A7 Coastal Bridge | Coastal arterial / 18 m | (620,-180) → (710,-70) → (780,100) → (850,330) → (880,560) → (930,760) |
 | A8 Port Link | Freight bridge / 16 m | (420,540) → (550,620) → (650,690) → (790,735) → (870,750) → (930,760) |
 
@@ -86,9 +86,9 @@ Each ordered list is a single continuous road. Consecutive routes connect only a
 - A3 and A8 meet at J-PORT.
 - A6 and A7 share J-NORTH-NECK (780,100) only; they then take separate land and bridge approaches.
 - A6, A7 and A8 terminate at J-GATEWAY.
-- A8 bridge span runs from J-PORT-BRIDGE-WEST to J-PORT-BRIDGE-EAST. Its alignment must remain visibly distinct from A7.
+- A8 bridge span runs from J-PORT-BRIDGE-WEST (650,690) to J-PORT-BRIDGE-EAST (790,735). Its alignment must remain visibly distinct from A7.
 - A7 bridge span begins at J-NORTH-NECK and ends at J-GATEWAY-WEST.
-- A6 is the inland alternative between the countryside and gateway; it must stay on land and must not silently reuse either bridge span.
+- A6 is the inland alternative between the countryside and gateway; its north-neck land strip must remain walkable and must not silently reuse either bridge span.
 
 ## 5. Coastline and water control points
 
@@ -96,13 +96,13 @@ The coast is a shaped, irregular spline through control points; do not join them
 
 ### Mainland outer shoreline controls (X, Z)
 
-(-1,050,-650) → (-980,-830) → (-720,-900) → (-350,-920) → (0,-880) → (330,-790) → (560,-650) → (700,-440) → (780,-210) → (810,0) → (790,180) → (740,320) → (650,440) → (560,540) → (450,700) → (250,870) → (-80,960) → (-450,1,030) → (-820,960) → (-1,030,800).
+(-1,050,-650) → (-980,-830) → (-720,-900) → (-350,-920) → (0,-880) → (330,-790) → (560,-650) → (700,-440) → (780,-210) → (810,0) → (790,180) → (840,260) → (740,320) → (650,440) → (560,540) → (650,690) → (450,700) → (250,870) → (-80,960) → (-450,1,030) → (-820,960) → (-1,030,800).
 
 ### Sheltered inlet shoreline controls
 
 - Mainland / west bank: (790,180) → (700,300) → (610,430) → (560,540) → (600,660) → (650,690).
 - Airport / east bank: (840,260) → (960,340) → (1,090,500) → (1,170,690) → (1,190,900) → (1,100,1,080) → (930,1,120) → (760,1,020) → (700,850) → (700,700) → (760,580) → (850,500).
-- Preserve the dry north-neck land connection around J-NORTH-NECK (780,100) into the gateway side. The inlet must not cut off A6.
+- The narrow dry north-neck is modelled by the additional shoreline strip [(750,60),(790,75),(830,140),(860,230),(860,285),(830,300),(800,250),(775,180)]; it joins mainland to gateway land and keeps A6 on land.
 - Keep the port on the west bank near J-PORT; place the airport and marina on the opposite southeast land mass.
 - Beachfront remains on the open eastern coast north of the inlet; give it a broad public beach and a curved pier.
 - Sea extends beyond the playable bounds. Do not make the outer playable edge a perfect circle.

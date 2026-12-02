@@ -6,6 +6,8 @@ import type { GameInput } from "../controls/input";
 import type { VehiclePose } from "./vehicleTypes";
 import { useGameStore } from "../store";
 import { DELIVERY_MISSION, getDeliveryMissionInteraction } from "../missions/deliveryMission";
+import { VEHICLE_SPAWN } from "../worldLayout";
+
 
 interface VehicleControllerProps {
   inputRef: MutableRefObject<GameInput>;
@@ -32,9 +34,16 @@ export function VehicleController({
     const delta = Math.min(frameDelta, 0.05);
     const position = body.translation();
     const velocity = body.linvel();
-    poseRef.current = { x: position.x, z: position.z, yaw: vehicleYaw.current };
-
     const store = useGameStore.getState();
+    if (position.y < -2) {
+      body.setTranslation({ x: VEHICLE_SPAWN[0], y: 0.72, z: VEHICLE_SPAWN[1] }, true);
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      vehicleYaw.current = 0;
+      poseRef.current = { x: VEHICLE_SPAWN[0], z: VEHICLE_SPAWN[1], yaw: 0 };
+      if (store.isDriving) store.setDriving(false);
+      return;
+    }
+    poseRef.current = { x: position.x, z: position.z, yaw: vehicleYaw.current };
     const driving = store.isDriving;
     if (driving) {
       store.setPlayerPosition(position.x, position.z);
@@ -101,7 +110,7 @@ export function VehicleController({
   });
 
   return (
-    <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[22, 0.72, 0]}
+    <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[VEHICLE_SPAWN[0], 0.72, VEHICLE_SPAWN[1]]}
       enabledRotations={[false, true, false]} linearDamping={1.1} angularDamping={8}
       ccd canSleep={false}>
       <CuboidCollider args={[1.08, 0.38, 2.0]} friction={0.8} restitution={0.02} />

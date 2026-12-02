@@ -1,14 +1,21 @@
-import { DISTRICTS, DISTRICT_CONNECTIONS } from "../game/districts";
+import { DISTRICTS } from "../game/districts";
+import { DISTRICT_ROAD_PATHS } from "../game/roadNetwork";
+import { WORLD_BOUNDS, MAINLAND_SHORELINE, GATEWAY_SHORELINE, NORTH_NECK_SHORELINE } from "../game/worldLayout";
 import { DELIVERY_MISSION } from "../game/missions/deliveryMission";
 import { WORLD_COLLECTIBLES } from "../game/collectibles";
 import { useGameStore } from "../game/store";
 
-interface WorldMapProps {
-  onClose: () => void;
-}
+interface WorldMapProps { onClose: () => void; }
 
-function mapX(x: number): number { return 300 + x; }
-function mapY(z: number): number { return 300 + z; }
+const MAP_SCALE = 540 / (WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX);
+function mapX(x: number): number { return 30 + (x - WORLD_BOUNDS.minX) * MAP_SCALE; }
+function mapY(z: number): number { return 47.6 + (z - WORLD_BOUNDS.minZ) * MAP_SCALE; }
+function landPath(points: [number, number][]): string {
+  return points.map(([x, z], index) => (index === 0 ? "M " : "L ") + mapX(x) + " " + mapY(z)).join(" ") + " Z";
+}
+function roadPoints(points: [number, number][]): string {
+  return points.map(([x, z]) => mapX(x) + "," + mapY(z)).join(" ");
+}
 
 export function WorldMap({ onClose }: WorldMapProps) {
   const player = useGameStore((state) => state.playerPosition);
@@ -23,32 +30,28 @@ export function WorldMap({ onClose }: WorldMapProps) {
           <div>
             <span className="eyebrow">GTV 6 · REGION GUIDE</span>
             <h2>World Map</h2>
-            <p>Seven research zones · provisional district layout</p>
+            <p>Approved coastal region · seven connected districts</p>
           </div>
           <button className="map-close" onClick={onClose} aria-label="Close map">×</button>
         </header>
-        <svg className="world-map-svg" viewBox="0 0 600 600" role="img" aria-label="Schematic map of the seven connected districts">
-          <circle cx="300" cy="300" r="265" fill="#667b68" stroke="#d5c39c" strokeWidth="9" />
-          <circle cx="300" cy="300" r="248" fill="none" stroke="#c5b28a" strokeWidth="2" strokeDasharray="5 7" />
-          {DISTRICT_CONNECTIONS.map(([fromId, toId]) => {
-            const from = DISTRICTS.find((district) => district.id === fromId);
-            const to = DISTRICTS.find((district) => district.id === toId);
-            if (!from || !to) return null;
-            return (
-              <line key={fromId + "-" + toId}
-                x1={mapX(from.center[0])} y1={mapY(from.center[1])}
-                x2={mapX(to.center[0])} y2={mapY(to.center[1])}
-                stroke="#344247" strokeWidth="13" strokeLinecap="round" />
-            );
-          })}
+        <svg className="world-map-svg" viewBox="0 0 600 600" role="img" aria-label="Map of the coastal mainland, sheltered inlet and seven districts">
+          <rect x="0" y="0" width="600" height="600" fill="#4e8992" />
+          <path d={landPath(MAINLAND_SHORELINE)} fill="#829276" stroke="#d5c39c" strokeWidth="5" strokeLinejoin="round" />
+          <path d={landPath(GATEWAY_SHORELINE)} fill="#89977b" stroke="#d5c39c" strokeWidth="5" strokeLinejoin="round" />
+          <path d={landPath(NORTH_NECK_SHORELINE)} fill="#829276" stroke="#d5c39c" strokeWidth="4" strokeLinejoin="round" />
+          {DISTRICT_ROAD_PATHS.map((route) => (
+            <polyline key={route.id} points={roadPoints(route.points)} fill="none"
+              stroke="#26363b" strokeWidth={Math.max(2.5, route.width * MAP_SCALE * 0.72)}
+              strokeLinecap="round" strokeLinejoin="round" />
+          ))}
           {DISTRICTS.map((district) => (
             <g key={district.id}>
               <line x1={mapX(district.center[0] - 54)} y1={mapY(district.center[1])}
                 x2={mapX(district.center[0] + 54)} y2={mapY(district.center[1])}
-                stroke="#47565a" strokeWidth="7" />
+                stroke="#47565a" strokeWidth="2.2" />
               <line x1={mapX(district.center[0])} y1={mapY(district.center[1] - 54)}
                 x2={mapX(district.center[0])} y2={mapY(district.center[1] + 54)}
-                stroke="#47565a" strokeWidth="7" />
+                stroke="#47565a" strokeWidth="2.2" />
             </g>
           ))}
           {DISTRICTS.map((district, index) => {
@@ -56,47 +59,46 @@ export function WorldMap({ onClose }: WorldMapProps) {
             return (
               <g key={district.id}>
                 <circle cx={mapX(district.center[0])} cy={mapY(district.center[1])}
-                  r="18" fill={district.color} stroke="#18272b" strokeWidth="3" />
-                <text x={mapX(district.center[0])} y={mapY(district.center[1]) + 4}
-                  textAnchor="middle" fontSize="12" fontWeight="900" fill="#142126">{index + 1}</text>
-                <text x={mapX(district.center[0])} y={mapY(district.center[1]) + 34}
-                  textAnchor="middle" fontSize="12" fontWeight="800" fill="#f5f0e5"
-                  stroke="#26383b" strokeWidth="3" paintOrder="stroke">{district.name}</text>
-                {found && <circle cx={mapX(district.center[0]) + 16} cy={mapY(district.center[1]) - 16}
-                  r="5" fill="#e6c17d" stroke="#17272b" strokeWidth="1.5" />}
+                  r="8.5" fill={district.color} stroke="#18272b" strokeWidth="2" />
+                <text x={mapX(district.center[0])} y={mapY(district.center[1]) + 3}
+                  textAnchor="middle" fontSize="8" fontWeight="900" fill="#142126">{index + 1}</text>
+                <text x={mapX(district.center[0])} y={mapY(district.center[1]) + 18}
+                  textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#f5f0e5"
+                  stroke="#26383b" strokeWidth="2" paintOrder="stroke">{district.name}</text>
+                {found && <circle cx={mapX(district.center[0]) + 8} cy={mapY(district.center[1]) - 8}
+                  r="3" fill="#e6c17d" stroke="#17272b" strokeWidth="1" />}
               </g>
             );
           })}
           {missionStatus === "available" && (
             <g>
               <circle cx={mapX(DELIVERY_MISSION.pickup[0])} cy={mapY(DELIVERY_MISSION.pickup[1])}
-                r="10" fill="#e7b96e" stroke="#fff0c9" strokeWidth="3" />
-              <text x={mapX(DELIVERY_MISSION.pickup[0]) + 15} y={mapY(DELIVERY_MISSION.pickup[1]) - 12}
-                fontSize="11" fontWeight="800" fill="#fff0c9">START</text>
+                r="6" fill="#e7b96e" stroke="#fff0c9" strokeWidth="2" />
+              <text x={mapX(DELIVERY_MISSION.pickup[0]) + 9} y={mapY(DELIVERY_MISSION.pickup[1]) - 7}
+                fontSize="8" fontWeight="800" fill="#fff0c9">START</text>
             </g>
           )}
           {missionStatus === "active" && (
             <g>
               <circle cx={mapX(DELIVERY_MISSION.destination[0])} cy={mapY(DELIVERY_MISSION.destination[1])}
-                r="12" fill="#74d0d3" stroke="#e2ffff" strokeWidth="3" />
-              <text x={mapX(DELIVERY_MISSION.destination[0]) + 16} y={mapY(DELIVERY_MISSION.destination[1]) - 14}
-                fontSize="11" fontWeight="800" fill="#e2ffff">DELIVER</text>
+                r="7" fill="#74d0d3" stroke="#e2ffff" strokeWidth="2" />
+              <text x={mapX(DELIVERY_MISSION.destination[0]) + 9} y={mapY(DELIVERY_MISSION.destination[1]) - 7}
+                fontSize="8" fontWeight="800" fill="#e2ffff">DELIVER</text>
             </g>
           )}
           {WORLD_COLLECTIBLES.filter((item) => !collected.includes(item.id)).map((item) => (
-            <g key={item.id}>
-              <circle cx={mapX(item.position[0])} cy={mapY(item.position[1])} r="6" fill="#f0c477" stroke="#fff0c9" strokeWidth="2" />
-            </g>
+            <circle key={item.id} cx={mapX(item.position[0])} cy={mapY(item.position[1])}
+              r="3.5" fill="#f0c477" stroke="#fff0c9" strokeWidth="1.2" />
           ))}
-          <circle cx={mapX(player.x)} cy={mapY(player.z)} r="8" fill="#ffffff" stroke="#19282d" strokeWidth="4" />
-          <circle cx={mapX(player.x)} cy={mapY(player.z)} r="15" fill="none" stroke="#ffffff" strokeWidth="1.5" opacity="0.8" />
+          <circle cx={mapX(player.x)} cy={mapY(player.z)} r="5" fill="#ffffff" stroke="#19282d" strokeWidth="2.5" />
+          <circle cx={mapX(player.x)} cy={mapY(player.z)} r="9" fill="none" stroke="#ffffff" strokeWidth="1" opacity="0.8" />
         </svg>
         <footer className="map-legend">
           <span><i className="legend-player" /> You</span>
           <span><i className="legend-road" /> Main road</span>
           <span><i className="legend-discovery" /> Discovered district</span>
           <span><i className="legend-keepsake" /> Keepsake</span>
-          <small>North ↑ · Provisional schematic · Not to scale · Layout pending research-led design</small>
+          <small>North ↑ · Approved coastal layout · Schematic, not to scale</small>
         </footer>
       </section>
     </div>

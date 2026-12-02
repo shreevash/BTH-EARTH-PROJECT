@@ -1,12 +1,12 @@
 # GTV 6 World Layout (working draft v0.1)
 
-Status: **Coastal-region direction owner-approved; coordinate-level plan prepared; live world migration not yet implemented**. The seven district centres, starter buildings, district landmarks, local cross streets, inter-district road graph, shallow ocean plane, shoreline band and an invisible island boundary now exist in the procedural scene. This is still a greybox: the detailed coastline, road-level junctions, bridges, elevations and chunk streaming are not complete. Numbers marked TBD must be decided by measurement.
+Status: **Coastal-world foundation implemented on feature branch; CI and browser validation pending**. The branch replaces the circular island with polygonal mainland, a gateway landmass and a dry north-neck; moves all seven districts and existing gameplay markers; adds authored arterial paths and two collidable bridge spans; and updates the top-down map. This remains a flat greybox: terrain elevation, curved shoreline smoothing, detailed junctions, traffic tuning, chunk streaming and visual traversal are not complete.
 
 ## 0. Source authority and provisional mapping
 
 The 100-resource research reference §4.1 defines seven broad world zones: Downtown, Beachfront, Residential, Industrial/Port, Suburbs, Countryside, and Airport/Marina. The preserved baseline GDD separately names Downtown, Residential, Industrial, and Outskirts as broad planned regions.
 
-The current seven gameplay labels are a **temporary one-to-one working mapping** to those research zones. The owner has approved the original coastal-region direction in `docs/WORLD_MAP_PROPOSAL_v1.md`; its derived coordinate-level coastline, road centreline, bridge spans and junction plan are recorded in `docs/WORLD_COORDINATE_PLAN_v1.md`. The old coordinates and circular island remain prototype placeholders until the staged migration is implemented.
+The seven gameplay labels map one-to-one to the seven research zones. The owner-approved coastal direction is implemented as the first greybox foundation in `src/game/worldLayout.ts`; the detailed planning reference is `docs/WORLD_COORDINATE_PLAN_v1.md`.
 
 | Research zone from reference §4.1 | Current temporary code label | Status |
 |---|---|---|
