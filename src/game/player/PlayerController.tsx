@@ -9,6 +9,7 @@ import { useGameStore } from "../store";
 import { DELIVERY_MISSION, getDeliveryMissionInteraction } from "../missions/deliveryMission";
 import { WORLD_COLLECTIBLES, getNearbyCollectibleId } from "../collectibles";
 import { COMMUNITY_NPCS, getNearbyNpcId } from "../communityNpcs";
+import { DEFAULT_OUTFIT_ID, SHOP_OUTFITS } from "../shop";
 
 interface PlayerControllerProps {
   inputRef: MutableRefObject<GameInput>;
@@ -27,6 +28,8 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
   const visualRef = useRef<Group>(null);
   const wasDriving = useRef(false);
   const camera = useThree((state) => state.camera);
+  const equippedOutfitId = useGameStore((state) => state.equippedOutfitId);
+  const equippedOutfit = SHOP_OUTFITS.find((outfit) => outfit.id === equippedOutfitId);
   const desiredCamera = useRef(new Vector3());
   const lookTarget = useRef(new Vector3());
   const forward = useRef(new Vector3());
@@ -129,8 +132,12 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
         const collectible = WORLD_COLLECTIBLES.find((item) => item.id === collectibleId);
         if (collectible) store.collectCollectible(collectible.id, collectible.rewardCredits);
       } else if (npcId) {
-        const npc = COMMUNITY_NPCS.find((item) => item.id === npcId);
-        if (npc) store.talkToNpc(npc.id, npc.greeting, npc.rewardCredits);
+        if (npcId === "npc_lanternwick_vendor") {
+          store.openMarketShop();
+        } else {
+          const npc = COMMUNITY_NPCS.find((item) => item.id === npcId);
+          if (npc) store.talkToNpc(npc.id, npc.greeting, npc.rewardCredits);
+        }
       } else if (nearbyId) {
         store.discoverDistrict(nearbyId);
       }
@@ -163,7 +170,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
       <group ref={visualRef}>
         <mesh position={[0, 0.1, 0]} castShadow>
           <capsuleGeometry args={[0.34, 0.72, 6, 12]} />
-          <meshStandardMaterial color="#d6a76e" roughness={0.78} />
+          <meshStandardMaterial color={equippedOutfit?.color ?? "#d6a76e"} roughness={0.78} />
         </mesh>
         <mesh position={[0, 0.72, 0]} castShadow>
           <sphereGeometry args={[0.23, 12, 10]} />
@@ -171,7 +178,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
         </mesh>
         <mesh position={[0, 0.25, 0.34]}>
           <boxGeometry args={[0.38, 0.2, 0.06]} />
-          <meshStandardMaterial color="#26383a" roughness={0.9} />
+          <meshStandardMaterial color={equippedOutfit?.accent ?? (equippedOutfitId === DEFAULT_OUTFIT_ID ? "#26383a" : "#e4c58e")} roughness={0.9} />
         </mesh>
       </group>
     </RigidBody>
