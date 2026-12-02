@@ -16,6 +16,9 @@ interface GameStore {
   nearbyCollectibleId: string | null;
   collectedCollectibles: string[];
   cityTourCompleted: boolean;
+  nearbyNpcId: string | null;
+  talkedToNpcIds: string[];
+  lastNpcGreeting: string | null;
   setCurrentDistrict: (id: string) => void;
   setNearbyDistrict: (id: string | null) => void;
   discoverDistrict: (id: string) => void;
@@ -28,6 +31,9 @@ interface GameStore {
   setPlayerPosition: (x: number, z: number) => void;
   setNearbyCollectible: (id: string | null) => void;
   collectCollectible: (id: string, reward: number) => void;
+  setNearbyNpc: (id: string | null) => void;
+  talkToNpc: (id: string, greeting: string, reward: number) => void;
+  clearNpcGreeting: () => void;
   loadGameProgress: (save: GameSave) => void;
   resetGameProgress: () => void;
 }
@@ -38,6 +44,7 @@ const initialProgress = {
   credits: 0,
   collectedCollectibles: [] as string[],
   cityTourCompleted: false,
+  talkedToNpcIds: [] as string[],
 };
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -47,6 +54,8 @@ export const useGameStore = create<GameStore>((set) => ({
   isDriving: false,
   nearbyMissionAction: null,
   nearbyCollectibleId: null,
+  nearbyNpcId: null,
+  lastNpcGreeting: null,
   ...initialProgress,
   playerPosition: { x: 0, z: 0 },
   setCurrentDistrict: (id) => set((state) => state.currentDistrict === id ? state : { currentDistrict: id }),
@@ -55,10 +64,7 @@ export const useGameStore = create<GameStore>((set) => ({
     if (state.discoveredDistricts.includes(id)) return state;
     const discoveredDistricts = [...state.discoveredDistricts, id];
     const completesTour = !state.cityTourCompleted && discoveredDistricts.length >= DISTRICTS.length;
-    return {
-      discoveredDistricts,
-      ...(completesTour ? { cityTourCompleted: true, credits: state.credits + 500 } : {}),
-    };
+    return { discoveredDistricts, ...(completesTour ? { cityTourCompleted: true, credits: state.credits + 500 } : {}) };
   }),
   loadDiscoveredDistricts: (ids) => set({ discoveredDistricts: Array.from(new Set(ids)) }),
   setNearbyVehicle: (nearby) => set((state) => state.nearbyVehicle === nearby ? state : { nearbyVehicle: nearby }),
@@ -70,19 +76,24 @@ export const useGameStore = create<GameStore>((set) => ({
   setNearbyCollectible: (id) => set((state) => state.nearbyCollectibleId === id ? state : { nearbyCollectibleId: id }),
   collectCollectible: (id, reward) => set((state) => {
     if (state.collectedCollectibles.includes(id)) return state;
-    return {
-      collectedCollectibles: [...state.collectedCollectibles, id],
-      nearbyCollectibleId: null,
-      credits: Math.max(0, state.credits + Math.floor(reward)),
-    };
+    return { collectedCollectibles: [...state.collectedCollectibles, id], nearbyCollectibleId: null, credits: Math.max(0, state.credits + Math.floor(reward)) };
   }),
+  setNearbyNpc: (id) => set((state) => state.nearbyNpcId === id ? state : { nearbyNpcId: id }),
+  talkToNpc: (id, greeting, reward) => set((state) => {
+    if (state.talkedToNpcIds.includes(id)) return { lastNpcGreeting: "You have already spoken with this neighbour." };
+    return { talkedToNpcIds: [...state.talkedToNpcIds, id], credits: state.credits + Math.floor(reward), lastNpcGreeting: greeting, nearbyNpcId: null };
+  }),
+  clearNpcGreeting: () => set({ lastNpcGreeting: null }),
   loadGameProgress: (save) => set({
     discoveredDistricts: Array.from(new Set(save.discoveredDistricts)),
     deliveryMissionStatus: save.deliveryMissionStatus,
     credits: save.credits,
     collectedCollectibles: Array.from(new Set(save.collectedCollectibles)),
     cityTourCompleted: save.cityTourCompleted,
+    talkedToNpcIds: Array.from(new Set(save.talkedToNpcIds)),
     nearbyCollectibleId: null,
+    nearbyNpcId: null,
+    lastNpcGreeting: null,
   }),
-  resetGameProgress: () => set({ ...initialProgress, nearbyMissionAction: null, nearbyCollectibleId: null }),
+  resetGameProgress: () => set({ ...initialProgress, nearbyMissionAction: null, nearbyCollectibleId: null, nearbyNpcId: null, lastNpcGreeting: null }),
 }));
