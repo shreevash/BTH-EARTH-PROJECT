@@ -55,10 +55,19 @@ if (missingHeaders.length) {
 
 const rows = lines.slice(1).filter((line) => line.trim());
 const errors = [];
+const seenAssetIds = new Set();
 for (const [index, line] of rows.entries()) {
   const values = parseCsvLine(line);
   const row = Object.fromEntries(headers.map((header, i) => [header, values[i] ?? ""]));
   const label = row.asset_id || `row ${index + 2}`;
+
+  if (row.asset_id && seenAssetIds.has(row.asset_id)) {
+    errors.push(`${label}: duplicate asset_id`);
+  }
+  if (row.asset_id) seenAssetIds.add(row.asset_id);
+  if (values.length !== headers.length) {
+    errors.push(`${label}: expected ${headers.length} CSV columns, found ${values.length}`);
+  }
 
   for (const field of required) {
     if (!row[field]) errors.push(`${label}: missing ${field}`);
@@ -73,8 +82,11 @@ for (const [index, line] of rows.entries()) {
     }
   }
   for (const field of ["commercial_use", "modification_allowed"]) {
-    if (row[field] && !["yes", "no", "conditional"].includes(row[field].toLowerCase())) {
+    const permission = row[field].toLowerCase();
+    if (!["yes", "no", "conditional"].includes(permission)) {
       errors.push(`${label}: ${field} must be yes, no, or conditional`);
+    } else if (permission !== "yes") {
+      errors.push(`${label}: ${field} must be yes before this asset can ship`);
     }
   }
   if (row.date_checked && !/^\d{4}-\d{2}-\d{2}$/.test(row.date_checked)) {
