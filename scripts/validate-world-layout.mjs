@@ -196,6 +196,6 @@ while (queue.length) {
 }
 assert(visited.size === Object.keys(anchors).length, "District road graph is disconnected");
 
-console.log("World layout validation passed: " + roads.length + " roads, " + buildingCount +
-  " building footprints, " + roadSamples + " sampled road points, " + bridges.length +
-  " bridge spans, " + visited.size + " connected districts.");
+console.log("World layout validation passed: " + roads.length + " arterials, " + localRoads.length +
+  " local roads, " + buildingCount + " building footprints, " + roadSamples +
+  " sampled road points, " + bridges.length + " bridge spans, " + visited.size + " connected districts.");
