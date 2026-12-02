@@ -5,8 +5,10 @@ Status words: Planned, Implemented, Build-tested, Automated-tested, Browser-test
 | ID | Milestone | Status | Evidence |
 |---|---|---|---|
 | M0 | Repository reset (PR #24, approved by owner) | Merged | Backup `backup/pre-full-reset-2026-12-02` at `2c79878`, untouched |
-| M1 | Vite + React + TypeScript foundation, GitHub Pages workflow, lockfile, project docs | Build-tested, Deployed, User-confirmed (website loads) | Latest deploy run 46860992305 on commit 84997fd: install (npm ci), TypeScript check, production build, Pages deploy all success. Lockfile committed by github-actions bot in 6515cab. Not browser-tested by the developer; PC and Android device tests not recorded. |
-| M2 | Port validated player controller, camera, joystick, jump and animation from backup into the new structure, with regression checklist | Planned | Starts only after M1 is accepted |
-| M3 | Full-region greybox (master prompt Phase 2) | Planned | Requires Phase 1 design package (GDD, TDD, world map) |
+| M1 | Vite + React + TypeScript foundation, GitHub Pages workflow, lockfile, project docs | Build-tested, Deployed, User-confirmed (website loads) | Deploy runs 46860992305 and 46861303600 success: npm ci, TypeScript check, production build, Pages deploy. Lockfile in 6515cab. PC and Android device tests not separately recorded. |
+| M2 | Phase 1 design package (docs only): GDD.md, TDD.md, WORLD_LAYOUT.md, ASSET_REGISTER.csv template | Implemented (documents drafted, awaiting owner review) | No gameplay code. Nothing in these documents is implemented in the game. |
+| M3 | Port validated player controller, camera, joystick, jump and animation from the backup branch, with regression checklist | Planned | Needs separate owner approval. Not started. |
+| M4 | Full-region greybox (master prompt Phase 2) | Planned | Requires accepted design package (M2) |
+| M5 | Vehicle loop and interaction framework | Planned | After M3 and M4 |
 
-Rule: no milestone starts until the previous one has passed its build and deployment checks.
+Rule: no milestone starts until the previous one has passed its checks and the owner has approved the next task.

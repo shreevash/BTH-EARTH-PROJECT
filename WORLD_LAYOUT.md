@@ -1,0 +1,37 @@
+# GTV 6 World Layout (working draft v0.1)
+
+Status: **Planned**. This is a proposal for owner review. No geometry exists yet. Numbers marked TBD must be decided by measurement.
+
+## 1. Coordinate conventions (proposal)
+Right-handed, Y up, 1 unit = 1 metre, X east, Z south, origin at the home base. Chunk grid aligned to the origin. Chunk size TBD (candidates to benchmark: 128 m and 256 m).
+
+## 2. Stable IDs
+Districts: d1_meridian_core, d2_sunline_coast, d3_lanternwick, d4_ironquay, d5_cedar_rise, d6_willowmere_reserve, d7_gullwing_gateway. Landmarks: lm_<district>_<name>. Chunks: ch_<x>_<z>. Missions refer to these IDs, never to scene object indices.
+
+## 3. Districts and starter landmarks (working names)
+| District | Landmark A | Landmark B |
+|---|---|---|
+| d1 Meridian Core | Central plaza | Signature tower |
+| d2 Sunline Coast | Promenade pier | Lighthouse-style beacon (original design) |
+| d3 Lanternwick | Market street | Community park |
+| d4 Ironquay | Container terminal | Repair depot |
+| d5 Cedar Rise | Hilltop viewpoint | Shopping plaza |
+| d6 Willowmere Reserve | Nature centre | Lakeside pier |
+| d7 Gullwing Gateway | Terminal building | Ferry dock |
+
+## 4. Road hierarchy
+- Highways connect major districts.
+- Arterial boulevards connect district centres.
+- Local roads serve buildings and activities.
+- Service roads serve industrial, port and airport areas.
+- Pedestrian routes connect plazas, parks and the beachfront.
+All segments must join at junctions. No floating roads, accidental dead ends or sidewalks ending inside buildings.
+
+## 5. Connectivity graph (proposal)
+d1 connects to d2, d3, d4. d2 connects to d1, d7. d3 connects to d1, d5. d4 connects to d1, d7. d5 connects to d3, d6. d6 connects to d5, d7. d7 connects to d2, d4, d6. Every district is reachable from every other district. Final geography and a top-down map are the next deliverable.
+
+## 6. Chunking rules
+Stable chunk IDs with neighbour lists and per-chunk asset manifests. Never unload the chunk containing the player or mission-critical objects. Load ahead of movement within a budget. No full-world load at startup. Developer view shows chunk boundaries.
+
+## 7. Greybox completion criteria
+All seven districts exist and are connected. Major roads and bridges link the region. Coastline reads clearly from ground and map view. Each district has representative massing and at least two landmarks. The player can cross the blockout without falling through or getting trapped. Chunk loading is verified. Map and world coordinates agree. Placeholder objects and missing art are listed.
