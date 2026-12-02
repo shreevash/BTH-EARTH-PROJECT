@@ -6,6 +6,7 @@ import type { GameInput } from "../controls/input";
 import type { VehiclePose } from "./vehicleTypes";
 import { useGameStore } from "../store";
 import { DELIVERY_MISSION, getDeliveryMissionInteraction } from "../missions/deliveryMission";
+import { VEHICLE_SPAWN } from "../worldLayout";
 
 interface VehicleControllerProps {
   inputRef: MutableRefObject<GameInput>;
@@ -101,7 +102,7 @@ export function VehicleController({
   });
 
   return (
-    <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[22, 0.72, 0]}
+    <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[VEHICLE_SPAWN[0], 0.72, VEHICLE_SPAWN[1]]}
       enabledRotations={[false, true, false]} linearDamping={1.1} angularDamping={8}
       ccd canSleep={false}>
       <CuboidCollider args={[1.08, 0.38, 2.0]} friction={0.8} restitution={0.02} />
