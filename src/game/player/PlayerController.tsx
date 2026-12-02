@@ -7,6 +7,7 @@ import type { GameInput } from "../controls/input";
 import type { VehiclePose } from "../vehicles/vehicleTypes";
 import { useGameStore } from "../store";
 import { DELIVERY_MISSION, getDeliveryMissionInteraction } from "../missions/deliveryMission";
+import { WORLD_COLLECTIBLES, getNearbyCollectibleId } from "../collectibles";
 
 interface PlayerControllerProps {
   inputRef: MutableRefObject<GameInput>;
@@ -110,6 +111,8 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
 
     const missionAction = getDeliveryMissionInteraction(store.deliveryMissionStatus, position.x, position.z);
     if (store.nearbyMissionAction !== missionAction) store.setNearbyMissionAction(missionAction);
+    const collectibleId = getNearbyCollectibleId(position.x, position.z, store.collectedCollectibles);
+    if (store.nearbyCollectibleId !== collectibleId) store.setNearbyCollectible(collectibleId);
 
     if (input.interactPressed) {
       if (nearVehicle) {
@@ -119,6 +122,9 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
       } else if (missionAction === "complete") {
         store.setDeliveryMissionStatus("completed");
         store.addCredits(DELIVERY_MISSION.rewardCredits);
+      } else if (collectibleId) {
+        const collectible = WORLD_COLLECTIBLES.find((item) => item.id === collectibleId);
+        if (collectible) store.collectCollectible(collectible.id, collectible.rewardCredits);
       } else if (nearbyId) {
         store.discoverDistrict(nearbyId);
       }
