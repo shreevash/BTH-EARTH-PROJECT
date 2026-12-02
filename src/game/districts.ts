@@ -17,3 +17,17 @@ export const DISTRICTS: District[] = [
   { id: "d6_willowmere_reserve", name: "Willowmere Reserve", type: "Nature", description: "Woodland paths, a lake and open green spaces.", center: [0, -184], color: "#83ad7b", landmark: "Nature Centre" },
   { id: "d7_gullwing_gateway", name: "Gullwing Gateway", type: "Transport", description: "Airport terminal, runway and ferry connections.", center: [148, -100], color: "#aeb8c7", landmark: "Gateway Terminal" },
 ];
+
+// This graph is the authoritative starter road network from WORLD_LAYOUT.md.
+// Keeping connections as stable district IDs prevents accidental spoke roads
+// from connecting every district directly to the city centre.
+export const DISTRICT_CONNECTIONS: ReadonlyArray<readonly [string, string]> = [
+  ["d1_meridian_core", "d2_sunline_coast"],
+  ["d1_meridian_core", "d3_lanternwick"],
+  ["d1_meridian_core", "d4_ironquay"],
+  ["d2_sunline_coast", "d7_gullwing_gateway"],
+  ["d3_lanternwick", "d5_cedar_rise"],
+  ["d4_ironquay", "d7_gullwing_gateway"],
+  ["d5_cedar_rise", "d6_willowmere_reserve"],
+  ["d6_willowmere_reserve", "d7_gullwing_gateway"],
+];
