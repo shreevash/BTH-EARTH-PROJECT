@@ -5,6 +5,7 @@ import { Vector3 } from "three";
 import type { GameInput } from "../controls/input";
 import type { VehiclePose } from "./vehicleTypes";
 import { useGameStore } from "../store";
+import { DELIVERY_MISSION, getDeliveryMissionInteraction } from "../missions/deliveryMission";
 
 interface VehicleControllerProps {
   inputRef: MutableRefObject<GameInput>;
@@ -32,7 +33,20 @@ export function VehicleController({
     const velocity = body.linvel();
     poseRef.current = { x: position.x, z: position.z, yaw: vehicleYaw.current };
 
-    const driving = useGameStore.getState().isDriving;
+    const store = useGameStore.getState();
+    const driving = store.isDriving;
+    if (driving) {
+      const missionAction = getDeliveryMissionInteraction(store.deliveryMissionStatus, position.x, position.z);
+      if (store.nearbyMissionAction !== missionAction) store.setNearbyMissionAction(missionAction);
+      if (inputRef.current.interactPressed && missionAction === "start") {
+        store.setDeliveryMissionStatus("active");
+        inputRef.current.interactPressed = false;
+      } else if (inputRef.current.interactPressed && missionAction === "complete") {
+        store.setDeliveryMissionStatus("completed");
+        store.addCredits(DELIVERY_MISSION.rewardCredits);
+        inputRef.current.interactPressed = false;
+      }
+    }
     if (driving && !wasDriving.current) {
       vehicleYaw.current = poseRef.current.yaw;
       cameraYawRef.current = vehicleYaw.current;
