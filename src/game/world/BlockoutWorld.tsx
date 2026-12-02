@@ -286,7 +286,7 @@ function DistrictLandmarks() {
       <instancedMesh ref={treeTrunks} args={[trunkGeometry, wood, layout.trunks.length]} />
       <instancedMesh ref={treeCanopies} args={[canopyGeometry, leafMaterial, layout.canopies.length]} />
       <group position={[20, 0, -38]}>
-        <mesh position={[0, 0.18, 18]>
+        <mesh position={[0, 0.18, 18]}>
           <cylinderGeometry args={[8.5, 9.2, 0.36, 20]} />
           <meshStandardMaterial color="#b8b5a8" roughness={0.88} />
         </mesh>
