@@ -64,13 +64,13 @@ export const WORLD_ROAD_PATHS: WorldRoadPath[] = [
 
 export const PLAYER_SPAWN: WorldPoint = [38, 25];
 export const VEHICLE_SPAWN: WorldPoint = [54, 25];
-export const MARKET_STALL_POSITION: WorldPoint = [-445, 150];
+export const MARKET_STALL_POSITION: WorldPoint = [-470, 185];
 export const CIVIC_LANDMARK_POSITION: WorldPoint = [80, -80];
 export const BEACH_PIER_POSITION: WorldPoint = [680, -110];
 export const PORT_LANDMARK_POSITION: WorldPoint = [420, 540];
-export const SUBURB_LOOKOUT_POSITION: WorldPoint = [-680, 660];
-export const NATURE_LAKE_POSITION: WorldPoint = [-780, -570];
-export const AIRPORT_TERMINAL_POSITION: WorldPoint = [1000, 800];
+export const SUBURB_LOOKOUT_POSITION: WorldPoint = [-760, 730];
+export const NATURE_LAKE_POSITION: WorldPoint = [-850, -560];
+export const AIRPORT_TERMINAL_POSITION: WorldPoint = [1080, 820];
 export const AIRPORT_RUNWAY_POSITION: WorldPoint = [1050, 900];
 
 export const WORLD_BRIDGE_SPANS = [
