@@ -34,10 +34,10 @@ export default function App() {
   const ownedOutfitIds = useGameStore((state) => state.ownedOutfitIds);
   const equippedOutfitId = useGameStore((state) => state.equippedOutfitId);
   const pausedRef = useRef(false);
-  pausedRef.current = paused || shopOpen || journalOpen;
   const [saveReady, setSaveReady] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
+  pausedRef.current = paused || shopOpen || journalOpen;
   const journalOpenRef = useRef(false);
   journalOpenRef.current = journalOpen;
   const mapOpenRef = useRef(false);
