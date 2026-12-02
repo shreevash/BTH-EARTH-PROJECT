@@ -2,6 +2,9 @@
 
 ## 2026-12-02
 
+- Docs: corrected milestone status wording, refreshed known-issues list, recorded the owner's reported PC/Android page-load checks separately from gameplay tests, and updated the device-test baselines.
+- Docs: clarified the proposed PC walk binding, analog joystick speed mapping and shortest-arc character rotation acceptance test.
+- Docs: clarified planned dependencies and recorded the unresolved GitHub repository-description mismatch. No gameplay code or controls implementation was added.
 - Docs: added CONTROLS_DESIGN.md (fresh controls architecture, PC and Android design, acceptance tests) and DESIGN_REVIEW.md (consistency check). TDD.md updated to v0.2: controls are built fresh with no code ported from the backup, owner workflow recorded. MILESTONES.md corrected. No implementation.
 - `51766eb` Phase 1 design package drafted (documents only): GDD.md, TDD.md, WORLD_LAYOUT.md and an ASSET_REGISTER.csv header.
 - `dcba5a9` Docs: recorded verified Milestone 1 results.
