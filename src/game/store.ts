@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { DISTRICTS } from "./districts";
+import { DEFAULT_OUTFIT_ID, SHOP_OUTFITS } from "./shop";
 import type { DeliveryMissionStatus, MissionInteraction } from "./missions/deliveryMission";
 import type { GameSave } from "./save";
 
@@ -19,6 +20,9 @@ interface GameStore {
   nearbyNpcId: string | null;
   talkedToNpcIds: string[];
   lastNpcGreeting: string | null;
+  shopOpen: boolean;
+  ownedOutfitIds: string[];
+  equippedOutfitId: string;
   setCurrentDistrict: (id: string) => void;
   setNearbyDistrict: (id: string | null) => void;
   discoverDistrict: (id: string) => void;
@@ -34,6 +38,10 @@ interface GameStore {
   setNearbyNpc: (id: string | null) => void;
   talkToNpc: (id: string, greeting: string, reward: number) => void;
   clearNpcGreeting: () => void;
+  openMarketShop: () => void;
+  closeMarketShop: () => void;
+  buyOutfit: (id: string) => void;
+  equipOutfit: (id: string) => void;
   loadGameProgress: (save: GameSave) => void;
   resetGameProgress: () => void;
 }
@@ -45,6 +53,9 @@ const initialProgress = {
   collectedCollectibles: [] as string[],
   cityTourCompleted: false,
   talkedToNpcIds: [] as string[],
+  shopOpen: false,
+  ownedOutfitIds: [DEFAULT_OUTFIT_ID],
+  equippedOutfitId: DEFAULT_OUTFIT_ID,
 };
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -84,6 +95,14 @@ export const useGameStore = create<GameStore>((set) => ({
     return { talkedToNpcIds: [...state.talkedToNpcIds, id], credits: state.credits + Math.floor(reward), lastNpcGreeting: greeting, nearbyNpcId: null };
   }),
   clearNpcGreeting: () => set({ lastNpcGreeting: null }),
+  openMarketShop: () => set({ shopOpen: true, lastNpcGreeting: null }),
+  closeMarketShop: () => set({ shopOpen: false }),
+  buyOutfit: (id) => set((state) => {
+    const outfit = SHOP_OUTFITS.find((item) => item.id === id);
+    if (!outfit || state.ownedOutfitIds.includes(id) || state.credits < outfit.price) return state;
+    return { credits: state.credits - outfit.price, ownedOutfitIds: [...state.ownedOutfitIds, id], equippedOutfitId: id };
+  }),
+  equipOutfit: (id) => set((state) => state.ownedOutfitIds.includes(id) ? { equippedOutfitId: id } : state),
   loadGameProgress: (save) => set({
     discoveredDistricts: Array.from(new Set(save.discoveredDistricts)),
     deliveryMissionStatus: save.deliveryMissionStatus,
@@ -91,9 +110,12 @@ export const useGameStore = create<GameStore>((set) => ({
     collectedCollectibles: Array.from(new Set(save.collectedCollectibles)),
     cityTourCompleted: save.cityTourCompleted,
     talkedToNpcIds: Array.from(new Set(save.talkedToNpcIds)),
+    ownedOutfitIds: Array.from(new Set(save.ownedOutfitIds)),
+    equippedOutfitId: save.ownedOutfitIds.includes(save.equippedOutfitId) ? save.equippedOutfitId : DEFAULT_OUTFIT_ID,
     nearbyCollectibleId: null,
     nearbyNpcId: null,
     lastNpcGreeting: null,
+    shopOpen: false,
   }),
   resetGameProgress: () => set({ ...initialProgress, nearbyMissionAction: null, nearbyCollectibleId: null, nearbyNpcId: null, lastNpcGreeting: null }),
 }));
