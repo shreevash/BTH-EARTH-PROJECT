@@ -185,6 +185,36 @@ function NatureTrees() {
   );
 }
 
+
+function MarketStall() {
+  return (
+    <group position={[-128, 0, 70]}>
+      <mesh position={[0, 0.72, 0]} castShadow>
+        <boxGeometry args={[5.8, 1.25, 2.2]} />
+        <meshStandardMaterial color="#79583e" roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 1.42, 0]} castShadow>
+        <boxGeometry args={[6.4, 0.16, 2.7]} />
+        <meshStandardMaterial color="#c4a274" roughness={0.86} />
+      </mesh>
+      {[-2.65, 2.65].map((x) => [-1.05, 1.05].map((z) => (
+        <mesh key={x + ":" + z} position={[x, 2.25, z]} castShadow>
+          <cylinderGeometry args={[0.09, 0.11, 1.65, 6]} />
+          <meshStandardMaterial color="#5e4938" roughness={1} />
+        </mesh>
+      )))}
+      <mesh position={[0, 3.12, 0]} castShadow>
+        <boxGeometry args={[6.8, 0.22, 3]} />
+        <meshStandardMaterial color="#9a6848" roughness={0.88} />
+      </mesh>
+      <mesh position={[0, 3.28, 1.53]}>
+        <boxGeometry args={[2.8, 0.58, 0.08]} />
+        <meshStandardMaterial color="#e4c58e" roughness={0.85} />
+      </mesh>
+    </group>
+  );
+}
+
 export function BlockoutWorld() {
   const deliveryMissionStatus = useGameStore((state) => state.deliveryMissionStatus);
   const collectedCollectibles = useGameStore((state) => state.collectedCollectibles);
@@ -256,6 +286,7 @@ export function BlockoutWorld() {
 
       <NatureTrees />
       <CommunityNPCs />
+      <MarketStall />
       <AmbientLife />
       <group position={[0, 0, 0]}>
         <mesh position={[0, 6, 0]} castShadow>
