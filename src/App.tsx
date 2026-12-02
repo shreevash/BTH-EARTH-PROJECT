@@ -69,6 +69,7 @@ export default function App() {
       credits,
       collectedCollectibles,
       cityTourCompleted,
+      talkedToNpcIds,
     });
   }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits, collectedCollectibles, cityTourCompleted, talkedToNpcIds]);
 
