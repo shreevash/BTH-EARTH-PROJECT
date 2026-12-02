@@ -9,8 +9,8 @@ import { createGameInput, clearGameInput, type GameInput } from "./game/controls
 import { DISTRICTS } from "./game/districts";
 import { useGameStore } from "./game/store";
 import { TouchControls } from "./ui/TouchControls";
-
-const SAVE_KEY = "gtv6-blockout-save-v1";
+import { DELIVERY_MISSION } from "./game/missions/deliveryMission";
+import { loadGameSave, writeGameSave } from "./game/save";
 
 export default function App() {
   const inputRef = useRef<GameInput>(createGameInput());
@@ -24,37 +24,35 @@ export default function App() {
     () => typeof window !== "undefined" && (window.innerWidth < 760 || window.matchMedia("(pointer: coarse)").matches) ? "PHONE" : "PC",
   );
   const [paused, setPaused] = useState(false);
+  const [saveReady, setSaveReady] = useState(false);
   const currentDistrictId = useGameStore((state) => state.currentDistrict);
   const nearbyDistrictId = useGameStore((state) => state.nearbyDistrict);
   const discoveredDistricts = useGameStore((state) => state.discoveredDistricts);
   const nearbyVehicle = useGameStore((state) => state.nearbyVehicle);
   const isDriving = useGameStore((state) => state.isDriving);
+  const nearbyMissionAction = useGameStore((state) => state.nearbyMissionAction);
+  const deliveryMissionStatus = useGameStore((state) => state.deliveryMissionStatus);
+  const credits = useGameStore((state) => state.credits);
   const currentDistrict = DISTRICTS.find((district) => district.id === currentDistrictId) ?? DISTRICTS[0];
   const nearbyDistrict = DISTRICTS.find((district) => district.id === nearbyDistrictId);
   const canDiscover = Boolean(nearbyDistrict && !discoveredDistricts.includes(nearbyDistrict.id));
-  const actionLabel = isDriving ? "EXIT" : nearbyVehicle ? "DRIVE" : canDiscover ? "EXPLORE" : null;
+  const actionLabel = nearbyMissionAction === "start" ? "START" : nearbyMissionAction === "complete" ? "DELIVER" : isDriving ? "EXIT" : nearbyVehicle ? "DRIVE" : canDiscover ? "EXPLORE" : null;
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(SAVE_KEY);
-      if (saved) {
-        const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          const valid = parsed.filter((id): id is string =>
-            typeof id === "string" && DISTRICTS.some((district) => district.id === id)
-          );
-          useGameStore.getState().loadDiscoveredDistricts(valid);
-        }
-      }
-    } catch {
-      localStorage.removeItem(SAVE_KEY);
-    }
+    const save = loadGameSave(DISTRICTS.map((district) => district.id));
+    useGameStore.getState().loadGameProgress(save);
+    setSaveReady(true);
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(discoveredDistricts)); }
-    catch { /* Local persistence can be disabled by browser privacy settings. */ }
-  }, [discoveredDistricts]);
+    if (!saveReady) return;
+    writeGameSave({
+      version: 2,
+      discoveredDistricts,
+      deliveryMissionStatus,
+      credits,
+    });
+  }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits]);
 
   useEffect(() => {
     const input = inputRef.current;
@@ -126,7 +124,15 @@ export default function App() {
     keysRef.current.clear();
     setPaused((value) => !value);
   };
-  const resetSave = () => useGameStore.getState().loadDiscoveredDistricts([]);
+  const resetSave = () => useGameStore.getState().resetGameProgress();
+  const missionTitle = deliveryMissionStatus === "completed" ? "A Welcome Delivery" : DELIVERY_MISSION.title;
+  const missionDescription = deliveryMissionStatus === "completed"
+    ? `Delivery complete · +${DELIVERY_MISSION.rewardCredits} credits earned.`
+    : deliveryMissionStatus === "active"
+      ? "Deliver the parcel to the Sunline Coast pier."
+      : nearbyMissionAction === "start"
+        ? "Press E or tap START to accept the delivery."
+        : "Find the gold marker near Central Plaza to begin.";
 
   return (
     <main className="game-shell">
@@ -153,6 +159,7 @@ export default function App() {
             <span className="eyebrow">{isDriving ? "VEHICLE MODE" : "CURRENT DISTRICT"}</span>
             <strong>{isDriving ? "Compact Test Car" : currentDistrict.name}</strong>
             <small>{isDriving ? "W/S accelerate · A/D steer · E exit" : currentDistrict.type}</small>
+            <small>Credits: {credits}</small>
           </div>
         </header>
 
@@ -161,6 +168,12 @@ export default function App() {
           <strong>Discover the seven districts</strong>
           <div className="progress-track"><span style={{ width: (discoveredDistricts.length / DISTRICTS.length * 100) + "%" }} /></div>
           <small>{discoveredDistricts.length} / {DISTRICTS.length} discovered · Saved locally</small>
+        </div>
+
+        <div className="mission-card" data-ui>
+          <span className="eyebrow">{deliveryMissionStatus === "completed" ? "MISSION COMPLETE" : deliveryMissionStatus === "active" ? "ACTIVE MISSION" : "FIRST STORY TASK"}</span>
+          <strong>{missionTitle}</strong>
+          <small>{missionDescription}</small>
         </div>
 
         <div className="district-list" data-ui>
@@ -176,10 +189,10 @@ export default function App() {
           })}
         </div>
 
-        {(nearbyDistrict && canDiscover) || nearbyVehicle || isDriving ? (
+        {(nearbyDistrict && canDiscover) || nearbyVehicle || isDriving || nearbyMissionAction ? (
           <div className="discover-prompt" data-ui>
-            <strong>{isDriving ? "Compact Test Car" : nearbyVehicle ? "Parked compact car" : nearbyDistrict?.landmark}</strong>
-            <span>{isDriving ? "Press E or tap EXIT to leave vehicle" : nearbyVehicle ? "Press E or tap DRIVE to enter" : "Press E or tap EXPLORE"}</span>
+            <strong>{nearbyMissionAction === "start" ? "Delivery parcel" : nearbyMissionAction === "complete" ? "Delivery destination" : isDriving ? "Compact Test Car" : nearbyVehicle ? "Parked compact car" : nearbyDistrict?.landmark}</strong>
+            <span>{nearbyMissionAction === "start" ? "Press E or tap START" : nearbyMissionAction === "complete" ? "Press E or tap DELIVER" : isDriving ? "Press E or tap EXIT to leave vehicle" : nearbyVehicle ? "Press E or tap DRIVE to enter" : "Press E or tap EXPLORE"}</span>
           </div>
         ) : null}
 
