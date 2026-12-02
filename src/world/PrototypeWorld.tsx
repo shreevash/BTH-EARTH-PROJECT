@@ -18,7 +18,7 @@ function Building({ position, size, color, rows = 3 }: {
 
   return (
     <RigidBody type="fixed" colliders={false} position={position}>
-      <CuboidCollider args={[width / 2, height / 2, depth / 2]} />
+      <CuboidCollider args={[width / 2, height / 2, depth / 2]} position={[0, height / 2, 0]} />
       <mesh castShadow receiveShadow position={[0, height / 2, 0]} material={wallMaterial}>
         <boxGeometry args={[width, height, depth]} />
       </mesh>
