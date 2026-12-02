@@ -149,7 +149,7 @@ export function BlockoutWorld() {
 
       {DISTRICTS.map((district, index) => (
         <group key={district.id}>
-          <RoadSegment from={[district.center[0] - 54, district.center[1]} to={[district.center[0] + 54, district.center[1]]} width={8} />
+          <RoadSegment from={[district.center[0] - 54, district.center[1]]} to={[district.center[0] + 54, district.center[1]]} width={8} />
           <RoadSegment from={[district.center[0], district.center[1] - 54]} to={[district.center[0], district.center[1] + 54]} width={8} />
           <DistrictBuildings districtIndex={index} center={district.center} />
           <Beacon position={[district.center[0], 0, district.center[1]]} color={district.color} />
