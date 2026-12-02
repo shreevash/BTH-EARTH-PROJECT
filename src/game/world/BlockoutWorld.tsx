@@ -12,14 +12,15 @@ function RoadSegment({ from, to, width = 11, color = "#303b41", marking = false 
   const dz = to[1] - from[1];
   const length = Math.hypot(dx, dz);
   return (
-    <mesh
-      position={[(from[0] + to[0]) / 2, 0.055, (from[1] + to[1]) / 2]}
-      rotation={[0, Math.atan2(dx, dz), 0]}
-      receiveShadow
-    >
-      <boxGeometry args={[width, 0.12, length]} />
-      <meshStandardMaterial color={color} roughness={0.95} />
-    </mesh>
+    <>
+      <mesh
+        position={[(from[0] + to[0]) / 2, 0.055, (from[1] + to[1]) / 2]}
+        rotation={[0, Math.atan2(dx, dz), 0]}
+        receiveShadow
+      >
+        <boxGeometry args={[width, 0.12, length]} />
+        <meshStandardMaterial color={color} roughness={0.95} />
+      </mesh>
       {marking && (
         <mesh position={[(from[0] + to[0]) / 2, 0.126, (from[1] + to[1]) / 2]}
           rotation={[0, Math.atan2(dx, dz), 0]}>
@@ -27,6 +28,7 @@ function RoadSegment({ from, to, width = 11, color = "#303b41", marking = false 
           <meshBasicMaterial color="#d9c99b" />
         </mesh>
       )}
+    </>
   );
 }
 
