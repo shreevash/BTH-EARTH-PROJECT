@@ -11,6 +11,7 @@ import { useGameStore } from "./game/store";
 import { TouchControls } from "./ui/TouchControls";
 import { DELIVERY_MISSION } from "./game/missions/deliveryMission";
 import { loadGameSave, writeGameSave } from "./game/save";
+import { WorldMap } from "./ui/WorldMap";
 
 export default function App() {
   const inputRef = useRef<GameInput>(createGameInput());
@@ -24,8 +25,11 @@ export default function App() {
     () => typeof window !== "undefined" && (window.innerWidth < 760 || window.matchMedia("(pointer: coarse)").matches) ? "PHONE" : "PC",
   );
   const [paused, setPaused] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   const pausedRef = useRef(false);
+  const mapOpenRef = useRef(false);
   pausedRef.current = paused;
+  mapOpenRef.current = mapOpen;
   const [saveReady, setSaveReady] = useState(false);
   const currentDistrictId = useGameStore((state) => state.currentDistrict);
   const nearbyDistrictId = useGameStore((state) => state.nearbyDistrict);
@@ -67,7 +71,17 @@ export default function App() {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
       const code = event.code;
-      if (pausedRef.current && code !== "Escape") return;
+      if ((pausedRef.current || mapOpenRef.current) && code !== "Escape") return;
+      if (code === "Escape" && !event.repeat && mapOpenRef.current) {
+        setMapOpen(false);
+        clearGameInput(input); keys.clear();
+        return;
+      }
+      if (code === "KeyM" && !event.repeat && !pausedRef.current) {
+        clearGameInput(input); keys.clear();
+        setMapOpen((value) => !value);
+        return;
+      }
       if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(code)) event.preventDefault();
       keys.add(code);
       refreshMovement();
@@ -103,14 +117,14 @@ export default function App() {
     pitchRef.current = Math.max(-0.3, Math.min(1.0, pitchRef.current + dy * 0.004));
   };
   const onMouseDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (paused || event.pointerType !== "mouse" || event.button !== 0) return;
+    if (paused || mapOpen || event.pointerType !== "mouse" || event.button !== 0) return;
     if ((event.target as HTMLElement).closest("[data-ui]")) return;
     mousePointer.current = event.pointerId;
     lastMouse.current = { x: event.clientX, y: event.clientY };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const onMouseMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (paused) return;
+    if (paused || mapOpen) return;
     if (mousePointer.current !== event.pointerId) return;
     applyLook(event.clientX - lastMouse.current.x, event.clientY - lastMouse.current.y);
     lastMouse.current = { x: event.clientX, y: event.clientY };
@@ -126,7 +140,14 @@ export default function App() {
   const togglePause = () => {
     clearGameInput(inputRef.current);
     keysRef.current.clear();
+    setMapOpen(false);
     setPaused((value) => !value);
+  };
+  const toggleMap = () => {
+    if (paused) return;
+    clearGameInput(inputRef.current);
+    keysRef.current.clear();
+    setMapOpen((value) => !value);
   };
   const resetSave = () => useGameStore.getState().resetGameProgress();
   const missionTitle = deliveryMissionStatus === "completed" ? "A Welcome Delivery" : DELIVERY_MISSION.title;
@@ -146,7 +167,7 @@ export default function App() {
         <Canvas shadows={quality === "PC"} dpr={quality === "PHONE" ? [0.8, 1] : [1, 1.35]}
           camera={{ position: [0, 4, 9], fov: 58, near: 0.1, far: 620 }}
           gl={{ antialias: quality === "PC", powerPreference: "high-performance" }}>
-          <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused}>
+          <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused || mapOpen}>
             <BlockoutWorld />
             <VehicleController inputRef={inputRef} cameraYawRef={yawRef} cameraPitchRef={pitchRef} poseRef={vehiclePoseRef} />
             <PlayerController inputRef={inputRef} yawRef={yawRef} pitchRef={pitchRef}
@@ -205,6 +226,7 @@ export default function App() {
           <span className="phone-hint">{isDriving ? "JOYSTICK STEER/DRIVE · RIGHT SIDE LOOK · ACTION EXIT" : "JOYSTICK MOVE · RIGHT SIDE LOOK · ACTION BUTTON"}</span>
         </div>
 
+        <button className="map-button" data-ui onClick={toggleMap} aria-label="Open world map">MAP · M</button>
         <button className="quality-button" data-ui onClick={() => setQuality((value) => value === "PC" ? "PHONE" : "PC")}>
           {quality === "PC" ? "PC QUALITY" : "PHONE QUALITY"} · CHANGE
         </button>
@@ -213,7 +235,9 @@ export default function App() {
           onJump={() => { inputRef.current.jumpPressed = true; }}
           onSprint={(pressed) => { inputRef.current.sprint = pressed; }}
           onAction={requestAction} actionLabel={actionLabel} onPause={togglePause}
-          paused={paused} isDriving={isDriving} />
+          paused={paused || mapOpen} isDriving={isDriving} />
+
+        {mapOpen && <WorldMap onClose={() => setMapOpen(false)} />}
 
         {paused && (
           <div className="pause-overlay" data-ui>
