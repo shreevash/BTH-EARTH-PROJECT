@@ -277,7 +277,7 @@ export function BlockoutWorld() {
       {deliveryMissionStatus === "active" && (
         <MissionMarker position={[0, 0, 176]} color="#73c8cf" />
       )}
-      {SIDE_MISSIONS.filter((mission) => !completedSideMissionIds.includes(mission.id)).map((mission) => {
+      {(activeSideMissionId ? SIDE_MISSIONS.filter((mission) => mission.id === activeSideMissionId) : SIDE_MISSIONS.filter((mission) => !completedSideMissionIds.includes(mission.id))).map((mission) => {
         const active = activeSideMissionId === mission.id;
         const marker = active ? mission.destination : mission.start;
         return <MissionMarker key={mission.id} position={[marker[0], 0, marker[1]]} color={active ? "#79c9d2" : mission.color} />;
