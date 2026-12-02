@@ -1,6 +1,24 @@
 # GTV 6 World Layout (working draft v0.1)
 
-Status: **Partial blockout implemented**. The seven district centres, starter buildings, district landmarks, local cross streets, inter-district road graph, shallow ocean plane, shoreline band and an invisible island boundary now exist in the procedural scene. This is still a greybox: the detailed coastline, road-level junctions, bridges, elevations and chunk streaming are not complete. Numbers marked TBD must be decided by measurement.
+Status: **Partial blockout implemented; final world map is not approved**. The seven district centres, starter buildings, district landmarks, local cross streets, inter-district road graph, shallow ocean plane, shoreline band and an invisible island boundary now exist in the procedural scene. This is still a greybox: the detailed coastline, road-level junctions, bridges, elevations and chunk streaming are not complete. Numbers marked TBD must be decided by measurement.
+
+## 0. Source authority and provisional mapping
+
+The 100-resource research reference §4.1 defines seven broad world zones: Downtown, Beachfront, Residential, Industrial/Port, Suburbs, Countryside, and Airport/Marina. The preserved baseline GDD separately names Downtown, Residential, Industrial, and Outskirts as broad planned regions.
+
+The current seven gameplay labels are a **temporary one-to-one working mapping** to those research zones, not approved final districts. The coordinates, circular island silhouette, landmark positions, road alignments, and map proportions below are inherited prototype placeholders. Do not add new geography, lock coordinates, or treat the current schematic as the final map until a research-led world layout is prepared and approved.
+
+| Research zone from reference §4.1 | Current temporary code label | Status |
+|---|---|---|
+| Downtown | Meridian Core | Provisional |
+| Beachfront | Sunline Coast | Provisional |
+| Residential | Lanternwick | Provisional |
+| Industrial/Port | Ironquay | Provisional |
+| Suburbs | Cedar Rise | Provisional |
+| Countryside | Willowmere Reserve | Provisional |
+| Airport/Marina | Gullwing Gateway | Provisional |
+
+The research describes a connected coastal region, road hierarchy, bridges, and district connections as design direction; it does not provide surveyed coordinates or a detailed road blueprint. Those must not be invented and represented as research facts.
 
 ## 1. Coordinate conventions (proposal)
 Right-handed, Y up, 1 unit = 1 metre, X east, Z south, origin at the home base. Chunk grid aligned to the origin. Chunk size TBD (candidates to benchmark: 128 m and 256 m).

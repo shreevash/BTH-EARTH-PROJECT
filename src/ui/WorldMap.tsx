@@ -23,7 +23,7 @@ export function WorldMap({ onClose }: WorldMapProps) {
           <div>
             <span className="eyebrow">GTV 6 · REGION GUIDE</span>
             <h2>World Map</h2>
-            <p>Seven districts · connected starter road network</p>
+            <p>Seven research zones · provisional district layout</p>
           </div>
           <button className="map-close" onClick={onClose} aria-label="Close map">×</button>
         </header>
@@ -96,7 +96,7 @@ export function WorldMap({ onClose }: WorldMapProps) {
           <span><i className="legend-road" /> Main road</span>
           <span><i className="legend-discovery" /> Discovered district</span>
           <span><i className="legend-keepsake" /> Keepsake</span>
-          <small>North ↑ · Schematic blockout · Not to scale</small>
+          <small>North ↑ · Provisional schematic · Not to scale · Layout pending research-led design</small>
         </footer>
       </section>
     </div>
