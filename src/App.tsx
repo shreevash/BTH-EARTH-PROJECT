@@ -72,13 +72,13 @@ export default function App() {
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
       const code = event.code;
       if (mapOpenRef.current && code === "Escape" && !event.repeat) {
-        clearGameInput(input); keys.clear();
+        clearGameInput(input); keys.clear(); mousePointer.current = null;
         setMapOpen(false); setPaused(false);
         return;
       }
       if ((pausedRef.current || mapOpenRef.current) && code !== "Escape") return;
       if (code === "KeyM" && !event.repeat && !pausedRef.current) {
-        clearGameInput(input); keys.clear();
+        clearGameInput(input); keys.clear(); mousePointer.current = null;
         setPaused(true); setMapOpen(true);
         return;
       }
@@ -147,16 +147,21 @@ export default function App() {
   const togglePause = () => {
     clearGameInput(inputRef.current);
     keysRef.current.clear();
+    mousePointer.current = null;
     setPaused((value) => !value);
   };
   const resetSave = () => useGameStore.getState().resetGameProgress();
   const openMap = () => {
     clearGameInput(inputRef.current);
     keysRef.current.clear();
+    mousePointer.current = null;
     setPaused(true);
     setMapOpen(true);
   };
   const closeMap = () => {
+    clearGameInput(inputRef.current);
+    keysRef.current.clear();
+    mousePointer.current = null;
     setMapOpen(false);
     setPaused(false);
   };
