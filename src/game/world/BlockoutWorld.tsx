@@ -214,6 +214,164 @@ function DistrictStreetDetails() {
   );
 }
 
+
+function DistrictLandmarks() {
+  const benchSeats = useRef<THREE.InstancedMesh>(null);
+  const benchBacks = useRef<THREE.InstancedMesh>(null);
+  const benchLegs = useRef<THREE.InstancedMesh>(null);
+  const treeTrunks = useRef<THREE.InstancedMesh>(null);
+  const treeCanopies = useRef<THREE.InstancedMesh>(null);
+  const layout = useMemo(() => {
+    const seats: Array<[number, number, number]> = [];
+    const backs: Array<[number, number, number]> = [];
+    const legs: Array<[number, number, number]> = [];
+    const trunks: Array<[number, number, number]> = [];
+    const canopies: Array<[number, number, number]> = [];
+    DISTRICTS.forEach((district, index) => {
+      const [x, z] = district.center;
+      const benchSpots: Array<[number, number]> = [
+        [x - 20, z + 20], [x + 20, z - 20],
+      ];
+      benchSpots.forEach(([bx, bz]) => {
+        seats.push([bx, 0.62, bz]);
+        backs.push([bx, 1.12, bz - 0.48]);
+        legs.push([bx - 0.72, 0.3, bz], [bx + 0.72, 0.3, bz]);
+      });
+      const treeSpots: Array<[number, number]> = index === 1
+        ? [[x - 25, z - 24], [x + 27, z - 26]]
+        : index === 2 || index === 4 || index === 5
+          ? [[x - 25, z + 24], [x + 26, z + 25], [x - 28, z - 25]]
+          : [[x - 26, z + 25]];
+      treeSpots.forEach(([tx, tz]) => {
+        trunks.push([tx, 2.3, tz]);
+        canopies.push([tx, 5.1, tz]);
+      });
+    });
+    return { seats, backs, legs, trunks, canopies };
+  }, []);
+  const box = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
+  const trunkGeometry = useMemo(() => new THREE.CylinderGeometry(0.2, 0.3, 1, 6), []);
+  const canopyGeometry = useMemo(() => new THREE.SphereGeometry(1, 7, 5), []);
+  const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: "#74583f", roughness: 0.94 }), []);
+  const seatMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: "#8a6849", roughness: 0.9 }), []);
+  const legMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: "#3d4948", metalness: 0.3, roughness: 0.7 }), []);
+  const leafMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: "#527c55", roughness: 1 }), []);
+
+  useLayoutEffect(() => {
+    const object = new THREE.Object3D();
+    const apply = (ref: React.RefObject<THREE.InstancedMesh | null>, positions: Array<[number, number, number]>, scale: [number, number, number]) => {
+      if (!ref.current) return;
+      positions.forEach((position, index) => {
+        object.position.set(...position);
+        object.scale.set(...scale);
+        object.rotation.set(0, 0, 0);
+        object.updateMatrix();
+        ref.current!.setMatrixAt(index, object.matrix);
+      });
+      ref.current.instanceMatrix.needsUpdate = true;
+    };
+    apply(benchSeats, layout.seats, [2.0, 0.16, 0.62]);
+    apply(benchBacks, layout.backs, [2.0, 0.92, 0.16]);
+    apply(benchLegs, layout.legs, [0.14, 0.62, 0.14]);
+    apply(treeTrunks, layout.trunks, [1, 4.6, 1]);
+    apply(treeCanopies, layout.canopies, [3.0, 3.4, 3.0]);
+  }, [layout]);
+
+  return (
+    <>
+      <instancedMesh ref={benchSeats} args={[box, seatMaterial, layout.seats.length]} />
+      <instancedMesh ref={benchBacks} args={[box, seatMaterial, layout.backs.length]} />
+      <instancedMesh ref={benchLegs} args={[box, legMaterial, layout.legs.length]} />
+      <instancedMesh ref={treeTrunks} args={[trunkGeometry, wood, layout.trunks.length]} />
+      <instancedMesh ref={treeCanopies} args={[canopyGeometry, leafMaterial, layout.canopies.length]} />
+      <group position={[0, 0, 0]}>
+        <mesh position={[0, 0.18, 18]}>
+          <cylinderGeometry args={[8.5, 9.2, 0.36, 20]} />
+          <meshStandardMaterial color="#b8b5a8" roughness={0.88} />
+        </mesh>
+        <mesh position={[0, 0.4, 18]}>
+          <cylinderGeometry args={[6.8, 6.8, 0.12, 20]} />
+          <meshStandardMaterial color="#6e9c9b" roughness={0.25} metalness={0.12} />
+        </mesh>
+        <mesh position={[0, 1.35, 18]}>
+          <cylinderGeometry args={[0.7, 1.0, 1.8, 8]} />
+          <meshStandardMaterial color="#c2ad83" roughness={0.72} />
+        </mesh>
+      </group>
+      <group position={[0, 0, 176]}>
+        <mesh position={[0, 0.13, 43]}>
+          <boxGeometry args={[34, 0.26, 18]} />
+          <meshStandardMaterial color="#94734f" roughness={0.94} />
+        </mesh>
+        {[-15, 15].map((x) => [-5, 5].map((z) => (
+          <mesh key={x + ":" + z} position={[x, 1.15, 43 + z]}>
+            <cylinderGeometry args={[0.18, 0.22, 2.1, 6]} />
+            <meshStandardMaterial color="#6b5943" roughness={0.95} />
+          </mesh>
+        )))}
+        {[-15, 15].map((x) => (
+          <mesh key={x} position={[x, 2.15, 43]}>
+            <boxGeometry args={[0.2, 0.16, 18]} />
+            <meshStandardMaterial color="#6b5943" roughness={0.95} />
+          </mesh>
+        ))}
+      </group>
+      <group position={[142, 0, 88]}>
+        {[-20, 0, 20].map((x, index) => (
+          <mesh key={x} position={[x, 2.1 + (index % 2) * 2.5, 24]}>
+            <boxGeometry args={[13, 4.2, 8]} />
+            <meshStandardMaterial color={index === 1 ? "#8b6852" : "#657c80"} roughness={0.86} metalness={0.12} />
+          </mesh>
+        ))}
+        <mesh position={[0, 8, 24]}>
+          <boxGeometry args={[54, 0.8, 1.2]} />
+          <meshStandardMaterial color="#59666a" metalness={0.48} roughness={0.62} />
+        </mesh>
+        {[-25, 25].map((x) => (
+          <mesh key={x} position={[x, 4, 24]}>
+            <boxGeometry args={[0.8, 8, 1.2]} />
+            <meshStandardMaterial color="#59666a" metalness={0.48} roughness={0.62} />
+          </mesh>
+        ))}
+      </group>
+      <group position={[-145, 0, -94]}>
+        <mesh position={[0, 0.45, 22]}>
+          <boxGeometry args={[28, 0.9, 22]} />
+          <meshStandardMaterial color="#927657" roughness={0.9} />
+        </mesh>
+        {[-12, 12].map((x) => [-8, 8].map((z) => (
+          <mesh key={x + ":" + z} position={[x, 1.7, 22 + z]}>
+            <cylinderGeometry args={[0.16, 0.2, 2.5, 6]} />
+            <meshStandardMaterial color="#65513e" roughness={0.95} />
+          </mesh>
+        )))}
+      </group>
+      <group position={[0, 0, -184]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 20]}>
+          <circleGeometry args={[13, 28]} />
+          <meshStandardMaterial color="#477f83" roughness={0.24} metalness={0.08} />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.045, 20]}>
+          <ringGeometry args={[13, 15.5, 28]} />
+          <meshStandardMaterial color="#b2a27b" roughness={0.98} />
+        </mesh>
+      </group>
+      <group position={[148, 0, -100]}>
+        <mesh position={[0, 4.4, 20]}>
+          <boxGeometry args={[30, 0.5, 18]} />
+          <meshStandardMaterial color="#aeb9bb" roughness={0.75} metalness={0.12} />
+        </mesh>
+        {[-13, 13].map((x) => [-7, 7].map((z) => (
+          <mesh key={x + ":" + z} position={[x, 2.2, 20 + z]}>
+            <boxGeometry args={[0.5, 4.4, 0.5]} />
+            <meshStandardMaterial color="#7d898d" metalness={0.2} roughness={0.75} />
+          </mesh>
+        )))}
+      </group>
+    </>
+  );
+}
+
 function Beacon({ position, color }: { position: [number, number, number]; color: string }) {
   return (
     <group position={position}>
@@ -425,6 +583,7 @@ export function BlockoutWorld() {
       ))}
       <DistrictFacadeDetails />
       <DistrictStreetDetails />
+      <DistrictLandmarks />
 
       <NatureTrees />
       <CommunityNPCs />
