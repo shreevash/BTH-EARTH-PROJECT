@@ -7,6 +7,7 @@ on:
       - "day1/**"
       - "day2/**"
       - "feature/**"
+      - "rebuild/**"
   pull_request:
     branches:
       - main
@@ -31,23 +32,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
+      - name: Reconcile npm lockfile for dependency changes
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: TypeScript validation
         run: npm run typecheck
       - name: Production build
         run: npm run build
-      - name: Report build output
-        if: success()
+      - name: Verify generated site
         run: |
-          echo "GTV 6 typecheck and production build passed."
-          test -d dist
+          test -s dist/index.html
+          test -d dist/assets
           du -sh dist
-
-      - name: Preserve generated npm lockfile
-        if: always() && hashFiles('package-lock.json') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: gtv6-package-lock
-          path: package-lock.json
-          if-no-files-found: error

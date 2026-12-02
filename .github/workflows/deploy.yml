@@ -25,6 +25,8 @@ jobs:
         with:
           node-version: 20
           cache: npm
+      - name: Reconcile npm lockfile for dependency changes
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Build production site
