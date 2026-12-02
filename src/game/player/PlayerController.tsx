@@ -10,6 +10,7 @@ import { DELIVERY_MISSION, getDeliveryMissionInteraction } from "../missions/del
 import { WORLD_COLLECTIBLES, getNearbyCollectibleId } from "../collectibles";
 import { COMMUNITY_NPCS, getNearbyNpcId } from "../communityNpcs";
 import { DEFAULT_OUTFIT_ID, SHOP_OUTFITS } from "../shop";
+import { getNearbySideMissionAction } from "../missions/sideMissions";
 
 interface PlayerControllerProps {
   inputRef: MutableRefObject<GameInput>;
@@ -118,6 +119,8 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
     const collectibleId = getNearbyCollectibleId(position.x, position.z, store.collectedCollectibles);
     if (store.nearbyCollectibleId !== collectibleId) store.setNearbyCollectible(collectibleId);
     const npcId = getNearbyNpcId(position.x, position.z);
+    const sideMissionAction = getNearbySideMissionAction(store.activeSideMissionId, store.completedSideMissionIds, position.x, position.z);
+    if (JSON.stringify(store.nearbySideMissionAction) !== JSON.stringify(sideMissionAction)) store.setNearbySideMissionAction(sideMissionAction);
     if (store.nearbyNpcId !== npcId) store.setNearbyNpc(npcId);
 
     if (input.interactPressed) {
@@ -131,6 +134,9 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
       } else if (collectibleId) {
         const collectible = WORLD_COLLECTIBLES.find((item) => item.id === collectibleId);
         if (collectible) store.collectCollectible(collectible.id, collectible.rewardCredits);
+      } else if (sideMissionAction) {
+        if (sideMissionAction.action === "start") store.startSideMission(sideMissionAction.missionId);
+        else store.completeSideMission(sideMissionAction.missionId);
       } else if (npcId) {
         if (npcId === "npc_lanternwick_vendor") {
           store.openMarketShop();

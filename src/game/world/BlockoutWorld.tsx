@@ -4,6 +4,7 @@ import { useGameStore } from "../store";
 import { AmbientLife } from "./AmbientLife";
 import { WORLD_COLLECTIBLES } from "../collectibles";
 import { CommunityNPCs } from "./CommunityNPCs";
+import { SIDE_MISSIONS } from "../missions/sideMissions";
 
 const OFFSETS: [number, number][] = [
   [-36, -36], [36, -36], [-36, 36], [36, 36],
@@ -218,6 +219,8 @@ function MarketStall() {
 export function BlockoutWorld() {
   const deliveryMissionStatus = useGameStore((state) => state.deliveryMissionStatus);
   const collectedCollectibles = useGameStore((state) => state.collectedCollectibles);
+  const activeSideMissionId = useGameStore((state) => state.activeSideMissionId);
+  const completedSideMissionIds = useGameStore((state) => state.completedSideMissionIds);
   return (
     <group>
       <color attach="background" args={["#8eb1b8"]} />
@@ -274,6 +277,11 @@ export function BlockoutWorld() {
       {deliveryMissionStatus === "active" && (
         <MissionMarker position={[0, 0, 176]} color="#73c8cf" />
       )}
+      {(activeSideMissionId ? SIDE_MISSIONS.filter((mission) => mission.id === activeSideMissionId) : SIDE_MISSIONS.filter((mission) => !completedSideMissionIds.includes(mission.id))).map((mission) => {
+        const active = activeSideMissionId === mission.id;
+        const marker = active ? mission.destination : mission.start;
+        return <MissionMarker key={mission.id} position={[marker[0], 0, marker[1]]} color={active ? "#79c9d2" : mission.color} />;
+      })}
 
       {DISTRICTS.map((district, index) => (
         <group key={district.id}>

@@ -15,6 +15,7 @@ import { WorldMap } from "./ui/WorldMap";
 import { WORLD_COLLECTIBLES } from "./game/collectibles";
 import { COMMUNITY_NPCS } from "./game/communityNpcs";
 import { MarketShop } from "./ui/MarketShop";
+import { SIDE_MISSIONS } from "./game/missions/sideMissions";
 
 export default function App() {
   const inputRef = useRef<GameInput>(createGameInput());
@@ -44,6 +45,9 @@ export default function App() {
   const isDriving = useGameStore((state) => state.isDriving);
   const nearbyMissionAction = useGameStore((state) => state.nearbyMissionAction);
   const deliveryMissionStatus = useGameStore((state) => state.deliveryMissionStatus);
+  const activeSideMissionId = useGameStore((state) => state.activeSideMissionId);
+  const completedSideMissionIds = useGameStore((state) => state.completedSideMissionIds);
+  const nearbySideMissionAction = useGameStore((state) => state.nearbySideMissionAction);
   const credits = useGameStore((state) => state.credits);
   const nearbyCollectibleId = useGameStore((state) => state.nearbyCollectibleId);
   const collectedCollectibles = useGameStore((state) => state.collectedCollectibles);
@@ -55,8 +59,11 @@ export default function App() {
   const nearbyDistrict = DISTRICTS.find((district) => district.id === nearbyDistrictId);
   const nearbyCollectible = WORLD_COLLECTIBLES.find((item) => item.id === nearbyCollectibleId);
   const nearbyNpc = COMMUNITY_NPCS.find((item) => item.id === nearbyNpcId);
+  const activeSideMission = SIDE_MISSIONS.find((mission) => mission.id === activeSideMissionId);
+  const nextSideMission = activeSideMission ?? SIDE_MISSIONS.find((mission) => !completedSideMissionIds.includes(mission.id));
+  const nearbySideMission = nearbySideMissionAction ? SIDE_MISSIONS.find((mission) => mission.id === nearbySideMissionAction.missionId) : undefined;
   const canDiscover = Boolean(nearbyDistrict && !discoveredDistricts.includes(nearbyDistrict.id));
-  const actionLabel = nearbyMissionAction === "start" ? "START" : nearbyMissionAction === "complete" ? "DELIVER" : isDriving ? "EXIT" : nearbyVehicle ? "DRIVE" : nearbyCollectible ? "COLLECT" : nearbyNpc ? (nearbyNpc.id === "npc_lanternwick_vendor" ? "SHOP" : "TALK") : canDiscover ? "EXPLORE" : null;
+  const actionLabel = nearbyMissionAction === "start" ? "START" : nearbyMissionAction === "complete" ? "DELIVER" : nearbySideMissionAction ? (nearbySideMissionAction.action === "start" ? "ACCEPT" : "COMPLETE") : isDriving ? "EXIT" : nearbyVehicle ? "DRIVE" : nearbyCollectible ? "COLLECT" : nearbyNpc ? (nearbyNpc.id === "npc_lanternwick_vendor" ? "SHOP" : "TALK") : canDiscover ? "EXPLORE" : null;
 
   useEffect(() => {
     const save = loadGameSave(DISTRICTS.map((district) => district.id), WORLD_COLLECTIBLES.map((item) => item.id), COMMUNITY_NPCS.map((npc) => npc.id));
@@ -67,7 +74,7 @@ export default function App() {
   useEffect(() => {
     if (!saveReady) return;
     writeGameSave({
-      version: 6,
+      version: 7,
       discoveredDistricts,
       deliveryMissionStatus,
       credits,
@@ -76,8 +83,10 @@ export default function App() {
       talkedToNpcIds,
       ownedOutfitIds,
       equippedOutfitId,
+      activeSideMissionId,
+      completedSideMissionIds,
     });
-  }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits, collectedCollectibles, cityTourCompleted, talkedToNpcIds, ownedOutfitIds, equippedOutfitId]);
+  }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits, collectedCollectibles, cityTourCompleted, talkedToNpcIds, ownedOutfitIds, equippedOutfitId, activeSideMissionId, completedSideMissionIds]);
 
   useEffect(() => {
     const input = inputRef.current;
@@ -249,6 +258,15 @@ export default function App() {
 
         {shopOpen && <MarketShop />}
 
+        {nextSideMission && (
+          <div className="mission-card side-mission-card" data-ui>
+            <span className="eyebrow">{activeSideMission ? "SIDE MISSION · IN PROGRESS" : "SIDE MISSION · AVAILABLE"}</span>
+            <strong>{nextSideMission.title}</strong>
+            <small>{activeSideMission ? nextSideMission.objective : nextSideMission.description}</small>
+            <small>Reward: {nextSideMission.rewardCredits} credits · {completedSideMissionIds.length}/{SIDE_MISSIONS.length} side missions complete</small>
+          </div>
+        )}
+
         <div className="mission-card" data-ui>
           <span className="eyebrow">{deliveryMissionStatus === "completed" ? "MISSION COMPLETE" : deliveryMissionStatus === "active" ? "ACTIVE MISSION" : "FIRST STORY TASK"}</span>
           <strong>{missionTitle}</strong>
@@ -268,10 +286,10 @@ export default function App() {
           })}
         </div>
 
-        {(nearbyDistrict && canDiscover) || nearbyVehicle || isDriving || nearbyMissionAction || nearbyCollectible || nearbyNpc ? (
+        {(nearbyDistrict && canDiscover) || nearbyVehicle || isDriving || nearbyMissionAction || nearbyCollectible || nearbyNpc || nearbySideMissionAction ? (
           <div className="discover-prompt" data-ui>
-            <strong>{nearbyMissionAction === "start" ? "Delivery parcel" : nearbyMissionAction === "complete" ? "Delivery destination" : nearbyCollectible ? nearbyCollectible.name : nearbyNpc ? `${nearbyNpc.name} · ${nearbyNpc.role}` : isDriving ? "Compact Test Car" : nearbyVehicle ? "Parked compact car" : nearbyDistrict?.landmark}</strong>
-            <span>{nearbyMissionAction === "start" ? "Press E or tap START" : nearbyMissionAction === "complete" ? "Press E or tap DELIVER" : nearbyCollectible ? "Press E or tap COLLECT · +75 credits" : nearbyNpc ? (nearbyNpc.id === "npc_lanternwick_vendor" ? "Press E or tap SHOP · Browse outfits" : `Press E or tap TALK · +${talkedToNpcIds.includes(nearbyNpc.id) ? 0 : nearbyNpc.rewardCredits} credits`) : isDriving ? "Press E or tap EXIT to leave vehicle" : nearbyVehicle ? "Press E or tap DRIVE to enter" : "Press E or tap EXPLORE"}</span>
+            <strong>{nearbyMissionAction === "start" ? "Delivery parcel" : nearbyMissionAction === "complete" ? "Delivery destination" : nearbySideMission ? nearbySideMission.title + " · " + (nearbySideMissionAction?.action === "start" ? nearbySideMission.startLabel : nearbySideMission.destinationLabel) : nearbyCollectible ? nearbyCollectible.name : nearbyNpc ? `${nearbyNpc.name} · ${nearbyNpc.role}` : isDriving ? "Compact Test Car" : nearbyVehicle ? "Parked compact car" : nearbyDistrict?.landmark}</strong>
+            <span>{nearbyMissionAction === "start" ? "Press E or tap START" : nearbyMissionAction === "complete" ? "Press E or tap DELIVER" : nearbySideMission ? "Press E or tap " + (nearbySideMissionAction?.action === "start" ? "ACCEPT" : "COMPLETE") + " · " + nearbySideMission.rewardCredits + " credits reward" : nearbyCollectible ? "Press E or tap COLLECT · +75 credits" : nearbyNpc ? (nearbyNpc.id === "npc_lanternwick_vendor" ? "Press E or tap SHOP · Browse outfits" : `Press E or tap TALK · +${talkedToNpcIds.includes(nearbyNpc.id) ? 0 : nearbyNpc.rewardCredits} credits`) : isDriving ? "Press E or tap EXIT to leave vehicle" : nearbyVehicle ? "Press E or tap DRIVE to enter" : "Press E or tap EXPLORE"}</span>
           </div>
         ) : null}
 
