@@ -1,6 +1,6 @@
 # GTV 6 World Layout (working draft v0.1)
 
-Status: **Coastal-world foundation implemented on feature branch; CI and browser validation pending**. The branch replaces the circular island with polygonal mainland, a gateway landmass and a dry north-neck; moves all seven districts and existing gameplay markers; adds authored arterial paths and two collidable bridge spans; and updates the top-down map. This remains a flat greybox: terrain elevation, curved shoreline smoothing, detailed junctions, traffic tuning, chunk streaming and visual traversal are not complete.
+Status: **Coastal-world foundation merged to main; district local-access roads are in progress**. The circular island is replaced by polygonal mainland, gateway landmass and dry north-neck. Eight authored arterial routes and two collidable bridges are live; the map uses the same shared data. Local streets now branch toward district activities and landmarks. This remains a flat greybox: terrain elevation, curved shoreline smoothing, detailed junctions, traffic tuning, chunk streaming and visual traversal are not complete.
 
 ## 0. Source authority and provisional mapping
 
