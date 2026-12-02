@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useRef, type MutableRefObject } from "react";
 import { Group, Vector3 } from "three";
 import { DISTRICTS } from "../districts";
+import { PLAYER_SPAWN } from "../worldLayout";
 import type { GameInput } from "../controls/input";
 import type { VehiclePose } from "../vehicles/vehicleTypes";
 import { useGameStore } from "../store";
@@ -169,7 +170,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
   });
 
   return (
-    <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[14, 0.9, 14]}
+    <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[PLAYER_SPAWN[0], 0.9, PLAYER_SPAWN[1]]}
       enabledRotations={[false, false, false]} linearDamping={3.5} angularDamping={8}
       ccd canSleep={false}>
       <CapsuleCollider args={[0.45, 0.34]} friction={0.75} restitution={0} />
