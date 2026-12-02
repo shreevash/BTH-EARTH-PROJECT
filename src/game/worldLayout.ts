@@ -52,7 +52,7 @@ export const WORLD_ROAD_PATHS: WorldRoadPath[] = [
   { id:"A3", fromId:"d1_meridian_core", toId:"d4_ironquay", width:18, kind:"arterial", points:[[0,0],[120,125],[265,315],[420,540]] },
   { id:"A4", fromId:"d3_lanternwick", toId:"d5_cedar_rise", width:14, kind:"arterial", points:[[-470,130],[-525,270],[-600,430],[-680,610]] },
   { id:"A5", fromId:"d5_cedar_rise", toId:"d6_willowmere_reserve", width:12, kind:"rural", points:[[-680,610],[-810,390],[-865,120],[-820,-210],[-720,-520]] },
-  { id:"A6", fromId:"d6_willowmere_reserve", toId:"d7_gullwing_gateway", width:14, kind:"rural", points:[[-720,-520],[-470,-660],[-130,-710],[220,-650],[500,-500],[680,-300],[760,-80],[780,100],[830,400],[850,680],[930,760]] },
+  { id:"A6", fromId:"d6_willowmere_reserve", toId:"d7_gullwing_gateway", width:14, kind:"rural", points:[[-720,-520],[-470,-660],[-130,-710],[220,-650],[500,-500],[680,-300],[760,-80],[780,100],[820,160],[840,260],[900,380],[930,560],[930,760]] },
   { id:"A7", fromId:"d2_sunline_coast", toId:"d7_gullwing_gateway", width:18, kind:"bridge", points:[[620,-180],[710,-70],[780,100],[850,330],[880,560],[930,760]] },
   { id:"A8", fromId:"d4_ironquay", toId:"d7_gullwing_gateway", width:16, kind:"bridge", points:[[420,540],[550,620],[650,690],[790,735],[870,750],[930,760]] },
 ];
@@ -69,6 +69,6 @@ export const AIRPORT_TERMINAL_POSITION: WorldPoint = [1000, 800];
 export const AIRPORT_RUNWAY_POSITION: WorldPoint = [1050, 900];
 
 export const WORLD_BRIDGE_SPANS = [
-  { id: "A7", width: 18, points: [[780, 100], [850, 330], [880, 560]] as WorldPoint[] },
-  { id: "A8", width: 16, points: [[650, 690], [790, 735], [870, 750]] as WorldPoint[] },
+  { id: "A7", width: 18, points: [[780, 100], [850, 330]] as WorldPoint[] },
+  { id: "A8", width: 16, points: [[650, 690], [790, 735]] as WorldPoint[] },
 ];
