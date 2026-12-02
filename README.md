@@ -6,7 +6,7 @@ This repository has been reset for a fresh GTV 6 development cycle.
 
 - A minimal Vite + React + TypeScript application shell is present.
 - The deployed page is a placeholder confirming that the foundation loads.
-- No 3D game runtime, playable character, controls, world, vehicles, missions, save system or multiplayer implementation exists on `main) yet.
+- No 3D game runtime, playable character, controls, world, vehicles, missions, save system or multiplayer implementation exists on `main` yet.
 - The original prototype and its Git history are preserved in the backup and archive branches.
 
 ## Project documents
