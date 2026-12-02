@@ -1,6 +1,6 @@
 # GTV 6 World Layout (working draft v0.1)
 
-Status: **Partial blockout implemented**. The seven district centres, starter buildings, district landmarks, local cross streets, inter-district road graph, shallow ocean plane, shoreline band and an invisible island boundary now exist in the procedural scene. This is still a greybox: the detailed coastline, top-down map, road-level junctions, bridges, elevations and chunk streaming are not complete. Numbers marked TBD must be decided by measurement.
+Status: **Partial blockout implemented**. The seven district centres, starter buildings, district landmarks, local cross streets, inter-district road graph, shallow ocean plane, shoreline band and an invisible island boundary now exist in the procedural scene. This is still a greybox: the detailed coastline, road-level junctions, bridges, elevations and chunk streaming are not complete. Numbers marked TBD must be decided by measurement.
 
 ## 1. Coordinate conventions (proposal)
 Right-handed, Y up, 1 unit = 1 metre, X east, Z south, origin at the home base. Chunk grid aligned to the origin. Chunk size TBD (candidates to benchmark: 128 m and 256 m).
@@ -31,7 +31,7 @@ All segments must join at junctions. No floating roads, accidental dead ends or 
 d1 connects to d2, d3, d4. d2 connects to d1, d7. d3 connects to d1, d5. d4 connects to d1, d7. d5 connects to d3, d6. d6 connects to d5, d7. d7 connects to d2, d4, d6. Every district is reachable from every other district. The current blockout creates a direct road segment for each listed edge. Junction shaping, curved alignments, bridges and the detailed top-down map remain the next deliverables.
 
 ## 6. Current implementation notes
-- The world currently loads as one scene; no district/chunk streaming is implemented.
+- The world currently loads as one scene; no district/chunk streaming is implemented. A schematic top-down map overlay now shows district centres, the starter road graph, discovered districts, the player position and the active delivery marker. It is a navigation aid, not a surveyed or scale-accurate final map.
 - The visible island is a circular land mass with a shallow water plane and a sand-coloured shoreline band. The boundary collider prevents the player and test vehicle from leaving the blockout island.
 - Inter-district roads follow the stable connectivity graph above; local roads are simple cross streets around each district centre.
 
