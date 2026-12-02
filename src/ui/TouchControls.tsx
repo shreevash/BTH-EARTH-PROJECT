@@ -94,7 +94,7 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, acti
         <button className="touch-button sprint-button" onPointerDown={(event) => {
           event.preventDefault(); event.stopPropagation(); onSprint(true);
         }} onPointerUp={() => onSprint(false)} onPointerCancel={() => onSprint(false)}
-          onLostPointerCapture={() => onSprint(false)}>RUN</button>
+          onLostPointerCapture={() => onSprint(false)}>{isDriving ? "BOOST" : "RUN"}</button>
         {!isDriving && <button className="touch-button jump-button" onPointerDown={(event) => {
           event.preventDefault(); event.stopPropagation(); onJump();
         }}>JUMP</button>}
