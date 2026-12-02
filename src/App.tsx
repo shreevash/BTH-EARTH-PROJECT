@@ -271,7 +271,7 @@ export default function App() {
         {(nearbyDistrict && canDiscover) || nearbyVehicle || isDriving || nearbyMissionAction || nearbyCollectible || nearbyNpc ? (
           <div className="discover-prompt" data-ui>
             <strong>{nearbyMissionAction === "start" ? "Delivery parcel" : nearbyMissionAction === "complete" ? "Delivery destination" : nearbyCollectible ? nearbyCollectible.name : nearbyNpc ? `${nearbyNpc.name} · ${nearbyNpc.role}` : isDriving ? "Compact Test Car" : nearbyVehicle ? "Parked compact car" : nearbyDistrict?.landmark}</strong>
-            <span>{nearbyMissionAction === "start" ? "Press E or tap START" : nearbyMissionAction === "complete" ? "Press E or tap DELIVER" : nearbyCollectible ? "Press E or tap COLLECT · +75 credits" : nearbyNpc ? `Press E or tap TALK · +${talkedToNpcIds.includes(nearbyNpc.id) ? 0 : nearbyNpc.rewardCredits} credits` : isDriving ? "Press E or tap EXIT to leave vehicle" : nearbyVehicle ? "Press E or tap DRIVE to enter" : "Press E or tap EXPLORE"}</span>
+            <span>{nearbyMissionAction === "start" ? "Press E or tap START" : nearbyMissionAction === "complete" ? "Press E or tap DELIVER" : nearbyCollectible ? "Press E or tap COLLECT · +75 credits" : nearbyNpc ? (nearbyNpc.id === "npc_lanternwick_vendor" ? "Press E or tap SHOP · Browse outfits" : `Press E or tap TALK · +${talkedToNpcIds.includes(nearbyNpc.id) ? 0 : nearbyNpc.rewardCredits} credits`) : isDriving ? "Press E or tap EXIT to leave vehicle" : nearbyVehicle ? "Press E or tap DRIVE to enter" : "Press E or tap EXPLORE"}</span>
           </div>
         ) : null}
 
