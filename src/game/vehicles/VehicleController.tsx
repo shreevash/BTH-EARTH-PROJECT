@@ -36,6 +36,7 @@ export function VehicleController({
     const store = useGameStore.getState();
     const driving = store.isDriving;
     if (driving) {
+      store.setPlayerPosition(position.x, position.z);
       const missionAction = getDeliveryMissionInteraction(store.deliveryMissionStatus, position.x, position.z);
       if (store.nearbyMissionAction !== missionAction) store.setNearbyMissionAction(missionAction);
       if (inputRef.current.interactPressed && missionAction === "start") {
