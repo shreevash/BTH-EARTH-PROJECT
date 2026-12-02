@@ -16,6 +16,7 @@ import { WORLD_COLLECTIBLES } from "./game/collectibles";
 import { COMMUNITY_NPCS } from "./game/communityNpcs";
 import { MarketShop } from "./ui/MarketShop";
 import { SIDE_MISSIONS } from "./game/missions/sideMissions";
+import { MissionJournal } from "./ui/MissionJournal";
 
 export default function App() {
   const inputRef = useRef<GameInput>(createGameInput());
@@ -33,9 +34,12 @@ export default function App() {
   const ownedOutfitIds = useGameStore((state) => state.ownedOutfitIds);
   const equippedOutfitId = useGameStore((state) => state.equippedOutfitId);
   const pausedRef = useRef(false);
-  pausedRef.current = paused || shopOpen;
+  pausedRef.current = paused || shopOpen || journalOpen;
   const [saveReady, setSaveReady] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [journalOpen, setJournalOpen] = useState(false);
+  const journalOpenRef = useRef(false);
+  journalOpenRef.current = journalOpen;
   const mapOpenRef = useRef(false);
   mapOpenRef.current = mapOpen;
   const currentDistrictId = useGameStore((state) => state.currentDistrict);
@@ -104,9 +108,19 @@ export default function App() {
         useGameStore.getState().closeMarketShop();
         return;
       }
+      if (journalOpenRef.current && code === "Escape" && !event.repeat) {
+        clearGameInput(input); keys.clear(); mousePointer.current = null;
+        setJournalOpen(false); setPaused(false);
+        return;
+      }
       if (mapOpenRef.current && code === "Escape" && !event.repeat) {
         clearGameInput(input); keys.clear(); mousePointer.current = null;
         setMapOpen(false); setPaused(false);
+        return;
+      }
+      if (code === "KeyJ" && !event.repeat && !mapOpenRef.current && !shopOpen) {
+        clearGameInput(input); keys.clear(); mousePointer.current = null;
+        setPaused(true); setJournalOpen(true);
         return;
       }
       if ((pausedRef.current || mapOpenRef.current) && code !== "Escape") return;
@@ -150,21 +164,21 @@ export default function App() {
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onBlur);
     };
-  }, [mapOpen]);
+  }, [mapOpen, shopOpen]);
 
   const applyLook = (dx: number, dy: number) => {
     yawRef.current -= dx * 0.006;
     pitchRef.current = Math.max(-0.3, Math.min(1.0, pitchRef.current + dy * 0.004));
   };
   const onMouseDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (paused || event.pointerType !== "mouse" || event.button !== 0) return;
+    if (paused || journalOpen || mapOpen || shopOpen || event.pointerType !== "mouse" || event.button !== 0) return;
     if ((event.target as HTMLElement).closest("[data-ui]")) return;
     mousePointer.current = event.pointerId;
     lastMouse.current = { x: event.clientX, y: event.clientY };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const onMouseMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (paused) return;
+    if (paused || journalOpen || mapOpen || shopOpen) return;
     if (mousePointer.current !== event.pointerId) return;
     applyLook(event.clientX - lastMouse.current.x, event.clientY - lastMouse.current.y);
     lastMouse.current = { x: event.clientX, y: event.clientY };
@@ -184,6 +198,20 @@ export default function App() {
     setPaused((value) => !value);
   };
   const resetSave = () => useGameStore.getState().resetGameProgress();
+  const openJournal = () => {
+    clearGameInput(inputRef.current);
+    keysRef.current.clear();
+    mousePointer.current = null;
+    setPaused(true);
+    setJournalOpen(true);
+  };
+  const closeJournal = () => {
+    clearGameInput(inputRef.current);
+    keysRef.current.clear();
+    mousePointer.current = null;
+    setJournalOpen(false);
+    setPaused(false);
+  };
   const openMap = () => {
     clearGameInput(inputRef.current);
     keysRef.current.clear();
@@ -215,11 +243,11 @@ export default function App() {
         <Canvas shadows={quality === "PC"} dpr={quality === "PHONE" ? [0.8, 1] : [1, 1.35]}
           camera={{ position: [0, 4, 9], fov: 58, near: 0.1, far: 620 }}
           gl={{ antialias: quality === "PC", powerPreference: "high-performance" }}>
-          <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused || mapOpen || shopOpen}>
+          <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused || mapOpen || shopOpen || journalOpen}>
             <BlockoutWorld />
-            <VehicleController inputRef={inputRef} cameraYawRef={yawRef} cameraPitchRef={pitchRef} poseRef={vehiclePoseRef} paused={paused || mapOpen || shopOpen} />
+            <VehicleController inputRef={inputRef} cameraYawRef={yawRef} cameraPitchRef={pitchRef} poseRef={vehiclePoseRef} paused={paused || mapOpen || shopOpen || journalOpen} />
             <PlayerController inputRef={inputRef} yawRef={yawRef} pitchRef={pitchRef}
-              vehiclePoseRef={vehiclePoseRef} paused={paused || mapOpen || shopOpen} />
+              vehiclePoseRef={vehiclePoseRef} paused={paused || mapOpen || shopOpen || journalOpen} />
           </Physics>
         </Canvas>
 
@@ -299,6 +327,7 @@ export default function App() {
         </div>
 
         <button className="map-button" data-ui onClick={openMap}>MAP</button>
+        <button className="journal-button" data-ui onClick={openJournal}>JOURNAL</button>
         <button className="quality-button" data-ui onClick={() => setQuality((value) => value === "PC" ? "PHONE" : "PC")}>
           {quality === "PC" ? "PC QUALITY" : "PHONE QUALITY"} · CHANGE
         </button>
@@ -307,7 +336,7 @@ export default function App() {
           onJump={() => { inputRef.current.jumpPressed = true; }}
           onSprint={(pressed) => { inputRef.current.sprint = pressed; }}
           onAction={requestAction} actionLabel={actionLabel} onPause={togglePause}
-          paused={paused || mapOpen || shopOpen} isDriving={isDriving} />
+          paused={paused || mapOpen || shopOpen || journalOpen} isDriving={isDriving} />
 
         {paused && (
           <div className="pause-overlay" data-ui>
@@ -321,6 +350,7 @@ export default function App() {
           </div>
         )}
         {mapOpen && <WorldMap onClose={closeMap} />}
+        {journalOpen && <MissionJournal onClose={closeJournal} />}
         <div className="build-tag" data-ui>PROTOTYPE GEOMETRY <i /> NOT FINAL ART</div>
       </section>
     </main>
