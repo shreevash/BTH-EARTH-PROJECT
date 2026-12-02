@@ -1,5 +1,6 @@
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { DISTRICTS, DISTRICT_CONNECTIONS } from "../districts";
+import { useGameStore } from "../store";
 
 const OFFSETS: [number, number][] = [
   [-36, -34], [-5, -43], [34, -34], [-43, 2], [43, 2], [-35, 37], [4, 44], [37, 36],
@@ -95,6 +96,25 @@ function Beacon({ position, color }: { position: [number, number, number]; color
   );
 }
 
+function MissionMarker({ position, color }: { position: [number, number, number]; color: string }) {
+  return (
+    <group position={position}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
+        <ringGeometry args={[2.8, 3.8, 28]} />
+        <meshBasicMaterial color={color} side={2} />
+      </mesh>
+      <mesh position={[0, 2.1, 0]}>
+        <cylinderGeometry args={[0.12, 0.2, 4, 8]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.55} />
+      </mesh>
+      <mesh position={[0, 4.25, 0]}>
+        <octahedronGeometry args={[0.65, 0]} />
+        <meshStandardMaterial color="#f5e2b6" emissive={color} emissiveIntensity={0.35} />
+      </mesh>
+    </group>
+  );
+}
+
 function NatureTrees() {
   const trees: [number, number, number][] = [];
   for (let row = 0; row < 5; row += 1) {
@@ -121,6 +141,7 @@ function NatureTrees() {
 }
 
 export function BlockoutWorld() {
+  const deliveryMissionStatus = useGameStore((state) => state.deliveryMissionStatus);
   return (
     <group>
       <color attach="background" args={["#8eb1b8"]} />
@@ -165,6 +186,13 @@ export function BlockoutWorld() {
             from={from.center} to={to.center} width={13} color="#303c40" marking />
         );
       })}
+
+      {deliveryMissionStatus === "available" && (
+        <MissionMarker position={[-12, 0, 0]} color="#e6b978" />
+      )}
+      {deliveryMissionStatus === "active" && (
+        <MissionMarker position={[0, 0, 176]} color="#73c8cf" />
+      )}
 
       {DISTRICTS.map((district, index) => (
         <group key={district.id}>
