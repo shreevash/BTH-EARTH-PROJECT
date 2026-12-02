@@ -1,6 +1,6 @@
 # GTV 6 — Coastal Region World Map Proposal v1
 
-Status: **Design proposal only — not approved or implemented.**
+Status: **Owner-approved design direction — detailed coordinate plan prepared separately; live world not yet migrated.**
 
 This is an original design proposal built from the seven broad zone categories in `GTV6_Complete_Research_Reference_100_Resources.md` §4.1 and the preserved baseline GDD. The research establishes the categories and broad coastal-region direction; every coordinate, shoreline shape, road, bridge, landmark placement and district relationship below is an original proposal, not a fact from the research.
 
@@ -119,4 +119,8 @@ Before implementation:
 
 ## 9. Approval boundary
 
-This document is a complete first-pass proposal, not an owner-approved final world. No live game coordinates, road meshes, district names, missions or player controls have been changed by this proposal. The next code phase must use the approved version of this document.
+**Owner approval recorded: 2026-12-02.** The user approved this coastal-region direction for implementation planning. This approves the seven-zone geography, mainland-and-inlet concept, district anchor locations, and eight-route arterial concept.
+
+Approval does not mean the live world has already been migrated or that every detailed road vertex is immutable. The coordinate-level centreline, coastline control points, bridge spans and junction IDs are specified in `docs/WORLD_COORDINATE_PLAN_v1.md`. That document is the implementation reference derived from this approved direction.
+
+The current prototype coordinates remain live until the migration PRs are completed. Do not change save identifiers, mission identifiers or controls as part of the geometry migration. No protected GTA map, landmark, mission or visual design is to be copied.
