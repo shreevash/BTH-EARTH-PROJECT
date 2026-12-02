@@ -3,7 +3,8 @@ import { DISTRICTS, DISTRICT_CONNECTIONS } from "../districts";
 import { useGameStore } from "../store";
 
 const OFFSETS: [number, number][] = [
-  [-36, -34], [-5, -43], [34, -34], [-43, 2], [43, 2], [-35, 37], [4, 44], [37, 36],
+  [-36, -36], [36, -36], [-36, 36], [36, 36],
+  [-18, -46], [18, -46], [-18, 46], [18, 46],
 ];
 
 function RoadSegment({ from, to, width = 11, color = "#303b41", marking = false }: {
