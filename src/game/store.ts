@@ -12,6 +12,8 @@ interface GameStore {
   deliveryMissionStatus: DeliveryMissionStatus;
   credits: number;
   playerPosition: { x: number; z: number };
+  nearbyCollectibleId: string | null;
+  collectedCollectibles: string[];
   setCurrentDistrict: (id: string) => void;
   setNearbyDistrict: (id: string | null) => void;
   discoverDistrict: (id: string) => void;
@@ -22,6 +24,8 @@ interface GameStore {
   setDeliveryMissionStatus: (status: DeliveryMissionStatus) => void;
   addCredits: (amount: number) => void;
   setPlayerPosition: (x: number, z: number) => void;
+  setNearbyCollectible: (id: string | null) => void;
+  collectCollectible: (id: string, reward: number) => void;
   loadGameProgress: (save: GameSave) => void;
   resetGameProgress: () => void;
 }
@@ -30,6 +34,7 @@ const initialProgress = {
   discoveredDistricts: [] as string[],
   deliveryMissionStatus: "available" as DeliveryMissionStatus,
   credits: 0,
+  collectedCollectibles: [] as string[],
 };
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -38,6 +43,7 @@ export const useGameStore = create<GameStore>((set) => ({
   nearbyVehicle: false,
   isDriving: false,
   nearbyMissionAction: null,
+  nearbyCollectibleId: null,
   ...initialProgress,
   playerPosition: { x: 0, z: 0 },
   setCurrentDistrict: (id) => set((state) => state.currentDistrict === id ? state : { currentDistrict: id }),
@@ -50,10 +56,21 @@ export const useGameStore = create<GameStore>((set) => ({
   setDeliveryMissionStatus: (status) => set((state) => state.deliveryMissionStatus === status ? state : { deliveryMissionStatus: status }),
   addCredits: (amount) => set((state) => ({ credits: Math.max(0, state.credits + Math.floor(amount)) })),
   setPlayerPosition: (x, z) => set((state) => Math.hypot(x - state.playerPosition.x, z - state.playerPosition.z) < 3 ? state : { playerPosition: { x, z } }),
+  setNearbyCollectible: (id) => set((state) => state.nearbyCollectibleId === id ? state : { nearbyCollectibleId: id }),
+  collectCollectible: (id, reward) => set((state) => {
+    if (state.collectedCollectibles.includes(id)) return state;
+    return {
+      collectedCollectibles: [...state.collectedCollectibles, id],
+      nearbyCollectibleId: null,
+      credits: Math.max(0, state.credits + Math.floor(reward)),
+    };
+  }),
   loadGameProgress: (save) => set({
     discoveredDistricts: Array.from(new Set(save.discoveredDistricts)),
     deliveryMissionStatus: save.deliveryMissionStatus,
     credits: save.credits,
+    collectedCollectibles: Array.from(new Set(save.collectedCollectibles)),
+    nearbyCollectibleId: null,
   }),
-  resetGameProgress: () => set({ ...initialProgress, nearbyMissionAction: null }),
+  resetGameProgress: () => set({ ...initialProgress, nearbyMissionAction: null, nearbyCollectibleId: null }),
 }));

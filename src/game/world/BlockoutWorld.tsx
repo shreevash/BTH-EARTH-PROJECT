@@ -2,6 +2,7 @@ import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { DISTRICTS, DISTRICT_CONNECTIONS } from "../districts";
 import { useGameStore } from "../store";
 import { AmbientLife } from "./AmbientLife";
+import { WORLD_COLLECTIBLES } from "../collectibles";
 
 const OFFSETS: [number, number][] = [
   [-36, -36], [36, -36], [-36, 36], [36, 36],
@@ -117,6 +118,25 @@ function MissionMarker({ position, color }: { position: [number, number, number]
   );
 }
 
+function CollectibleMarker({ position }: { position: [number, number] }) {
+  return (
+    <group position={[position[0], 0, position[1]]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.06, 0]}>
+        <ringGeometry args={[1.3, 2.1, 20]} />
+        <meshBasicMaterial color="#f0c477" transparent opacity={0.9} />
+      </mesh>
+      <mesh position={[0, 1.45, 0]} rotation={[0, Math.PI / 4, Math.PI / 4]} castShadow>
+        <octahedronGeometry args={[0.82, 0]} />
+        <meshStandardMaterial color="#e8c27c" emissive="#9c7138" emissiveIntensity={0.48} metalness={0.28} roughness={0.34} />
+      </mesh>
+      <mesh position={[0, 0.34, 0]}>
+        <cylinderGeometry args={[0.12, 0.28, 0.55, 8]} />
+        <meshStandardMaterial color="#6f654f" roughness={0.9} />
+      </mesh>
+    </group>
+  );
+}
+
 function IslandBoundary() {
   const segmentCount = 48;
   const radius = 260;
@@ -166,6 +186,7 @@ function NatureTrees() {
 
 export function BlockoutWorld() {
   const deliveryMissionStatus = useGameStore((state) => state.deliveryMissionStatus);
+  const collectedCollectibles = useGameStore((state) => state.collectedCollectibles);
   return (
     <group>
       <color attach="background" args={["#8eb1b8"]} />
@@ -211,6 +232,10 @@ export function BlockoutWorld() {
             from={from.center} to={to.center} width={13} color="#303c40" marking />
         );
       })}
+
+      {WORLD_COLLECTIBLES.filter((item) => !collectedCollectibles.includes(item.id)).map((item) => (
+        <CollectibleMarker key={item.id} position={item.position} />
+      ))}
 
       {deliveryMissionStatus === "available" && (
         <MissionMarker position={[-12, 0, 0]} color="#e6b978" />

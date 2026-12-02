@@ -1,5 +1,6 @@
 import { DISTRICTS, DISTRICT_CONNECTIONS } from "../game/districts";
 import { DELIVERY_MISSION } from "../game/missions/deliveryMission";
+import { WORLD_COLLECTIBLES } from "../game/collectibles";
 import { useGameStore } from "../game/store";
 
 interface WorldMapProps {
@@ -13,6 +14,7 @@ export function WorldMap({ onClose }: WorldMapProps) {
   const player = useGameStore((state) => state.playerPosition);
   const discovered = useGameStore((state) => state.discoveredDistricts);
   const missionStatus = useGameStore((state) => state.deliveryMissionStatus);
+  const collected = useGameStore((state) => state.collectedCollectibles);
 
   return (
     <div className="map-overlay" data-ui role="dialog" aria-modal="true" aria-label="World map">
@@ -81,6 +83,11 @@ export function WorldMap({ onClose }: WorldMapProps) {
                 fontSize="11" fontWeight="800" fill="#e2ffff">DELIVER</text>
             </g>
           )}
+          {WORLD_COLLECTIBLES.filter((item) => !collected.includes(item.id)).map((item) => (
+            <g key={item.id}>
+              <circle cx={mapX(item.position[0])} cy={mapY(item.position[1])} r="6" fill="#f0c477" stroke="#fff0c9" strokeWidth="2" />
+            </g>
+          ))}
           <circle cx={mapX(player.x)} cy={mapY(player.z)} r="8" fill="#ffffff" stroke="#19282d" strokeWidth="4" />
           <circle cx={mapX(player.x)} cy={mapY(player.z)} r="15" fill="none" stroke="#ffffff" strokeWidth="1.5" opacity="0.8" />
         </svg>
@@ -88,6 +95,7 @@ export function WorldMap({ onClose }: WorldMapProps) {
           <span><i className="legend-player" /> You</span>
           <span><i className="legend-road" /> Main road</span>
           <span><i className="legend-discovery" /> Discovered district</span>
+          <span><i className="legend-keepsake" /> Keepsake</span>
           <small>North ↑ · Schematic blockout · Not to scale</small>
         </footer>
       </section>
