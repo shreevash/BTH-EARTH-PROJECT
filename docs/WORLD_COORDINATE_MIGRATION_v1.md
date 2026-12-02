@@ -91,7 +91,7 @@ These are placement targets for the landmark pass, not exact final mesh pivots. 
 
 ## 8. Map, saves and controls
 
-- Update the top-down map projection to fit the approved world bounds (X -1,050..+1,250; Z -950..+1,200) with an aspect-preserving transform and readable margins.
+- The top-down map now uses an aspect-preserving projection for the approved world bounds (X -1,050..+1,250; Z -950..+1,200) and draws the shared coast, north-neck, road and bridge data.
 - Render coast, inlet, road centrelines, bridge spans, district labels, player position, mission markers and uncollected keepsakes from shared world data; do not keep the old circular map background or duplicate straight-line road graph.
 - The current save stores progress IDs and economy/outfit state, not player/world coordinates. Keep save version 7 and the existing local-storage keys unless implementation discovers a new persisted coordinate field.
 - Preserve player movement, jump, camera, touch joystick, vehicle enter/exit, driving input and all existing keyboard/mobile bindings.
@@ -109,4 +109,4 @@ Before merging the coordinate migration:
 7. Run CI and browser traversal; test walking and driving through every district and both bridges.
 8. Confirm an existing v7 save retains credits, outfits, discoveries, collectibles, NPC progress and mission progress.
 
-No current runtime coordinate is changed by this register.
+This register is documentation only; runtime coordinates are authored in `src/game/worldLayout.ts` and the associated gameplay data modules.
