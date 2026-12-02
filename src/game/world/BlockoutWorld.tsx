@@ -285,7 +285,8 @@ export function BlockoutWorld() {
       ))}
 
       <NatureTrees />
-      <CommunityNPCs />\n      <MarketStall />
+      <CommunityNPCs />
+      <MarketStall />
       <AmbientLife />
       <group position={[0, 0, 0]}>
         <mesh position={[0, 6, 0]} castShadow>
