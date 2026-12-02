@@ -7,8 +7,9 @@
     "dev": "vite --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "validate:assets": "node scripts/validate-assets.mjs",
-    "build": "npm run validate:assets && tsc --noEmit && vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "build": "npm run validate:assets && npm run validate:world && tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "validate:world": "node scripts/validate-world-layout.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.14.0",
