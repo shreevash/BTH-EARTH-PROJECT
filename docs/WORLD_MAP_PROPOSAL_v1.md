@@ -37,7 +37,7 @@ The diagram shows intended connectivity, not literal road geometry or a surveyed
 
 ## 3. Proposed coordinate framework
 
-Use X east, Z south, Y up; 1 world unit = 1 metre. Downtown civic plaza is the local origin. Coordinates below are **planning anchors** for district-centre placement, not exact building or road coordinates. Proposed playable bounds are approximately X = -1,050 to +1,250 m and Z = -850 to +1,100 m. Allow extra sea space outside the playable land for horizon and water.
+Use X east, Z south, Y up; 1 world unit = 1 metre. Downtown civic plaza is the local origin. Coordinates below are **planning anchors** for district-centre placement, not exact building or road coordinates. Proposed playable bounds are approximately X = -1,050 to +1,250 m and Z = -950 to +1,200 m. Allow extra sea space outside the playable land for horizon and water.
 
 | Research zone | Proposed district role | Anchor (X, Z) metres | Terrain / edge |
 |---|---|---:|---|
