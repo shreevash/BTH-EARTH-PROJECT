@@ -42,6 +42,7 @@ export default function App() {
   const credits = useGameStore((state) => state.credits);
   const nearbyCollectibleId = useGameStore((state) => state.nearbyCollectibleId);
   const collectedCollectibles = useGameStore((state) => state.collectedCollectibles);
+  const cityTourCompleted = useGameStore((state) => state.cityTourCompleted);
   const currentDistrict = DISTRICTS.find((district) => district.id === currentDistrictId) ?? DISTRICTS[0];
   const nearbyDistrict = DISTRICTS.find((district) => district.id === nearbyDistrictId);
   const nearbyCollectible = WORLD_COLLECTIBLES.find((item) => item.id === nearbyCollectibleId);
@@ -57,13 +58,14 @@ export default function App() {
   useEffect(() => {
     if (!saveReady) return;
     writeGameSave({
-      version: 3,
+      version: 4,
       discoveredDistricts,
       deliveryMissionStatus,
       credits,
       collectedCollectibles,
+      cityTourCompleted,
     });
-  }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits, collectedCollectibles]);
+  }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits, collectedCollectibles, cityTourCompleted]);
 
   useEffect(() => {
     const input = inputRef.current;
@@ -213,7 +215,9 @@ export default function App() {
           <strong>Discover the seven districts</strong>
           <div className="progress-track"><span style={{ width: (discoveredDistricts.length / DISTRICTS.length * 100) + "%" }} /></div>
           <small>{discoveredDistricts.length} / {DISTRICTS.length} districts discovered</small>
-          <small>{collectedCollectibles.length} / {WORLD_COLLECTIBLES.length} keepsakes collected · Saved locally</small>
+          <small>{collectedCollectibles.length} / {WORLD_COLLECTIBLES.length} keepsakes collected</small>
+          <small>{cityTourCompleted ? "Citywide tour complete · +500 credits" : "Visit all 7 districts · City tour reward: 500 credits"}</small>
+          <small>Progress saved locally</small>
         </div>
 
         <div className="mission-card" data-ui>
