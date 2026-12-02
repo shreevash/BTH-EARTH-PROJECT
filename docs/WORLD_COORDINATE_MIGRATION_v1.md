@@ -1,6 +1,6 @@
 # GTV 6 — Gameplay Coordinate Migration Register v1
 
-Status: **Gameplay coordinate migration implemented on feature branch; CI and browser validation pending.**
+Status: **Gameplay coordinate migration merged to main; district local-access roads are being added.**
 
 This register inventories the existing prototype's gameplay-critical coordinates and assigns new locations within the owner-approved coastal layout. District, mission, collectible and NPC IDs remain unchanged. The save format does not persist player or world-object coordinates, so this migration does not require a save-version bump; progress IDs must remain stable.
 
