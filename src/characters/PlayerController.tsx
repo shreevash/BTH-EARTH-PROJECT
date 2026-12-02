@@ -167,7 +167,8 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
     const grounded = groundHit !== null && velocity.y <= 0.12;
     const jumpRequested = pressed.has(" ") || inputRef.current.jump;
     if (jumpRequested && !jumpLatch.current && grounded) {
-      body.applyImpulse({ x: 0, y: 5.2, z: 0 }, true);
+      // Set a controlled take-off speed; impulse magnitude depends on rigid-body mass.
+      body.setLinvel({ x: velocity.x, y: 3.8, z: velocity.z }, true);
       jumpLatch.current = true;
     }
     if (!jumpRequested) jumpLatch.current = false;
