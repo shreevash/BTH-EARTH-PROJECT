@@ -24,6 +24,8 @@ export default function App() {
     () => typeof window !== "undefined" && (window.innerWidth < 760 || window.matchMedia("(pointer: coarse)").matches) ? "PHONE" : "PC",
   );
   const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  pausedRef.current = paused;
   const [saveReady, setSaveReady] = useState(false);
   const currentDistrictId = useGameStore((state) => state.currentDistrict);
   const nearbyDistrictId = useGameStore((state) => state.nearbyDistrict);
@@ -65,6 +67,7 @@ export default function App() {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
       const code = event.code;
+      if (pausedRef.current && code !== "Escape") return;
       if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(code)) event.preventDefault();
       keys.add(code);
       refreshMovement();
@@ -100,13 +103,14 @@ export default function App() {
     pitchRef.current = Math.max(-0.3, Math.min(1.0, pitchRef.current + dy * 0.004));
   };
   const onMouseDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    if (paused || event.pointerType !== "mouse" || event.button !== 0) return;
     if ((event.target as HTMLElement).closest("[data-ui]")) return;
     mousePointer.current = event.pointerId;
     lastMouse.current = { x: event.clientX, y: event.clientY };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const onMouseMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (paused) return;
     if (mousePointer.current !== event.pointerId) return;
     applyLook(event.clientX - lastMouse.current.x, event.clientY - lastMouse.current.y);
     lastMouse.current = { x: event.clientX, y: event.clientY };
