@@ -46,9 +46,10 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
       Number(pressed.has("w") || pressed.has("arrowup")) -
       Number(pressed.has("s") || pressed.has("arrowdown")) +
       inputRef.current.y;
+    // Invert the strafe axis to match the camera's actual screen-space right direction.
     const inputRight =
+      Number(pressed.has("a") || pressed.has("arrowleft")) -
       Number(pressed.has("d") || pressed.has("arrowright")) -
-      Number(pressed.has("a") || pressed.has("arrowleft")) +
       inputRef.current.x;
 
     const magnitude = Math.hypot(inputForward, inputRight);
