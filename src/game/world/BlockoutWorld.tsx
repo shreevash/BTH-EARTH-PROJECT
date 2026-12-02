@@ -2,6 +2,8 @@ import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { DISTRICTS } from "../districts";
+import { AIRPORT_RUNWAY_POSITION, AIRPORT_TERMINAL_POSITION, BEACH_PIER_POSITION, CIVIC_LANDMARK_POSITION, DISTRICT_BUILDING_OFFSETS, GATEWAY_SHORELINE, MAINLAND_SHORELINE, MARKET_STALL_POSITION, NATURE_LAKE_POSITION, PORT_LANDMARK_POSITION, SUBURB_LOOKOUT_POSITION, WORLD_BRIDGE_SPANS } from "../worldLayout";
+import { DELIVERY_MISSION } from "../missions/deliveryMission";
 import { DISTRICT_ROAD_PATHS } from "../roadNetwork";
 import { useGameStore } from "../store";
 import { AmbientLife } from "./AmbientLife";
@@ -59,10 +61,11 @@ function Building({ x, z, width, depth, height, color }: {
   );
 }
 
-function DistrictBuildings({ districtIndex, center }: { districtIndex: number; center: [number, number] }) {
+function DistrictBuildings({ districtId, districtIndex, center }: { districtId: string; districtIndex: number; center: [number, number] }) {
+  const offsets = DISTRICT_BUILDING_OFFSETS[districtId] ?? OFFSETS;
   return (
     <>
-      {OFFSETS.map(([ox, oz], index) => {
+      {offsets.map(([ox, oz], index) => {
         const width = 13 + ((districtIndex * 3 + index) % 4) * 3;
         const depth = 12 + ((districtIndex + index * 2) % 3) * 3;
         const height = districtIndex === 0
@@ -91,7 +94,8 @@ function DistrictFacadeDetails() {
   const details = useMemo(() => {
     const items: Array<{ position: [number, number, number]; scale: [number, number, number] }> = [];
     DISTRICTS.forEach((district, districtIndex) => {
-      OFFSETS.forEach(([ox, oz], index) => {
+      const offsets = DISTRICT_BUILDING_OFFSETS[district.id] ?? OFFSETS;
+      offsets.forEach(([ox, oz], index) => {
         const width = 13 + ((districtIndex * 3 + index) % 4) * 3;
         const depth = 12 + ((districtIndex + index * 2) % 3) * 3;
         const height = districtIndex === 0
@@ -285,7 +289,7 @@ function DistrictLandmarks() {
       <instancedMesh ref={benchLegs} args={[box, legMaterial, layout.legs.length]} />
       <instancedMesh ref={treeTrunks} args={[trunkGeometry, wood, layout.trunks.length]} />
       <instancedMesh ref={treeCanopies} args={[canopyGeometry, leafMaterial, layout.canopies.length]} />
-      <group position={[20, 0, -38]}>
+      <group position={[CIVIC_LANDMARK_POSITION[0], 0, CIVIC_LANDMARK_POSITION[1]]}>
         <mesh position={[0, 0.18, 18]}>
           <cylinderGeometry args={[8.5, 9.2, 0.36, 20]} />
           <meshStandardMaterial color="#b8b5a8" roughness={0.88} />
@@ -299,7 +303,7 @@ function DistrictLandmarks() {
           <meshStandardMaterial color="#c2ad83" roughness={0.72} />
         </mesh>
       </group>
-      <group position={[0, 0, 176]}>
+      <group position={[BEACH_PIER_POSITION[0], 0, BEACH_PIER_POSITION[1] - 43]}>
         <mesh position={[0, 0.13, 43]}>
           <boxGeometry args={[34, 0.26, 18]} />
           <meshStandardMaterial color="#94734f" roughness={0.94} />
@@ -317,7 +321,7 @@ function DistrictLandmarks() {
           </mesh>
         ))}
       </group>
-      <group position={[142, 0, 88]}>
+      <group position={[PORT_LANDMARK_POSITION[0], 0, PORT_LANDMARK_POSITION[1]]}>
         {[-20, 0, 20].map((x, index) => (
           <mesh key={x} position={[x, 2.1 + (index % 2) * 2.5, 24]}>
             <boxGeometry args={[13, 4.2, 8]} />
@@ -335,7 +339,7 @@ function DistrictLandmarks() {
           </mesh>
         ))}
       </group>
-      <group position={[-145, 0, -94]}>
+      <group position={[SUBURB_LOOKOUT_POSITION[0], 0, SUBURB_LOOKOUT_POSITION[1]]}>
         <mesh position={[0, 0.45, 22]}>
           <boxGeometry args={[28, 0.9, 22]} />
           <meshStandardMaterial color="#927657" roughness={0.9} />
@@ -347,7 +351,7 @@ function DistrictLandmarks() {
           </mesh>
         )))}
       </group>
-      <group position={[0, 0, -184]}>
+      <group position={[NATURE_LAKE_POSITION[0], 0, NATURE_LAKE_POSITION[1]]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 20]}>
           <circleGeometry args={[13, 28]} />
           <meshStandardMaterial color="#477f83" roughness={0.24} metalness={0.08} />
@@ -357,7 +361,7 @@ function DistrictLandmarks() {
           <meshStandardMaterial color="#b2a27b" roughness={0.98} />
         </mesh>
       </group>
-      <group position={[148, 0, -100]}>
+      <group position={[AIRPORT_TERMINAL_POSITION[0], 0, AIRPORT_TERMINAL_POSITION[1] - 20]}>
         <mesh position={[0, 4.4, 20]}>
           <boxGeometry args={[30, 0.5, 18]} />
           <meshStandardMaterial color="#aeb9bb" roughness={0.75} metalness={0.12} />
@@ -430,33 +434,11 @@ function CollectibleMarker({ position }: { position: [number, number] }) {
   );
 }
 
-function IslandBoundary() {
-  const segmentCount = 48;
-  const radius = 260;
-  const halfSegment = (Math.PI * radius) / segmentCount + 0.35;
-  return (
-    <RigidBody type="fixed" colliders={false}>
-      {Array.from({ length: segmentCount }, (_, index) => {
-        const angle = (index / segmentCount) * Math.PI * 2;
-        return (
-          <CuboidCollider
-            key={index}
-            args={[1.25, 3, halfSegment]}
-            position={[Math.cos(angle) * radius, 3, Math.sin(angle) * radius]}
-            rotation={[0, -angle, 0]}
-            friction={0.8}
-          />
-        );
-      })}
-    </RigidBody>
-  );
-}
-
 function NatureTrees() {
   const trees: [number, number, number][] = [];
   for (let row = 0; row < 5; row += 1) {
     for (let col = 0; col < 6; col += 1) {
-      trees.push([-40 + col * 16 + (row % 2) * 5, -228 + row * 18, 0.8 + ((row + col) % 3) * 0.15]);
+      trees.push([-900 + col * 15 + (row % 2) * 5, -700 + row * 15, 0.8 + ((row + col) % 3) * 0.15]);
     }
   }
   return (
@@ -480,7 +462,7 @@ function NatureTrees() {
 
 function MarketStall() {
   return (
-    <group position={[-128, 0, 70]}>
+    <group position={[MARKET_STALL_POSITION[0], 0, MARKET_STALL_POSITION[1]]}>
       <mesh position={[0, 0.72, 0]} castShadow>
         <boxGeometry args={[5.8, 1.25, 2.2]} />
         <meshStandardMaterial color="#79583e" roughness={0.9} />
@@ -507,6 +489,58 @@ function MarketStall() {
   );
 }
 
+function CoastalLandmass({ points, color }: { points: [number, number][]; color: string }) {
+  const geometry = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(points[0][0], -points[0][1]);
+    points.slice(1).forEach(([x, z]) => shape.lineTo(x, -z));
+    shape.closePath();
+    const result = new THREE.ShapeGeometry(shape, 2);
+    result.rotateX(-Math.PI / 2);
+    return result;
+  }, [points]);
+  return (
+    <RigidBody type="fixed" colliders="trimesh">
+      <mesh geometry={geometry} receiveShadow>
+        <meshStandardMaterial color={color} roughness={0.98} side={THREE.DoubleSide} />
+      </mesh>
+    </RigidBody>
+  );
+}
+
+function BridgeSegment({ from, to, width }: { from: [number, number]; to: [number, number]; width: number }) {
+  const dx = to[0] - from[0];
+  const dz = to[1] - from[1];
+  const length = Math.hypot(dx, dz);
+  const yaw = Math.atan2(dx, dz);
+  const midX = (from[0] + to[0]) / 2;
+  const midZ = (from[1] + to[1]) / 2;
+  const postCount = Math.max(2, Math.floor(length / 18));
+  return (
+    <RigidBody type="fixed" colliders={false} position={[midX, 0.02, midZ]} rotation={[0, yaw, 0]}>
+      <CuboidCollider args={[width / 2, 0.06, length / 2]} friction={0.9} />
+      <mesh position={[0, 0.02, 0]} receiveShadow>
+        <boxGeometry args={[width, 0.08, length]} />
+        <meshStandardMaterial color="#4b5558" roughness={0.88} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <group key={side} position={[side * (width / 2 - 0.28), 0.72, 0]}>
+          <mesh>
+            <boxGeometry args={[0.32, 1.25, length]} />
+            <meshStandardMaterial color="#6e7778" metalness={0.42} roughness={0.64} />
+          </mesh>
+          {Array.from({ length: postCount + 1 }, (_, index) => (
+            <mesh key={index} position={[0, -0.28, -length / 2 + index * (length / postCount)]}>
+              <boxGeometry args={[0.42, 1.55, 0.42]} />
+              <meshStandardMaterial color="#596568" metalness={0.35} roughness={0.68} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </RigidBody>
+  );
+}
+
 export function BlockoutWorld() {
   const deliveryMissionStatus = useGameStore((state) => state.deliveryMissionStatus);
   const collectedCollectibles = useGameStore((state) => state.collectedCollectibles);
@@ -515,7 +549,7 @@ export function BlockoutWorld() {
   return (
     <group>
       <color attach="background" args={["#8eb1b8"]} />
-      <fog attach="fog" args={["#a7bec0", 190, 520]} />
+      <fog attach="fog" args={["#a7bec0", 650, 2100]} />
       <ambientLight intensity={0.72} />
       <hemisphereLight args={["#d7e9ee", "#53634f", 0.72]} />
       <directionalLight position={[-90, 130, 70]} intensity={1.7} castShadow
@@ -523,22 +557,12 @@ export function BlockoutWorld() {
         shadow-camera-left={-280} shadow-camera-right={280}
         shadow-camera-top={280} shadow-camera-bottom={-280} />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.18, 0]}>
-        <planeGeometry args={[1400, 1400]} />
-        <meshStandardMaterial color="#2c7986" roughness={0.38} metalness={0.04} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[100, -0.55, 120]}>
+        <planeGeometry args={[3600, 3600]} />
+        <meshStandardMaterial color="#2c7986" roughness={0.32} metalness={0.05} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.012, 0]} receiveShadow>
-        <circleGeometry args={[265, 96]} />
-        <meshStandardMaterial color="#829276" roughness={1} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.004, 0]} receiveShadow>
-        <ringGeometry args={[249, 265, 96]} />
-        <meshStandardMaterial color="#c5b28a" roughness={1} />
-      </mesh>
-      <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider args={[265, 0.25, 265]} position={[0, -0.25, 0]} friction={1} />
-      </RigidBody>
-      <IslandBoundary />
+      <CoastalLandmass points={MAINLAND_SHORELINE} color="#829276" />
+      <CoastalLandmass points={GATEWAY_SHORELINE} color="#89977b" />
 
       {DISTRICTS.map((district) => (
         <mesh key={"district-ring-" + district.id} rotation={[-Math.PI / 2, 0, 0]}
@@ -550,20 +574,23 @@ export function BlockoutWorld() {
 
       {DISTRICT_ROAD_PATHS.map((route) => route.points.slice(1).map((point, index) => (
         <RoadSegment
-          key={"road-" + route.fromId + "-" + route.toId + "-" + index}
-          from={route.points[index]} to={point} width={13} color="#303c40" marking
+          key={"road-" + route.id + "-" + index}
+          from={route.points[index]} to={point} width={route.width} color="#303c40" marking
         />
-      ))) }
+      )))}
+      {WORLD_BRIDGE_SPANS.map((span) => span.points.slice(1).map((point, index) => (
+        <BridgeSegment key={span.id + "-" + index} from={span.points[index]} to={point} width={span.width} />
+      )))}
 
       {WORLD_COLLECTIBLES.filter((item) => !collectedCollectibles.includes(item.id)).map((item) => (
         <CollectibleMarker key={item.id} position={item.position} />
       ))}
 
       {deliveryMissionStatus === "available" && (
-        <MissionMarker position={[-12, 0, 0]} color="#e6b978" />
+        <MissionMarker position={[DELIVERY_MISSION.pickup[0], 0, DELIVERY_MISSION.pickup[1]]} color="#e6b978" />
       )}
       {deliveryMissionStatus === "active" && (
-        <MissionMarker position={[0, 0, 176]} color="#73c8cf" />
+        <MissionMarker position={[DELIVERY_MISSION.destination[0], 0, DELIVERY_MISSION.destination[1]]} color="#73c8cf" />
       )}
       {(activeSideMissionId ? SIDE_MISSIONS.filter((mission) => mission.id === activeSideMissionId) : SIDE_MISSIONS.filter((mission) => !completedSideMissionIds.includes(mission.id))).map((mission) => {
         const active = activeSideMissionId === mission.id;
@@ -575,7 +602,7 @@ export function BlockoutWorld() {
         <group key={district.id}>
           <RoadSegment from={[district.center[0] - 54, district.center[1]]} to={[district.center[0] + 54, district.center[1]]} width={8} />
           <RoadSegment from={[district.center[0], district.center[1] - 54]} to={[district.center[0], district.center[1] + 54]} width={8} />
-          <DistrictBuildings districtIndex={index} center={district.center} />
+          <DistrictBuildings districtId={district.id} districtIndex={index} center={district.center} />
           <Beacon position={[district.center[0], 0, district.center[1]]} color={district.color} />
         </group>
       ))}
@@ -587,7 +614,7 @@ export function BlockoutWorld() {
       <CommunityNPCs />
       <MarketStall />
       <AmbientLife />
-      <group position={[-20, 0, -20]}>
+      <group position={[CIVIC_LANDMARK_POSITION[0] + 30, 0, CIVIC_LANDMARK_POSITION[1] - 30]}>
         <mesh position={[0, 6, 0]} castShadow>
           <cylinderGeometry args={[8, 10, 12, 8]} />
           <meshStandardMaterial color="#b69a72" roughness={0.8} />
@@ -597,22 +624,12 @@ export function BlockoutWorld() {
           <meshStandardMaterial color="#d2bb8d" />
         </mesh>
       </group>
-      <group position={[0, 0, 205]}>
-        <mesh position={[0, 0.18, 22]}>
-          <boxGeometry args={[18, 0.35, 54]} />
-          <meshStandardMaterial color="#8a9b9d" />
-        </mesh>
-        <mesh position={[0, 1.8, 43]}>
-          <cylinderGeometry args={[1.2, 1.8, 3.6, 10]} />
-          <meshStandardMaterial color="#e4d5ae" />
-        </mesh>
-      </group>
-      <mesh position={[148, 0.04, -158]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[22, 92]} />
+      <mesh position={[AIRPORT_RUNWAY_POSITION[0], 0.04, AIRPORT_RUNWAY_POSITION[1]]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[22, 180]} />
         <meshStandardMaterial color="#414b50" roughness={0.95} />
       </mesh>
-      <mesh position={[148, 0.07, -158]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[1.2, 92]} />
+      <mesh position={[AIRPORT_RUNWAY_POSITION[0], 0.07, AIRPORT_RUNWAY_POSITION[1]]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[1.2, 180]} />
         <meshBasicMaterial color="#d8d3bd" />
       </mesh>
     </group>
