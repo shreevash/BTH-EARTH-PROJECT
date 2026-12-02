@@ -17,8 +17,8 @@ export const WORLD_DISTRICT_ANCHORS: Record<string, WorldPoint> = {
 // World-space shoreline controls. These are deliberately irregular, not a circular island.
 export const MAINLAND_SHORELINE: WorldPoint[] = [
   [-1050,-650],[-980,-830],[-720,-900],[-350,-920],[0,-880],[330,-790],
-  [560,-650],[700,-440],[780,-210],[810,0],[790,180],[740,320],[650,440],
-  [560,540],[450,700],[250,870],[-80,960],[-450,1030],[-820,960],[-1030,800],
+  [560,-650],[700,-440],[780,-210],[810,0],[790,180],[840,260],[740,320],[650,440],
+  [560,540],[650,690],[450,700],[250,870],[-80,960],[-450,1030],[-820,960],[-1030,800],
 ];
 
 // Airport / marina land on the far side of the sheltered inlet.
