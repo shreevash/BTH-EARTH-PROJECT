@@ -169,9 +169,9 @@ export default function App() {
           gl={{ antialias: quality === "PC", powerPreference: "high-performance" }}>
           <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused || mapOpen}>
             <BlockoutWorld />
-            <VehicleController inputRef={inputRef} cameraYawRef={yawRef} cameraPitchRef={pitchRef} poseRef={vehiclePoseRef} />
+            <VehicleController inputRef={inputRef} cameraYawRef={yawRef} cameraPitchRef={pitchRef} poseRef={vehiclePoseRef} paused={paused || mapOpen} />
             <PlayerController inputRef={inputRef} yawRef={yawRef} pitchRef={pitchRef}
-              vehiclePoseRef={vehiclePoseRef} paused={paused} />
+              vehiclePoseRef={vehiclePoseRef} paused={paused || mapOpen} />
           </Physics>
         </Canvas>
 
