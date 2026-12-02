@@ -115,7 +115,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
     body.setLinvel({ x: moveX * speed, y: velocity.y, z: moveZ * speed }, true);
 
     if (visualRef.current) {
-      visualRef.current.rotation.y = -yaw;
+      // The avatar model faces local +Z. At camera yaw 0, the camera is behind\n      // the player on +Z, so the player must face -Z (PI radians).\n      // Subtract camera yaw so the avatar turns with the camera, including while idle.\n      visualRef.current.rotation.y = Math.PI - yaw;
       const moving = length > 0.08;
       visualRef.current.position.y = moving ? Math.sin(state.clock.elapsedTime * 10) * 0.025 : 0;
     }
