@@ -27,6 +27,7 @@ export default function App() {
   const pausedRef = useRef(false);
   pausedRef.current = paused;
   const [saveReady, setSaveReady] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   const currentDistrictId = useGameStore((state) => state.currentDistrict);
   const nearbyDistrictId = useGameStore((state) => state.nearbyDistrict);
   const discoveredDistricts = useGameStore((state) => state.discoveredDistricts);
@@ -129,6 +130,16 @@ export default function App() {
     setPaused((value) => !value);
   };
   const resetSave = () => useGameStore.getState().resetGameProgress();
+  const openMap = () => {
+    clearGameInput(inputRef.current);
+    keysRef.current.clear();
+    setPaused(true);
+    setMapOpen(true);
+  };
+  const closeMap = () => {
+    setMapOpen(false);
+    setPaused(false);
+  };
   const missionTitle = deliveryMissionStatus === "completed" ? "A Welcome Delivery" : DELIVERY_MISSION.title;
   const missionDescription = deliveryMissionStatus === "completed"
     ? `Delivery complete · +${DELIVERY_MISSION.rewardCredits} credits earned.`
@@ -146,11 +157,11 @@ export default function App() {
         <Canvas shadows={quality === "PC"} dpr={quality === "PHONE" ? [0.8, 1] : [1, 1.35]}
           camera={{ position: [0, 4, 9], fov: 58, near: 0.1, far: 620 }}
           gl={{ antialias: quality === "PC", powerPreference: "high-performance" }}>
-          <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused}>
+          <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused || mapOpen}>
             <BlockoutWorld />
             <VehicleController inputRef={inputRef} cameraYawRef={yawRef} cameraPitchRef={pitchRef} poseRef={vehiclePoseRef} />
             <PlayerController inputRef={inputRef} yawRef={yawRef} pitchRef={pitchRef}
-              vehiclePoseRef={vehiclePoseRef} paused={paused} />
+              vehiclePoseRef={vehiclePoseRef} paused={paused || mapOpen} />
           </Physics>
         </Canvas>
 
@@ -205,6 +216,7 @@ export default function App() {
           <span className="phone-hint">{isDriving ? "JOYSTICK STEER/DRIVE · RIGHT SIDE LOOK · ACTION EXIT" : "JOYSTICK MOVE · RIGHT SIDE LOOK · ACTION BUTTON"}</span>
         </div>
 
+        <button className="map-button" data-ui onClick={openMap}>MAP</button>
         <button className="quality-button" data-ui onClick={() => setQuality((value) => value === "PC" ? "PHONE" : "PC")}>
           {quality === "PC" ? "PC QUALITY" : "PHONE QUALITY"} · CHANGE
         </button>
@@ -213,7 +225,7 @@ export default function App() {
           onJump={() => { inputRef.current.jumpPressed = true; }}
           onSprint={(pressed) => { inputRef.current.sprint = pressed; }}
           onAction={requestAction} actionLabel={actionLabel} onPause={togglePause}
-          paused={paused} isDriving={isDriving} />
+          paused={paused || mapOpen} isDriving={isDriving} />
 
         {paused && (
           <div className="pause-overlay" data-ui>
@@ -226,6 +238,7 @@ export default function App() {
             </div>
           </div>
         )}
+        {mapOpen && <WorldMap onClose={closeMap} />}
         <div className="build-tag" data-ui>PROTOTYPE GEOMETRY <i /> NOT FINAL ART</div>
       </section>
     </main>
