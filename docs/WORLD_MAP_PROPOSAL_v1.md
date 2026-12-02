@@ -107,15 +107,16 @@ All landmark designs must be original. Avoid copying recognisable real or game-w
 
 ## 8. Migration and regression gates
 
-Before implementation:
-1. Approve or revise this proposal.
-2. Produce a coordinate-level road centreline and coastline plan, including junction nodes and bridge spans.
-3. Inventory every existing world coordinate: player spawn, mission pickup/destination, side missions, collectibles, NPC paths, shop, landmarks, vehicle spawn and map markers.
-4. Define a migration map from old coordinates to new coordinates.
-5. Add automated checks for graph connectivity, junction endpoint matching, bounds, duplicate IDs and marker-to-world-map agreement.
-6. Preserve save schema and stable IDs; use a save migration only if IDs or stored positions must change.
-7. Implement in small PRs: data model, terrain/coastline, arterial roads/bridges, district local roads, landmarks, then streaming.
-8. Run CI and browser smoke tests; do not claim Android performance until measured on device.
+Completed planning gates:
+1. Owner approval of the coastal direction was recorded on 2026-12-02.
+2. Coordinate-level coastline, road centrelines, junction nodes, building-clearance sectors and bridge spans are in `docs/WORLD_COORDINATE_PLAN_v1.md`.
+3. Existing gameplay coordinates and target placements are inventoried in `docs/WORLD_COORDINATE_MIGRATION_v1.md`.
+
+Implementation gates:
+4. Add automated graph connectivity, road/footprint clearance, bounds, junction, duplicate-ID and map/world consistency checks.
+5. Preserve save schema and stable IDs; use a save migration only if a persisted field or stable ID must change.
+6. Implement in small PRs: shared world data, terrain/coastline, arterial roads/bridges, district local roads/buildings, landmarks, gameplay coordinate migration, map overlay, then streaming.
+7. Run CI and browser smoke tests; do not claim Android performance until measured on device.
 
 ## 9. Approval boundary
 
