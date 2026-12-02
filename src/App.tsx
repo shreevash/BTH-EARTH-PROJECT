@@ -51,14 +51,16 @@ export default function App() {
     lastPoint.current = { x: e.clientX, y: e.clientY };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
+
   const cameraMove = (e: ReactPointerEvent<HTMLElement>) => {
     if (cameraPointer.current !== e.pointerId) return;
     const dx = e.clientX - lastPoint.current.x;
     const dy = e.clientY - lastPoint.current.y;
     lastPoint.current = { x: e.clientX, y: e.clientY };
     yawRef.current -= dx * 0.006;
-    pitchRef.current = Math.max(-0.2, Math.min(1.35, pitchRef.current + dy * 0.003));
+    pitchRef.current = Math.max(-0.35, Math.min(1.4, pitchRef.current + dy * 0.003));
   };
+
   const cameraUp = (e: ReactPointerEvent<HTMLElement>) => {
     if (cameraPointer.current === e.pointerId) cameraPointer.current = null;
   };
@@ -70,30 +72,47 @@ export default function App() {
     const dy = e.clientY - (rect.top + rect.height / 2);
     const length = Math.hypot(dx, dy);
     const scale = length > radius ? radius / length : 1;
-    inputRef.current.x = (dx * scale) / radius;
-    inputRef.current.y = -(dy * scale) / radius;\n    const knob = e.currentTarget.querySelector(".joystick-knob") as HTMLElement | null;\n    if (knob) knob.style.transform = `translate(${inputRef.current.x * 30}px, ${-inputRef.current.y * 30}px)`;
+    const x = (dx * scale) / radius;
+    const y = -(dy * scale) / radius;
+    inputRef.current.x = x;
+    inputRef.current.y = y;
+    const knob = e.currentTarget.querySelector(".joystick-knob") as HTMLElement | null;
+    if (knob) knob.style.transform = `translate(${x * 30}px, ${-y * 30}px)`;
   };
+
+  const releaseStick = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (stickPointer.current !== e.pointerId) return;
+    stickPointer.current = null;
+    inputRef.current.x = 0;
+    inputRef.current.y = 0;
+    const knob = e.currentTarget.querySelector(".joystick-knob") as HTMLElement | null;
+    if (knob) knob.style.transform = "translate(0px, 0px)";
+  };
+
   const stickDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    e.preventDefault(); e.stopPropagation();
+    e.preventDefault();
+    e.stopPropagation();
+    if (stickPointer.current !== null) return;
     stickPointer.current = e.pointerId;
     e.currentTarget.setPointerCapture(e.pointerId);
     updateStick(e);
   };
+
   const stickMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (stickPointer.current === e.pointerId) updateStick(e);
-  };
-  const stickUp = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (stickPointer.current !== e.pointerId) return;
-    stickPointer.current = null;
-    inputRef.current.x = 0; inputRef.current.y = 0;\n    const knob = e.currentTarget.querySelector(".joystick-knob") as HTMLElement | null;\n    if (knob) knob.style.transform = "translate(0px, 0px)";
   };
 
   return <main className="game-shell">
     <section className="world-view" aria-label="GTV 6 playable prototype"
-      onPointerDown={cameraDown} onPointerMove={cameraMove} onPointerUp={cameraUp}
-      onPointerCancel={cameraUp} onLostPointerCapture={cameraUp}>
+      onPointerDown={cameraDown}
+      onPointerMove={cameraMove}
+      onPointerUp={cameraUp}
+      onPointerCancel={cameraUp}
+      onLostPointerCapture={cameraUp}>
       <Canvas shadows camera={{ position: [0, 4, 8], fov: 58 }} dpr={[1, 1.35]}>
-        <Suspense fallback={null}><WorldStage inputRef={inputRef} yawRef={yawRef} pitchRef={pitchRef} /></Suspense>
+        <Suspense fallback={null}>
+          <WorldStage inputRef={inputRef} yawRef={yawRef} pitchRef={pitchRef} />
+        </Suspense>
       </Canvas>
       <div className="game-hud">
         <div className="hud-brand"><strong>GTV <span>6</span></strong><small>PLAYER CONTROL TEST</small></div>
@@ -101,13 +120,16 @@ export default function App() {
       </div>
       <div className="touch-controls">
         <div className="joystick-base" role="group" aria-label="Movement joystick"
-          onPointerDown={stickDown} onPointerMove={stickMove} onPointerUp={stickUp}
-          onPointerCancel={stickUp} onLostPointerCapture={stickUp}>
+          onPointerDown={stickDown}
+          onPointerMove={stickMove}
+          onPointerUp={releaseStick}
+          onPointerCancel={releaseStick}
+          onLostPointerCapture={releaseStick}>
           <div className="joystick-knob" />
         </div>
         <div className="touch-hint">LEFT JOYSTICK · RIGHT SIDE DRAG TO LOOK</div>
       </div>
-      <div className="build-tag">PLAYABLE PROTOTYPE · CONTROL REBUILD</div>
+      <div className="build-tag">PLAYABLE PROTOTYPE · CAMERA-LOCK CONTROLS</div>
     </section>
   </main>;
 }
