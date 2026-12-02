@@ -1,9 +1,9 @@
 import { Canvas } from "@react-three/fiber";
 import { Physics } from "@react-three/rapier";
 import { Suspense, useRef, type PointerEvent as ReactPointerEvent } from "react";
-import { PlayerController, type PlayerInput } from "./characters/PlayerController";
-import { PrototypeWorld } from "./world/PrototypeWorld";
-import { VirtualJoystick } from "./ui/VirtualJoystick";
+import { PlayerController, type PlayerInput } from "../../../characters/PlayerController";
+import { PrototypeWorld } from "../../../world/PrototypeWorld";
+import { VirtualJoystick } from "../../../ui/VirtualJoystick";
 
 export default function App() {
   const inputRef = useRef<PlayerInput>({ x: 0, y: 0, sprint: false, jump: false });
