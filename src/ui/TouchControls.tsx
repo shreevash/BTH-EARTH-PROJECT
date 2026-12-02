@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 
 interface TouchControlsProps {
@@ -9,12 +9,30 @@ interface TouchControlsProps {
   onAction: () => void;
   actionLabel: string | null;
   onPause: () => void;
+  paused: boolean;
+  isDriving: boolean;
 }
 
-export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, actionLabel, onPause }: TouchControlsProps) {
+export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, actionLabel, onPause, paused, isDriving }: TouchControlsProps) {
   const joystickPointer = useRef<number | null>(null);
   const joystickCenter = useRef({ x: 0, y: 0 });
   const lookPointers = useRef(new Map<number, { x: number; y: number }>());
+
+  useEffect(() => {
+    const resetPointers = () => {
+      joystickPointer.current = null;
+      lookPointers.current.clear();
+      onMove(0, 0);
+      onSprint(false);
+    };
+    if (paused) resetPointers();
+    window.addEventListener("blur", resetPointers);
+    document.addEventListener("visibilitychange", resetPointers);
+    return () => {
+      window.removeEventListener("blur", resetPointers);
+      document.removeEventListener("visibilitychange", resetPointers);
+    };
+  }, [paused, onMove, onSprint]);
 
   const updateJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
     const dx = event.clientX - joystickCenter.current.x;
@@ -77,9 +95,9 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, acti
           event.preventDefault(); event.stopPropagation(); onSprint(true);
         }} onPointerUp={() => onSprint(false)} onPointerCancel={() => onSprint(false)}
           onLostPointerCapture={() => onSprint(false)}>RUN</button>
-        <button className="touch-button jump-button" onPointerDown={(event) => {
+        {!isDriving && <button className="touch-button jump-button" onPointerDown={(event) => {
           event.preventDefault(); event.stopPropagation(); onJump();
-        }}>JUMP</button>
+        }}>JUMP</button>}
       </div>
       <button className="pause-button" aria-label="Pause" onClick={onPause}>Ⅱ</button>
     </div>
