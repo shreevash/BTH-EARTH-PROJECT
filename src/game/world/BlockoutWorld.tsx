@@ -1,6 +1,7 @@
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { DISTRICTS, DISTRICT_CONNECTIONS } from "../districts";
 import { useGameStore } from "../store";
+import { AmbientLife } from "./AmbientLife";
 
 const OFFSETS: [number, number][] = [
   [-36, -36], [36, -36], [-36, 36], [36, 36],
@@ -228,6 +229,7 @@ export function BlockoutWorld() {
       ))}
 
       <NatureTrees />
+      <AmbientLife />
       <group position={[0, 0, 0]}>
         <mesh position={[0, 6, 0]} castShadow>
           <cylinderGeometry args={[8, 10, 12, 8]} />
