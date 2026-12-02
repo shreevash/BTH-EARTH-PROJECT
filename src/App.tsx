@@ -29,6 +29,8 @@ export default function App() {
   pausedRef.current = paused;
   const [saveReady, setSaveReady] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const mapOpenRef = useRef(false);
+  mapOpenRef.current = mapOpen;
   const currentDistrictId = useGameStore((state) => state.currentDistrict);
   const nearbyDistrictId = useGameStore((state) => state.nearbyDistrict);
   const discoveredDistricts = useGameStore((state) => state.discoveredDistricts);
@@ -69,7 +71,17 @@ export default function App() {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
       const code = event.code;
-      if (pausedRef.current && code !== "Escape") return;
+      if (mapOpenRef.current && code === "Escape" && !event.repeat) {
+        clearGameInput(input); keys.clear();
+        setMapOpen(false); setPaused(false);
+        return;
+      }
+      if ((pausedRef.current || mapOpenRef.current) && code !== "Escape") return;
+      if (code === "KeyM" && !event.repeat && !pausedRef.current) {
+        clearGameInput(input); keys.clear();
+        setPaused(true); setMapOpen(true);
+        return;
+      }
       if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(code)) event.preventDefault();
       keys.add(code);
       refreshMovement();
