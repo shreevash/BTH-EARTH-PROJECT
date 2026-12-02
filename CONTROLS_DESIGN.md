@@ -39,7 +39,8 @@ Walk 1.8 m/s, run 4.5 m/s, sprint 7.0 m/s. Acceleration 25 m/s2, deceleration 30
 ## 4. PC keyboard and mouse design
 | Action | Input |
 |---|---|
-| Move | W A S D or arrow keys |\n| Walk | Hold Left Ctrl (proposed default; remappable) |
+| Move | W A S D or arrow keys |
+| Walk | Hold Left Ctrl (proposed default; remappable) |
 | Look | Mouse (pointer lock) |
 | Sprint | Hold Shift |
 | Jump | Space |
