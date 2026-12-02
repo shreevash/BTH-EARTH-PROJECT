@@ -11,6 +11,7 @@ import { useGameStore } from "./game/store";
 import { TouchControls } from "./ui/TouchControls";
 import { DELIVERY_MISSION } from "./game/missions/deliveryMission";
 import { loadGameSave, writeGameSave } from "./game/save";
+import { WorldMap } from "./ui/WorldMap";
 
 export default function App() {
   const inputRef = useRef<GameInput>(createGameInput());
