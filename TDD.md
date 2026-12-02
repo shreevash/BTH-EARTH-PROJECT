@@ -1,4 +1,4 @@
-# GTV 6 Technical Design Document (working draft v0.2)
+# GTV 6 Technical Design Document (working draft v0.3)
 
 Status: **Planned**. Describes intended architecture. Current repository contains only the Vite + React + TypeScript foundation.
 
@@ -29,19 +29,19 @@ Before adding any package: state the problem, check it is not already solved, ch
 
 | Candidate | Planned decision |
 |---|---|
-| three, @react-three/fiber, @react-three/rapier, Rapier | Use at Milestone 3, after version compatibility is verified by CI |
-| NippleJS | Not planned: custom Pointer Events joystick proposed in CONTROLS_DESIGN.md |
-| @react-three/drei | Only if a specific helper is needed |
-| Vitest, Playwright | Vitest at Milestone 3; Playwright for smoke tests soon after |
-| Stats.js (dev only) | Use for profiling |
-| Dexie or idb (choose one) | Decide at the save-system milestone |
-| Yuka, Recast Navigation, Three Pathfinding (choose one navigation approach) | Evaluate with a benchmark |
-| three-mesh-bvh, RBush, Zustand | Evaluate when a concrete need appears |
-| vite-plugin-pwa and Workbox | Later, after loading is reliable |
-| glTF Transform, Meshoptimizer, glTF Validator | Offline asset pipeline tools |
-| Ecctrl, NEON BAY, CesiumJS, WaveFunctionCollapse | Reference only |
-| Socket.IO, Colyseus | Future online phase |
-| PixiJS, extra post-processing | Reject unless profiling proves a need |
+| three, @react-three/fiber, @react-three/rapier (Rapier physics runtime) | Planned for the player/world foundation, after package compatibility, peer dependencies, licence and mobile cost are verified at install time. |
+| NippleJS | Not planned: a custom Pointer Events joystick is proposed in CONTROLS_DESIGN.md; owner review is pending. |
+| @react-three/drei | Only if a specific helper is needed and its cost is justified. |
+| Vitest, Playwright | Vitest for pure logic when gameplay code begins; Playwright for browser smoke tests. |
+| Stats.js (dev only) | Evaluate for profiling; keep out of production bundles. |
+| Dexie or idb (choose one) | Decide at the save-system milestone. |
+| Yuka, Recast Navigation, Three Pathfinding (choose one navigation approach) | Evaluate with a benchmark before adoption. |
+| three-mesh-bvh, RBush, Zustand | Evaluate only when a concrete need appears. |
+| vite-plugin-pwa and Workbox | Later, after loading is reliable and offline requirements are defined. |
+| glTF Transform, Meshoptimizer, glTF Validator | Evaluate as offline asset-pipeline tools. |
+| Ecctrl, NEON BAY, CesiumJS, WaveFunctionCollapse | Reference only unless a documented need changes the decision. |
+| Socket.IO, Colyseus | Future online phase; no online implementation is present. |
+| PixiJS, extra post-processing | Do not add unless profiling demonstrates a need. |
 
 ## 6. Data models (to be defined in code later)
 - World data: district IDs, landmark IDs, chunk IDs, entry and exit points, road connections.
@@ -49,16 +49,22 @@ Before adding any package: state the problem, check it is not already solved, ch
 - Save data: schema version, player location, mission state, progression, vehicles, settings, timestamp, integrity data. Validate on load, migrate by version, recover from corrupt saves.
 
 ## 7. Controls (fresh development)
-Owner decision on 2 Dec 2026: controls are built fresh. No joystick, camera, movement or jump code is ported from the backup branch `backup/pre-full-reset-2026-12-02`. That code may be inspected for reference only. The fresh architecture, PC and Android designs and the acceptance tests are in CONTROLS_DESIGN.md.
+Owner decision on 2 Dec 2026: controls are built fresh. No joystick, camera, movement or jump code is ported from the backup branch `backup/pre-full-reset-2026-12-02`. That code may be inspected for reference only. The fresh architecture, PC and Android designs and acceptance tests are in `CONTROLS_DESIGN.md`.
 
 ## 8. Performance budget (proposal, not measured)
-Target direction: stable 30 FPS on the Android baseline device and a low-memory PC, with scalable quality presets (Low, Medium, High). The Android baseline device is not yet named. Metrics to record per test: FPS and frame time, draw calls, triangles, active agents, texture memory estimate, chunk load time, build size, initial download. Chunk size and budgets are decided by measurement, not guessed.
+Target direction: work toward a stable 30 FPS baseline on the target Android device and the low-memory PC; this is a goal, not a measured or guaranteed result.
+
+- Android test device identified by the owner: Vivo T4x, 8 GB RAM / 128 GB storage. Record the exact Android version, browser name/version, device variant and display mode at test time.
+- PC constraint previously reported by the owner: 4 GB RAM. Exact CPU, GPU, operating-system build and browser version still need to be recorded.
+- Metrics per test: average and 1% low FPS where available, frame-time distribution, draw calls, triangles, active agents, texture-memory estimate, chunk-load time, build size and initial download size.
+- Chunk size and numeric runtime budgets must be decided by measurement, not guessed.
+- No FPS, compatibility or performance claim is valid until measured on the named devices.
 
 ## 9. Test strategy
 Typecheck and production build in CI on every push. Vitest for pure logic (input, movement math, save, missions, chunk selection). Playwright smoke tests for load and menus. Manual PC and Android regression matrix for controls, traversal, vehicles, missions and saves. Real-device results are recorded separately from automated results.
 
 ## 10. Status vocabulary
-Planned, Implemented, Build-tested, Automated-tested, Browser-tested, Device-tested, User-confirmed, Merged, Deployed. Never collapse these into done.
+Planned, Drafted, Review pending, Implemented, Build-tested, Automated-tested, Browser-tested, Device-tested, User-confirmed, Merged, Deployed. Never collapse these into done.
 
 ## 11. Workflow (owner-confirmed)
 Work directly on main. The developer commits and merges its own changes. Before major or destructive changes, verify the backup branch `backup/pre-full-reset-2026-12-02` exists and is untouched; never modify or delete it. Run typecheck, build and tests after each change. Verify GitHub Actions and Pages with evidence. Never claim a deployment or device test passed without evidence. Small, testable milestones.
