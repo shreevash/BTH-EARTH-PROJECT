@@ -101,6 +101,8 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
   const jumpLatch = useRef(false);
   const desiredCamera = useRef(new THREE.Vector3());
   const cameraTarget = useRef(new THREE.Vector3());
+  const gaitPhase = useRef(0);
+  const gaitWeight = useRef(0);
 
   useEffect(() => {
     const accepted = new Set(["w", "a", "s", "d", "shift", " ", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
@@ -175,25 +177,36 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
     inputRef.current.jump = false;
 
     const moving = length > 0.08;
-    const airborne = !grounded;
+    const horizontalSpeed = Math.hypot(velocity.x, velocity.z);
+    const targetGaitWeight = grounded && moving
+      ? THREE.MathUtils.clamp(horizontalSpeed / (sprinting ? 7.1 : 4.8), 0, 1)
+      : 0;
+    gaitWeight.current = THREE.MathUtils.damp(gaitWeight.current, targetGaitWeight, 12, delta);
+    gaitPhase.current += delta * (sprinting ? 13 : 9) * gaitWeight.current;
+    const gait = gaitPhase.current;
+    const stride = (sprinting ? 0.78 : 0.52) * gaitWeight.current;
+
     if (visualRef.current) {
       visualRef.current.rotation.y = Math.PI + yaw;
-      visualRef.current.position.y = grounded && moving
-        ? Math.abs(Math.sin(state.clock.elapsedTime * (sprinting ? 13 : 9))) * 0.035
-        : 0;
+      const walkBob = Math.abs(Math.sin(gait * 2)) * 0.025 * gaitWeight.current;
+      const idleBreath = Math.sin(state.clock.elapsedTime * 2.1) * 0.008;
+      visualRef.current.position.y = grounded ? walkBob + idleBreath : 0;
     }
 
-    // Lightweight procedural gait: alternating legs and counter-swinging arms.
-    const gait = state.clock.elapsedTime * (sprinting ? 13 : 9);
-    const stride = moving && grounded ? (sprinting ? 0.78 : 0.52) : 0;
-    if (leftLegRef.current) leftLegRef.current.rotation.x = Math.sin(gait) * stride + (airborne ? -0.22 : 0);
-    if (rightLegRef.current) rightLegRef.current.rotation.x = Math.sin(gait + Math.PI) * stride + (airborne ? -0.22 : 0);
-    if (leftArmRef.current) leftArmRef.current.rotation.x = moving && grounded
+    // Speed-weighted gait eases in/out to reduce foot sliding and abrupt limb snaps.
+    const leftLegTarget = grounded ? Math.sin(gait) * stride : -0.22;
+    const rightLegTarget = grounded ? Math.sin(gait + Math.PI) * stride : -0.22;
+    const leftArmTarget = grounded
       ? Math.sin(gait + Math.PI) * stride * 0.78
-      : airborne ? -0.55 : 0;
-    if (rightArmRef.current) rightArmRef.current.rotation.x = moving && grounded
+      : -0.55;
+    const rightArmTarget = grounded
       ? Math.sin(gait) * stride * 0.78
-      : airborne ? -0.55 : 0;
+      : -0.55;
+    const poseSmooth = 1 - Math.exp(-12 * Math.min(delta, 0.05));
+    if (leftLegRef.current) leftLegRef.current.rotation.x = THREE.MathUtils.lerp(leftLegRef.current.rotation.x, leftLegTarget, poseSmooth);
+    if (rightLegRef.current) rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, rightLegTarget, poseSmooth);
+    if (leftArmRef.current) leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, leftArmTarget, poseSmooth);
+    if (rightArmRef.current) rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, rightArmTarget, poseSmooth);
 
     const targetY = position.y + 0.7;
     const distance = 6.6;
