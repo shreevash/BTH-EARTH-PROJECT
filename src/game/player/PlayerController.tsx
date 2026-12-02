@@ -6,6 +6,7 @@ import { DISTRICTS } from "../districts";
 import type { GameInput } from "../controls/input";
 import type { VehiclePose } from "../vehicles/vehicleTypes";
 import { useGameStore } from "../store";
+import { DELIVERY_MISSION, getDeliveryMissionInteraction } from "../missions/deliveryMission";
 
 interface PlayerControllerProps {
   inputRef: MutableRefObject<GameInput>;
@@ -106,9 +107,20 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
     const nearVehicle = vehicleDistance < 5;
     if (store.nearbyVehicle !== nearVehicle) store.setNearbyVehicle(nearVehicle);
 
+    const missionAction = getDeliveryMissionInteraction(store.deliveryMissionStatus, position.x, position.z);
+    if (store.nearbyMissionAction !== missionAction) store.setNearbyMissionAction(missionAction);
+
     if (input.interactPressed) {
-      if (nearVehicle) store.setDriving(true);
-      else if (nearbyId) store.discoverDistrict(nearbyId);
+      if (nearVehicle) {
+        store.setDriving(true);
+      } else if (missionAction === "start") {
+        store.setDeliveryMissionStatus("active");
+      } else if (missionAction === "complete") {
+        store.setDeliveryMissionStatus("completed");
+        store.addCredits(DELIVERY_MISSION.rewardCredits);
+      } else if (nearbyId) {
+        store.discoverDistrict(nearbyId);
+      }
       input.interactPressed = false;
     }
 
