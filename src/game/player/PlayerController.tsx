@@ -115,7 +115,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
       if (distance < closestDistance) { closestDistance = distance; closestId = district.id; }
       if (distance < 15) nearbyId = district.id;
     }
-    if (closestDistance < 72 && store.currentDistrict !== closestId) store.setCurrentDistrict(closestId);
+    if (store.currentDistrict !== closestId) store.setCurrentDistrict(closestId);
     if (store.nearbyDistrict !== nearbyId) store.setNearbyDistrict(nearbyId);
 
     const vehicleDistance = Math.hypot(position.x - vehiclePoseRef.current.x, position.z - vehiclePoseRef.current.z);
