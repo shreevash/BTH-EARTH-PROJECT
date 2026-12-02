@@ -14,6 +14,7 @@ import { loadGameSave, writeGameSave } from "./game/save";
 import { WorldMap } from "./ui/WorldMap";
 import { WORLD_COLLECTIBLES } from "./game/collectibles";
 import { COMMUNITY_NPCS } from "./game/communityNpcs";
+import { MarketShop } from "./ui/MarketShop";
 
 export default function App() {
   const inputRef = useRef<GameInput>(createGameInput());
@@ -27,8 +28,11 @@ export default function App() {
     () => typeof window !== "undefined" && (window.innerWidth < 760 || window.matchMedia("(pointer: coarse)").matches) ? "PHONE" : "PC",
   );
   const [paused, setPaused] = useState(false);
+  const shopOpen = useGameStore((state) => state.shopOpen);
+  const ownedOutfitIds = useGameStore((state) => state.ownedOutfitIds);
+  const equippedOutfitId = useGameStore((state) => state.equippedOutfitId);
   const pausedRef = useRef(false);
-  pausedRef.current = paused;
+  pausedRef.current = paused || shopOpen;
   const [saveReady, setSaveReady] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const mapOpenRef = useRef(false);
@@ -52,7 +56,7 @@ export default function App() {
   const nearbyCollectible = WORLD_COLLECTIBLES.find((item) => item.id === nearbyCollectibleId);
   const nearbyNpc = COMMUNITY_NPCS.find((item) => item.id === nearbyNpcId);
   const canDiscover = Boolean(nearbyDistrict && !discoveredDistricts.includes(nearbyDistrict.id));
-  const actionLabel = nearbyMissionAction === "start" ? "START" : nearbyMissionAction === "complete" ? "DELIVER" : isDriving ? "EXIT" : nearbyVehicle ? "DRIVE" : nearbyCollectible ? "COLLECT" : nearbyNpc ? "TALK" : canDiscover ? "EXPLORE" : null;
+  const actionLabel = nearbyMissionAction === "start" ? "START" : nearbyMissionAction === "complete" ? "DELIVER" : isDriving ? "EXIT" : nearbyVehicle ? "DRIVE" : nearbyCollectible ? "COLLECT" : nearbyNpc ? (nearbyNpc.id === "npc_lanternwick_vendor" ? "SHOP" : "TALK") : canDiscover ? "EXPLORE" : null;
 
   useEffect(() => {
     const save = loadGameSave(DISTRICTS.map((district) => district.id), WORLD_COLLECTIBLES.map((item) => item.id), COMMUNITY_NPCS.map((npc) => npc.id));
@@ -63,7 +67,7 @@ export default function App() {
   useEffect(() => {
     if (!saveReady) return;
     writeGameSave({
-      version: 5,
+      version: 6,
       discoveredDistricts,
       deliveryMissionStatus,
       credits,
@@ -71,7 +75,7 @@ export default function App() {
       cityTourCompleted,
       talkedToNpcIds,
     });
-  }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits, collectedCollectibles, cityTourCompleted, talkedToNpcIds]);
+  }, [saveReady, discoveredDistricts, deliveryMissionStatus, credits, collectedCollectibles, cityTourCompleted, talkedToNpcIds, ownedOutfitIds, equippedOutfitId]);
 
   useEffect(() => {
     const input = inputRef.current;
@@ -195,7 +199,7 @@ export default function App() {
         <Canvas shadows={quality === "PC"} dpr={quality === "PHONE" ? [0.8, 1] : [1, 1.35]}
           camera={{ position: [0, 4, 9], fov: 58, near: 0.1, far: 620 }}
           gl={{ antialias: quality === "PC", powerPreference: "high-performance" }}>
-          <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused || mapOpen}>
+          <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused || mapOpen || shopOpen}>
             <BlockoutWorld />
             <VehicleController inputRef={inputRef} cameraYawRef={yawRef} cameraPitchRef={pitchRef} poseRef={vehiclePoseRef} paused={paused || mapOpen} />
             <PlayerController inputRef={inputRef} yawRef={yawRef} pitchRef={pitchRef}
@@ -212,7 +216,7 @@ export default function App() {
             <span className="eyebrow">{isDriving ? "VEHICLE MODE" : "CURRENT DISTRICT"}</span>
             <strong>{isDriving ? "Compact Test Car" : currentDistrict.name}</strong>
             <small>{isDriving ? "W/S accelerate · A/D steer · E exit" : currentDistrict.type}</small>
-            <small>Credits: {credits}</small>
+            <small>Credits: {credits}</small>\n          <small>Outfit: {equippedOutfitId === "outfit_default" ? "Everyday Traveller" : equippedOutfitId.replace("outfit_", "").replace("_", " ")}</small>
           </div>
         </header>
 
@@ -235,7 +239,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="mission-card" data-ui>
+        {shopOpen && <MarketShop />}\n\n        <div className="mission-card" data-ui>
           <span className="eyebrow">{deliveryMissionStatus === "completed" ? "MISSION COMPLETE" : deliveryMissionStatus === "active" ? "ACTIVE MISSION" : "FIRST STORY TASK"}</span>
           <strong>{missionTitle}</strong>
           <small>{missionDescription}</small>
@@ -275,7 +279,7 @@ export default function App() {
           onJump={() => { inputRef.current.jumpPressed = true; }}
           onSprint={(pressed) => { inputRef.current.sprint = pressed; }}
           onAction={requestAction} actionLabel={actionLabel} onPause={togglePause}
-          paused={paused || mapOpen} isDriving={isDriving} />
+          paused={paused || mapOpen || shopOpen} isDriving={isDriving} />
 
         {paused && (
           <div className="pause-overlay" data-ui>
