@@ -39,7 +39,7 @@ Walk 1.8 m/s, run 4.5 m/s, sprint 7.0 m/s. Acceleration 25 m/s2, deceleration 30
 ## 4. PC keyboard and mouse design
 | Action | Input |
 |---|---|
-| Move | W A S D or arrow keys |
+| Move | W A S D or arrow keys |\n| Walk | Hold Left Ctrl (proposed default; remappable) |
 | Look | Mouse (pointer lock) |
 | Sprint | Hold Shift |
 | Jump | Space |
@@ -48,7 +48,7 @@ Walk 1.8 m/s, run 4.5 m/s, sprint 7.0 m/s. Acceleration 25 m/s2, deceleration 30
 
 Rules:
 - Click the canvas to enter pointer lock. Escape releases it and opens pause. If pointer lock is denied, hold the left mouse button and drag to look.
-- Keyboard movement is full magnitude (run speed). Shift gives sprint.
+- Keyboard movement defaults to run speed. Hold Left Ctrl for the proposed walk speed; hold Shift for sprint. These bindings should be remappable in settings.
 - Opposite keys cancel. Diagonals are normalized so diagonal speed equals straight speed.
 - preventDefault on game keys while the canvas has focus so Space and arrows never scroll the page. Ignore keys while typing in a text field.
 - On window blur, visibility change or pointer lock loss, clear all keys and look deltas.
@@ -56,7 +56,7 @@ Rules:
 
 ## 5. Android touch design
 Landscape is the primary gameplay orientation for Milestone 3. Portrait support is checked later.
-- Left zone (left 45 percent of the screen): joystick. Base appears at the first touch, thumb offset gives direction and analog magnitude. Below 50 percent deflection is walk, 50 percent and above is run.
+- Left zone (left 45 percent of the screen): joystick. Base appears at the first touch, thumb offset gives direction and analog magnitude. Below the 0.12 dead zone there is no movement; beyond it, speed increases continuously with deflection, reaching run speed at the outer radius. The curve must pass smoothly through the walk-speed range; do not create a sudden speed jump at a 50 percent threshold.
 - Right zone (remaining area excluding buttons): drag to look.
 - Buttons: Jump (large, bottom right), Sprint (hold, bottom right above or beside Jump), Interact (appears only when a valid target exists), Pause (small, top right).
 - Pointer ownership: each pointerId belongs to exactly one control from pointerdown to pointerup. A joystick pointer never rotates the camera. A look pointer never presses buttons. A button press never starts a look drag.
@@ -92,7 +92,7 @@ Method: A = automated unit test, E = automated browser test, M = manual device t
 | MOV-06 | Slopes and steps | Yes | Yes | 10 degree ramp and 0.2 m step climbed; 30 degree ramp and 1 m wall blocked | E, M |
 | MOV-07 | Frame-rate independent speed | Yes | Yes | Same distance per second at 30 and 60 FPS | A |
 | ROT-01 | Faces movement direction | Yes | Yes | Within 5 degrees of movement direction in 0.35 s or less | A |
-| ROT-02 | Shortest turn | Yes | Yes | Never turns more than 180 degrees, correct across angle wrap | A |
+| ROT-02 | Shortest-angle rotation | Yes | Yes | Uses the shorter angular path (absolute wrapped delta no greater than 180 degrees); remains smooth across the -180/180 degree boundary and never spins the long way around | A |
 | ROT-03 | Idle stability | Yes | Yes | No rotation or jitter at idle or while only the camera moves | A, M |
 | ROT-04 | Reverse direction | Yes | Yes | 180 degree reversal turns smoothly, no snap | A, M |
 | JOY-01 | Eight direction mapping | No | Yes | Up is away from camera, correct after camera rotation | A, M |
