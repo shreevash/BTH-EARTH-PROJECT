@@ -3,6 +3,8 @@ import { DISTRICTS } from "./districts";
 import { DEFAULT_OUTFIT_ID, SHOP_OUTFITS } from "./shop";
 import type { DeliveryMissionStatus, MissionInteraction } from "./missions/deliveryMission";
 import type { GameSave } from "./save";
+import type { SideMissionAction } from "./missions/sideMissions";
+import { SIDE_MISSIONS } from "./missions/sideMissions";
 
 interface GameStore {
   currentDistrict: string;
@@ -12,6 +14,9 @@ interface GameStore {
   isDriving: boolean;
   nearbyMissionAction: MissionInteraction;
   deliveryMissionStatus: DeliveryMissionStatus;
+  activeSideMissionId: string | null;
+  completedSideMissionIds: string[];
+  nearbySideMissionAction: SideMissionAction;
   credits: number;
   playerPosition: { x: number; z: number };
   nearbyCollectibleId: string | null;
@@ -31,6 +36,9 @@ interface GameStore {
   setDriving: (driving: boolean) => void;
   setNearbyMissionAction: (action: MissionInteraction) => void;
   setDeliveryMissionStatus: (status: DeliveryMissionStatus) => void;
+  setNearbySideMissionAction: (action: SideMissionAction) => void;
+  startSideMission: (id: string) => void;
+  completeSideMission: (id: string) => void;
   addCredits: (amount: number) => void;
   setPlayerPosition: (x: number, z: number) => void;
   setNearbyCollectible: (id: string | null) => void;
@@ -49,6 +57,8 @@ interface GameStore {
 const initialProgress = {
   discoveredDistricts: [] as string[],
   deliveryMissionStatus: "available" as DeliveryMissionStatus,
+  activeSideMissionId: null as string | null,
+  completedSideMissionIds: [] as string[],
   credits: 0,
   collectedCollectibles: [] as string[],
   cityTourCompleted: false,
@@ -64,6 +74,7 @@ export const useGameStore = create<GameStore>((set) => ({
   nearbyVehicle: false,
   isDriving: false,
   nearbyMissionAction: null,
+  nearbySideMissionAction: null,
   nearbyCollectibleId: null,
   nearbyNpcId: null,
   lastNpcGreeting: null,
@@ -82,6 +93,13 @@ export const useGameStore = create<GameStore>((set) => ({
   setDriving: (driving) => set((state) => state.isDriving === driving ? state : { isDriving: driving }),
   setNearbyMissionAction: (action) => set((state) => state.nearbyMissionAction === action ? state : { nearbyMissionAction: action }),
   setDeliveryMissionStatus: (status) => set((state) => state.deliveryMissionStatus === status ? state : { deliveryMissionStatus: status }),
+  setNearbySideMissionAction: (action) => set((state) => JSON.stringify(state.nearbySideMissionAction) === JSON.stringify(action) ? state : { nearbySideMissionAction: action }),
+  startSideMission: (id) => set((state) => state.activeSideMissionId || state.completedSideMissionIds.includes(id) || !SIDE_MISSIONS.some((mission) => mission.id === id) ? state : { activeSideMissionId: id, nearbySideMissionAction: null }),
+  completeSideMission: (id) => set((state) => {
+    const mission = SIDE_MISSIONS.find((item) => item.id === id);
+    if (!mission || state.activeSideMissionId !== id || state.completedSideMissionIds.includes(id)) return state;
+    return { activeSideMissionId: null, completedSideMissionIds: [...state.completedSideMissionIds, id], nearbySideMissionAction: null, credits: state.credits + mission.rewardCredits };
+  }),
   addCredits: (amount) => set((state) => ({ credits: Math.max(0, state.credits + Math.floor(amount)) })),
   setPlayerPosition: (x, z) => set((state) => Math.hypot(x - state.playerPosition.x, z - state.playerPosition.z) < 3 ? state : { playerPosition: { x, z } }),
   setNearbyCollectible: (id) => set((state) => state.nearbyCollectibleId === id ? state : { nearbyCollectibleId: id }),
@@ -106,6 +124,9 @@ export const useGameStore = create<GameStore>((set) => ({
   loadGameProgress: (save) => set({
     discoveredDistricts: Array.from(new Set(save.discoveredDistricts)),
     deliveryMissionStatus: save.deliveryMissionStatus,
+    activeSideMissionId: save.activeSideMissionId,
+    completedSideMissionIds: Array.from(new Set(save.completedSideMissionIds)),
+    nearbySideMissionAction: null,
     credits: save.credits,
     collectedCollectibles: Array.from(new Set(save.collectedCollectibles)),
     cityTourCompleted: save.cityTourCompleted,
@@ -117,5 +138,5 @@ export const useGameStore = create<GameStore>((set) => ({
     lastNpcGreeting: null,
     shopOpen: false,
   }),
-  resetGameProgress: () => set({ ...initialProgress, nearbyMissionAction: null, nearbyCollectibleId: null, nearbyNpcId: null, lastNpcGreeting: null }),
+  resetGameProgress: () => set({ ...initialProgress, nearbyMissionAction: null, nearbySideMissionAction: null, nearbyCollectibleId: null, nearbyNpcId: null, lastNpcGreeting: null }),
 }));
