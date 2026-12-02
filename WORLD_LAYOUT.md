@@ -1,6 +1,6 @@
 # GTV 6 World Layout (working draft v0.1)
 
-Status: **Partial blockout implemented; final world map is not approved**. The seven district centres, starter buildings, district landmarks, local cross streets, inter-district road graph, shallow ocean plane, shoreline band and an invisible island boundary now exist in the procedural scene. This is still a greybox: the detailed coastline, road-level junctions, bridges, elevations and chunk streaming are not complete. Numbers marked TBD must be decided by measurement.
+Status: **Partial blockout implemented; original coastal-region proposal v1 drafted and awaiting owner review**. The seven district centres, starter buildings, district landmarks, local cross streets, inter-district road graph, shallow ocean plane, shoreline band and an invisible island boundary now exist in the procedural scene. This is still a greybox: the detailed coastline, road-level junctions, bridges, elevations and chunk streaming are not complete. Numbers marked TBD must be decided by measurement.
 
 ## 0. Source authority and provisional mapping
 
