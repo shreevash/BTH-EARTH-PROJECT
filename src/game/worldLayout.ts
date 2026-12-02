@@ -67,3 +67,8 @@ export const SUBURB_LOOKOUT_POSITION: WorldPoint = [-680, 660];
 export const NATURE_LAKE_POSITION: WorldPoint = [-780, -570];
 export const AIRPORT_TERMINAL_POSITION: WorldPoint = [1000, 800];
 export const AIRPORT_RUNWAY_POSITION: WorldPoint = [1050, 900];
+
+export const WORLD_BRIDGE_SPANS = [
+  { id: "A7", width: 18, points: [[780, 100], [850, 330], [880, 560]] as WorldPoint[] },
+  { id: "A8", width: 16, points: [[650, 690], [790, 735], [870, 750]] as WorldPoint[] },
+];
