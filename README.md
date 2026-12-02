@@ -1,27 +1,22 @@
-# GTV 6 — Fresh Browser-Game Foundation
+# GTV 6 — Original Open-World Browser Game
 
-This repository has been reset for a fresh GTV 6 development cycle.
+GTV 6 is an original third-person open-world game targeting PC and Android browsers.
 
-## Current state
+## Current build
+The repository contains an early playable blockout foundation: seven connected district areas, a Rapier player capsule, keyboard/mouse and touch controls, third-person camera, jump, walk/run/sprint, district discovery and a local prototype save.
 
-- A minimal Vite + React + TypeScript application shell is present.
-- The deployed page is a placeholder confirming that the foundation loads.
-- No 3D game runtime, playable character, controls, world, vehicles, missions, save system or multiplayer implementation exists on `main` yet.
-- The original prototype and its Git history are preserved in the backup and archive branches.
+All geometry is placeholder blockout art. This is not a completed game and has not been performance-certified on real devices.
 
-## Project documents
+## Source documents
+The three original baseline documents are preserved under `docs/source/`. Current GDD, TDD and world-layout documents are working drafts and remain subject to Game Director review.
 
-- `GDD.md` — game design draft.
-- `TDD.md` — technical design draft.
-- `WORLD_LAYOUT.md` — proposed world layout.
-- `ASSET_REGISTER.csv` — asset register template.
-- `DESIGN_REVIEW.md` — design gaps and decisions requiring review.
-- `CONTROLS_DESIGN.md` — fresh PC and Android controls proposal; not implemented.
-- `MILESTONES.md` — milestone status and evidence.
-- `KNOWN_ISSUES.md` — current limitations.
+## Development
+- `npm ci`
+- `npm run dev`
+- `npm run typecheck`
+- `npm run build`
 
-The design documents are drafts until reviewed and accepted by the Game Director. Do not treat planned features or proposed architecture as implemented functionality.
+GitHub Pages base: `/BTH-EARTH-PROJECT/`.
 
 ## Preserved history
-
-The previous prototype is preserved on `backup/pre-full-reset-2026-12-02`. It is for reference only; GTV 6 systems are to be implemented fresh unless the owner explicitly changes that decision.
+The previous prototype remains on `backup/pre-full-reset-2026-12-02` and archive branches. It is reference-only; current gameplay code is freshly implemented.

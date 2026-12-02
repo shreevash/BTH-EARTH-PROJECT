@@ -1,9 +1,12 @@
 # Known issues and current limitations
 
-1. **No playable game runtime on `main` yet.** The current app is only a placeholder page. Player movement, camera, joystick, jump, animation, vehicles, missions and world systems are not implemented on `main`. The fresh-control design is documented in `CONTROLS_DESIGN.md`; backup code is reference-only and must not be ported.
-2. **Local build has not been run in the developer environment.** The recorded TypeScript and production-build evidence comes from GitHub Actions. The earlier development environment could not reach the npm registry.
-3. **Live-page verification by the developer is unavailable.** The owner has reported that the deployed placeholder page loads.
-4. **Device verification is limited to page loading.** The owner confirmed that the placeholder website loads in PC and Android browsers. This does not verify gameplay controls, graphics, frame rate, memory use or performance; those tests cannot be performed until a game runtime exists.
-5. **No gameplay test suite exists yet.** Vitest and Playwright have not been added. There is no playable movement, save system or mission flow to test.
-6. **Documentation changes trigger deployment.** The current workflow runs on every push to `main`, including documentation-only commits. This is functional but creates unnecessary deployment runs.
-7. **Repository metadata is stale.** The GitHub repository description still refers to a Unity HDRP PC-first project, while the current `main` branch is a Vite + React + TypeScript browser foundation. This metadata mismatch does not affect the build, but should be corrected in GitHub repository settings.
+1. Current main is an early procedural blockout, not a complete game or final visual presentation.
+2. Fresh PC and Android controls have not yet passed manual device testing in this development session.
+3. Player grounding is tuned for flat ground; slopes, stairs and complex collision need validation.
+4. District discoveries are stored in localStorage only. Migrate to versioned IndexedDB before campaign-scale saving.
+5. Vehicles, NPCs, traffic, missions/story, shops, clothing/economy, weather, day/night, audio and online play are not implemented yet.
+6. The world is a single loaded scene. Chunk streaming, interiors and large-world memory management remain future work.
+7. The current quality toggle only changes pixel ratio/shadows; it is not a complete PC/Phone graphics system.
+8. No final models or third-party art assets have been added. Procedural geometry is temporary.
+9. Android and low-end PC performance have not been measured. No FPS claim is made.
+10. GitHub repository description still contains old Unity HDRP wording; the available GitHub connection can read but not edit that repository metadata.

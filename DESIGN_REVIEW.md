@@ -1,43 +1,28 @@
-# GTV 6 Design Review (consistency check, 2 Dec 2026)
+# GTV 6 Design Review (source reconciliation, 2 Dec 2026)
 
-Compares GDD.md, TDD.md and WORLD_LAYOUT.md with the original requirements in the master development prompt and the two research documents.
+## Original source documents
+Three baseline files were recovered from preserved branch `backup/pre-full-reset-2026-12-02` at commit `2c79878`, and copied unchanged to `docs/source/`:
+- `GAME_DESIGN.md`
+- `TECH_ARCHITECTURE.md`
+- `ASSET_LICENSES.md`
 
-## 1. Phase 1 deliverables (master prompt, Part E)
-| Deliverable | Status |
-|---|---|
-| Game Design Document | Drafted (GDD.md) |
-| Technical Design Document | Drafted (TDD.md) |
-| World and district map proposal | Partial: district table only, no top-down map |
-| Road and landmark connectivity graph | Partial: district level only, no road level |
-| Story and chapter outline | Drafted, characters not yet written |
-| Mission and activity catalogue | Partial: category list, no per-activity definitions |
-| Character and NPC roles | Missing |
-| Vehicle class and handling specification | Partial: classes only, no parameters |
-| UI wireframe inventory | Partial: screen list, no wireframes |
-| Asset pipeline and asset register template | Partial: register header only, pipeline not written |
-| Performance budget proposal | Partial: metrics listed; baseline devices are now identified, but browser/OS details and measured budgets remain outstanding |
-| Test strategy | Drafted (TDD.md, CONTROLS_DESIGN.md) |
-| Research adoption matrix with licence and maintenance evidence | Partial: decisions listed, licence and maintenance are not yet verified at actual installation time |
+These source copies are now accessible from main. No gameplay source code was copied.
 
-## 2. Conflicts with the source requirements and their status
-1. **Protected controls.** The earlier documents specify preserving the old movement, camera, joystick and jump. The owner later decided on 2 Dec 2026 to build controls fresh. The later owner decision takes precedence. TDD.md and CONTROLS_DESIGN.md therefore specify fresh implementation; the backup code is reference-only.
-2. **NippleJS.** The research documents list it as a candidate to keep. CONTROLS_DESIGN.md proposes a custom Pointer Events joystick instead. This is a proposed deviation and remains open for owner review; it is not treated as an approved change to the research decision.
-3. **Workflow.** The source documents describe branch, pull request and owner merge. The owner-confirmed workflow is that the developer may work directly on main and perform its own commits/merges where permissions permit. Backup branch preservation and honest status reporting remain mandatory.
-4. **Repository description.** GitHub repository metadata still describes a Unity HDRP PC-first project, while main is currently a Vite + React + TypeScript browser foundation. This is a repository-settings item, not a build defect; it remains open because the available repository connector can read metadata but cannot edit the description.
-5. **Milestone wording.** MILESTONES.md now distinguishes the drafted design documents from an owner-reviewed/accepted design package.
+## Reconciliation
+- GDD retains the source's large city/regions, full single-player story, offline-first model, PC/Android browser targets, vehicle systems, traffic/pedestrians, shops/economy, weather/audio, mission framework and saving/settings.
+- The current seven district names and exact coordinates are proposals, not locked source decisions.
+- Current content direction is teen-suitable and non-graphic. Civic-response/pursuit mechanics, if used, remain abstract and fictional.
+- TDD retains React/TypeScript/Vite, Three.js/R3F, Rapier, Zustand, streaming, LODs, mobile quality options, offline persistence and real-device validation.
+- Source asset notes mention NippleJS. New controls use custom Pointer Events instead; this is a recorded proposed deviation for review.
+- User-approved workflow allows direct-to-main work; backup/archive branches must remain untouched.
 
-## 3. Gaps to close before the world-greybox milestone
-WORLD_LAYOUT.md lacks a complete top-down map, coastline and water-body layout, elevation zones, bridges, key intersections, parking areas, pedestrian crossings, transport nodes, home base and mission locations, chunk grid boundaries and a map legend. These must be completed before the world greybox is approved.
+## Implementation status
+Implemented in first code pass: 3D renderer, seven-district blockout, basic roads/buildings/landmarks, player capsule, keyboard/touch controls, third-person camera and local district-discovery save.
 
-GDD.md also needs individual mission/activity definitions, named character and NPC roles, story chapter beats, vehicle handling targets and UI wireframes before their respective content systems are treated as implementation-ready.
+Not yet implemented: full chunk streaming, interiors, drivable vehicles, garages, NPCs/traffic, mission/story framework, shops/clothing/economy, environmental simulation, audio, robust versioned save/load, full graphics settings and online multiplayer.
 
-The asset pipeline and licence/attribution register need concrete source and licence evidence before external assets are integrated. TEST_REPORT.md should be created when the first real automated or device tests are run.
+## Remaining Phase 1 gaps
+Top-down map, road-level connectivity, coastline/water/elevation/bridges, parking/transport nodes, home base and mission locations, NPC/character roles, chapter beats, activity definitions, vehicle handling targets, UI wireframes, asset pipeline and measured performance budgets.
 
-## 4. Known baselines and remaining unknowns
-- Android baseline nominated by the owner: Vivo T4x, 8 GB RAM / 128 GB storage. Exact Android version, browser and device variant still need to be recorded.
-- PC constraint reported by the owner: 4 GB RAM. CPU, GPU, operating-system build and browser version remain unknown.
-- Performance budgets are proposals only. No gameplay FPS or device compatibility has been measured.
-- Package versions and React/R3F/Rapier compatibility remain unverified because those game dependencies are not installed yet.
-
-## 5. Proposed defaults awaiting owner approval
-Landscape-first Android layout, custom Pointer Events joystick, hold-to-sprint, free third-person camera with the character facing the movement direction. PC walk-key mapping and analog movement response are clarified in CONTROLS_DESIGN.md as proposed defaults, not final owner-approved controls.
+## Verification
+CI build/deploy for the first playable blockout passed on commit 68ffa6a. Manual PC/Android gameplay tests and performance measurements remain outstanding.

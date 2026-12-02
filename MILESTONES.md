@@ -1,14 +1,20 @@
 # GTV 6 Milestones
 
-Status words: Planned, Drafted, Review pending, Implemented, Build-tested, Automated-tested, Browser-tested, Device-tested, User-confirmed, Merged, Deployed.
+Status vocabulary: Planned, Drafted, In progress, Implemented, Build-tested, Automated-tested, Browser-tested, Device-tested, User-confirmed, Merged, Deployed, Review pending.
 
-| ID | Milestone | Status | Evidence |
+| ID | Milestone | Status | Exit gate |
 |---|---|---|---|
-| M0 | Repository reset (PR #24, approved by owner) | Merged | Backup `backup/pre-full-reset-2026-12-02` at `2c79878`; branch verified present. |
-| M1 | Vite + React + TypeScript foundation, GitHub Pages workflow, lockfile, project docs | Build-tested, Deployed, User-confirmed (placeholder page loads) | Runs 46860992305 and 46861303600 passed according to their recorded reports. Owner confirmed the placeholder page loads in PC and Android browsers. This is page-load confirmation only, not gameplay or performance testing. |
-| M2 | Phase 1 design package: `GDD.md`, `TDD.md`, `WORLD_LAYOUT.md`, `ASSET_REGISTER.csv` template | Drafted; review pending | Documents are present, but `DESIGN_REVIEW.md` records missing/partial deliverables. No game code is implemented by this milestone. |
-| M3 | Fresh player controls: PC keyboard/mouse and Android touch (camera, movement, character rotation, joystick, jump) | Planned; design drafted; owner approval pending | `CONTROLS_DESIGN.md`. No implementation has started. No code is to be ported from the backup branch. |
-| M4 | Full-region greybox (master prompt Phase 2) | Planned | Starts only after the design package is reviewed and accepted. |
-| M5 | Vehicle loop and interaction framework | Planned | Depends on the approved architecture and the relevant player/world foundations. |
+| M0 | Clean repository reset | Merged | Backup branch preserved at 2c79878. |
+| M1 | Browser foundation/deployment | Build-tested, Deployed, User-confirmed page load | Earlier CI deployment runs passed; owner confirmed PC/Android page load only. |
+| M2 | Phase 1 design package | Drafted; review/source traceability in progress | GDD/TDD/world layout/register exist; source docs copied to docs/source; design gaps remain. |
+| M3 | Fresh controls and playable blockout | In progress | Seven-district blockout, Rapier player, keyboard/touch input, third-person camera and district discovery in first code pass. CI build/deploy passed on 68ffa6a. Manual device tests remain. |
+| M4 | Full world greybox and streaming | Planned | Top-down map, intersections, coastline, transport nodes, chunk plan and connected traversal. |
+| M5 | Vehicles and garages | Planned | Entry/exit, arcade handling, collision, camera, parking, repair loop. |
+| M6 | NPC/traffic/world simulation | Planned | Distance-aware pedestrian and traffic simulation with measured budgets. |
+| M7 | Mission/story/progression | Planned | Data-driven missions, first delivery mission, dialogue and save integration. |
+| M8 | Shops, activities and economy | Planned | Functional service loops and balanced progression. |
+| M9 | Weather, day/night, audio and presentation | Planned | Blockout art progressively replaced by original/licensed assets. |
+| M10 | Offline release readiness | Planned | Full content, save migration, regression, browser and device testing. |
+| M11 | Online expansion | Deferred | Authoritative server, sessions, persistence and security after offline stability. |
 
-Rule: no milestone starts until its dependencies and acceptance criteria are clear, the preceding required milestone has passed its checks, and the owner has approved the next task.
+A milestone is not complete because a design file or placeholder exists; it must pass its exit criteria.
