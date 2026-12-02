@@ -6,12 +6,12 @@ interface TouchControlsProps {
   onLook: (dx: number, dy: number) => void;
   onJump: () => void;
   onSprint: (pressed: boolean) => void;
-  onDiscover: () => void;
-  canDiscover: boolean;
+  onAction: () => void;
+  actionLabel: string | null;
   onPause: () => void;
 }
 
-export function TouchControls({ onMove, onLook, onJump, onSprint, onDiscover, canDiscover, onPause }: TouchControlsProps) {
+export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, actionLabel, onPause }: TouchControlsProps) {
   const joystickPointer = useRef<number | null>(null);
   const joystickCenter = useRef({ x: 0, y: 0 });
   const lookPointers = useRef(new Map<number, { x: number; y: number }>());
@@ -28,7 +28,6 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onDiscover, ca
     const scale = rawMagnitude > 0 ? magnitude / rawMagnitude : 0;
     onMove(Math.max(-1, Math.min(1, rawX * scale)), Math.max(-1, Math.min(1, rawY * scale)));
   };
-
   const onJoystickDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (joystickPointer.current !== null) return;
     event.preventDefault(); event.stopPropagation();
@@ -71,9 +70,9 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onDiscover, ca
         <span className="joystick-ring" /><span className="joystick-center" />
       </div>
       <div className="touch-actions">
-        {canDiscover && <button className="touch-button discover-button" onPointerDown={(event) => {
-          event.preventDefault(); event.stopPropagation(); onDiscover();
-        }}>EXPLORE</button>}
+        {actionLabel && <button className="touch-button discover-button" onPointerDown={(event) => {
+          event.preventDefault(); event.stopPropagation(); onAction();
+        }}>{actionLabel}</button>}
         <button className="touch-button sprint-button" onPointerDown={(event) => {
           event.preventDefault(); event.stopPropagation(); onSprint(true);
         }} onPointerUp={() => onSprint(false)} onPointerCancel={() => onSprint(false)}

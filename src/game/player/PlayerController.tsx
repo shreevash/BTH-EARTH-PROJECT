@@ -1,24 +1,28 @@
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from "@react-three/rapier";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useRef } from "react";
+import { useRef, type MutableRefObject } from "react";
 import { Group, Vector3 } from "three";
 import { DISTRICTS } from "../districts";
 import type { GameInput } from "../controls/input";
+import type { VehiclePose } from "../vehicles/vehicleTypes";
 import { useGameStore } from "../store";
 
 interface PlayerControllerProps {
-  inputRef: React.MutableRefObject<GameInput>;
-  yawRef: React.MutableRefObject<number>;
-  pitchRef: React.MutableRefObject<number>;
+  inputRef: MutableRefObject<GameInput>;
+  yawRef: MutableRefObject<number>;
+  pitchRef: MutableRefObject<number>;
+  vehiclePoseRef: MutableRefObject<VehiclePose>;
+  paused: boolean;
 }
 
 function shortestAngleDelta(from: number, to: number): number {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from));
 }
 
-export function PlayerController({ inputRef, yawRef, pitchRef, paused }: PlayerControllerProps & { paused: boolean }) {
+export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, paused }: PlayerControllerProps) {
   const bodyRef = useRef<RapierRigidBody>(null);
   const visualRef = useRef<Group>(null);
+  const wasDriving = useRef(false);
   const camera = useThree((state) => state.camera);
   const desiredCamera = useRef(new Vector3());
   const lookTarget = useRef(new Vector3());
@@ -29,10 +33,33 @@ export function PlayerController({ inputRef, yawRef, pitchRef, paused }: PlayerC
   useFrame((_, frameDelta) => {
     const body = bodyRef.current;
     if (!body || paused) return;
+    const store = useGameStore.getState();
+    const input = inputRef.current;
+
+    if (store.isDriving) {
+      if (!wasDriving.current) {
+        body.setEnabled(false);
+        if (visualRef.current) visualRef.current.visible = false;
+        wasDriving.current = true;
+      }
+      if (input.interactPressed) {
+        store.setDriving(false);
+        input.interactPressed = false;
+      }
+      return;
+    }
+
+    if (wasDriving.current) {
+      body.setEnabled(true);
+      body.setTranslation([vehiclePoseRef.current.x + 2.4, 0.9, vehiclePoseRef.current.z], true);
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      if (visualRef.current) visualRef.current.visible = true;
+      wasDriving.current = false;
+    }
+
     const delta = Math.min(frameDelta, 0.05);
     const position = body.translation();
     const velocity = body.linvel();
-    const input = inputRef.current;
 
     forward.current.set(-Math.sin(yawRef.current), 0, -Math.cos(yawRef.current));
     right.current.set(Math.cos(yawRef.current), 0, -Math.sin(yawRef.current));
@@ -65,11 +92,16 @@ export function PlayerController({ inputRef, yawRef, pitchRef, paused }: PlayerC
       if (distance < closestDistance) { closestDistance = distance; closestId = district.id; }
       if (distance < 15) nearbyId = district.id;
     }
-    const store = useGameStore.getState();
     if (closestDistance < 72 && store.currentDistrict !== closestId) store.setCurrentDistrict(closestId);
     if (store.nearbyDistrict !== nearbyId) store.setNearbyDistrict(nearbyId);
+
+    const vehicleDistance = Math.hypot(position.x - vehiclePoseRef.current.x, position.z - vehiclePoseRef.current.z);
+    const nearVehicle = vehicleDistance < 5;
+    if (store.nearbyVehicle !== nearVehicle) store.setNearbyVehicle(nearVehicle);
+
     if (input.interactPressed) {
-      if (nearbyId) store.discoverDistrict(nearbyId);
+      if (nearVehicle) store.setDriving(true);
+      else if (nearbyId) store.discoverDistrict(nearbyId);
       input.interactPressed = false;
     }
 

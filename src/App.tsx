@@ -3,6 +3,8 @@ import { Physics } from "@react-three/rapier";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { BlockoutWorld } from "./game/world/BlockoutWorld";
 import { PlayerController } from "./game/player/PlayerController";
+import { VehicleController } from "./game/vehicles/VehicleController";
+import type { VehiclePose } from "./game/vehicles/vehicleTypes";
 import { createGameInput, clearGameInput, type GameInput } from "./game/controls/input";
 import { DISTRICTS } from "./game/districts";
 import { useGameStore } from "./game/store";
@@ -15,6 +17,7 @@ export default function App() {
   const keysRef = useRef(new Set<string>());
   const yawRef = useRef(0);
   const pitchRef = useRef(0.24);
+  const vehiclePoseRef = useRef<VehiclePose>({ x: 22, z: 0, yaw: 0 });
   const mousePointer = useRef<number | null>(null);
   const lastMouse = useRef({ x: 0, y: 0 });
   const [quality, setQuality] = useState<"PHONE" | "PC">(
@@ -24,9 +27,12 @@ export default function App() {
   const currentDistrictId = useGameStore((state) => state.currentDistrict);
   const nearbyDistrictId = useGameStore((state) => state.nearbyDistrict);
   const discoveredDistricts = useGameStore((state) => state.discoveredDistricts);
+  const nearbyVehicle = useGameStore((state) => state.nearbyVehicle);
+  const isDriving = useGameStore((state) => state.isDriving);
   const currentDistrict = DISTRICTS.find((district) => district.id === currentDistrictId) ?? DISTRICTS[0];
   const nearbyDistrict = DISTRICTS.find((district) => district.id === nearbyDistrictId);
   const canDiscover = Boolean(nearbyDistrict && !discoveredDistricts.includes(nearbyDistrict.id));
+  const actionLabel = isDriving ? "EXIT" : nearbyVehicle ? "DRIVE" : canDiscover ? "EXPLORE" : null;
 
   useEffect(() => {
     try {
@@ -114,7 +120,7 @@ export default function App() {
     inputRef.current.moveX = x;
     inputRef.current.moveY = y;
   };
-  const discoverNearby = () => { inputRef.current.interactPressed = true; };
+  const requestAction = () => { inputRef.current.interactPressed = true; };
   const togglePause = () => {
     clearGameInput(inputRef.current);
     keysRef.current.clear();
@@ -132,7 +138,9 @@ export default function App() {
           gl={{ antialias: quality === "PC", powerPreference: "high-performance" }}>
           <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused}>
             <BlockoutWorld />
-            <PlayerController inputRef={inputRef} yawRef={yawRef} pitchRef={pitchRef} paused={paused} />
+            <VehicleController inputRef={inputRef} cameraYawRef={yawRef} cameraPitchRef={pitchRef} poseRef={vehiclePoseRef} />
+            <PlayerController inputRef={inputRef} yawRef={yawRef} pitchRef={pitchRef}
+              vehiclePoseRef={vehiclePoseRef} paused={paused} />
           </Physics>
         </Canvas>
 
@@ -142,9 +150,9 @@ export default function App() {
             <div className="brand-subtitle">OPEN WORLD · BLOCKOUT BUILD</div>
           </div>
           <div className="district-card">
-            <span className="eyebrow">CURRENT DISTRICT</span>
-            <strong>{currentDistrict.name}</strong>
-            <small>{currentDistrict.type}</small>
+            <span className="eyebrow">{isDriving ? "VEHICLE MODE" : "CURRENT DISTRICT"}</span>
+            <strong>{isDriving ? "Compact Test Car" : currentDistrict.name}</strong>
+            <small>{isDriving ? "W/S accelerate · A/D steer · E exit" : currentDistrict.type}</small>
           </div>
         </header>
 
@@ -168,16 +176,16 @@ export default function App() {
           })}
         </div>
 
-        {nearbyDistrict && canDiscover && (
+        {(nearbyDistrict && canDiscover) || nearbyVehicle || isDriving ? (
           <div className="discover-prompt" data-ui>
-            <strong>{nearbyDistrict.landmark}</strong>
-            <span>Press E or tap EXPLORE</span>
+            <strong>{isDriving ? "Compact Test Car" : nearbyVehicle ? "Parked compact car" : nearbyDistrict?.landmark}</strong>
+            <span>{isDriving ? "Press E or tap EXIT to leave vehicle" : nearbyVehicle ? "Press E or tap DRIVE to enter" : "Press E or tap EXPLORE"}</span>
           </div>
-        )}
+        ) : null}
 
         <div className="bottom-hint" data-ui>
-          <span className="pc-hint">WASD MOVE · CTRL WALK · SHIFT RUN · SPACE JUMP · E EXPLORE · DRAG LOOK</span>
-          <span className="phone-hint">JOYSTICK MOVE · RIGHT SIDE LOOK · EXPLORE TO DISCOVER</span>
+          <span className="pc-hint">WASD MOVE · CTRL WALK · SHIFT RUN · SPACE JUMP · E ACTION · DRAG LOOK</span>
+          <span className="phone-hint">JOYSTICK MOVE · RIGHT SIDE LOOK · ACTION BUTTON</span>
         </div>
 
         <button className="quality-button" data-ui onClick={() => setQuality((value) => value === "PC" ? "PHONE" : "PC")}>
@@ -187,14 +195,14 @@ export default function App() {
         <TouchControls onMove={setMove} onLook={applyLook}
           onJump={() => { inputRef.current.jumpPressed = true; }}
           onSprint={(pressed) => { inputRef.current.sprint = pressed; }}
-          onDiscover={discoverNearby} canDiscover={canDiscover} onPause={togglePause} />
+          onAction={requestAction} actionLabel={actionLabel} onPause={togglePause} />
 
         {paused && (
           <div className="pause-overlay" data-ui>
             <div className="pause-panel">
               <span className="eyebrow">GTV 6 · BLOCKOUT BUILD</span>
               <h2>Paused</h2>
-              <p>Explore the blockout region and discover its seven districts. Progress is saved in this browser.</p>
+              <p>Explore the blockout region, discover districts and try the compact test car. Progress is saved in this browser.</p>
               <button onClick={togglePause}>RESUME</button>
               <button className="secondary-button" onClick={resetSave}>RESET EXPLORATION</button>
             </div>
