@@ -220,12 +220,21 @@ export default function App() {
           <strong>Discover the seven districts</strong>
           <div className="progress-track"><span style={{ width: (discoveredDistricts.length / DISTRICTS.length * 100) + "%" }} /></div>
           <small>{discoveredDistricts.length} / {DISTRICTS.length} districts discovered</small>
-          <small>{collectedCollectibles.length} / {WORLD_COLLECTIBLES.length} keepsakes collected</small>\n          <small>{talkedToNpcIds.length} / {COMMUNITY_NPCS.length} neighbours met</small>
+          <small>{collectedCollectibles.length} / {WORLD_COLLECTIBLES.length} keepsakes collected</small>
+          <small>{talkedToNpcIds.length} / {COMMUNITY_NPCS.length} neighbours met</small>
           <small>{cityTourCompleted ? "Citywide tour complete · +500 credits" : "Visit all 7 districts · City tour reward: 500 credits"}</small>
           <small>Progress saved locally</small>
         </div>
 
-        {lastNpcGreeting && (\n          <div className="npc-dialogue" data-ui role="status">\n            <strong>Neighbourhood conversation</strong>\n            <p>{lastNpcGreeting}</p>\n            <button onClick={() => useGameStore.getState().clearNpcGreeting()}>CLOSE</button>\n          </div>\n        )}\n\n        <div className="mission-card" data-ui>
+        {lastNpcGreeting && (
+          <div className="npc-dialogue" data-ui role="status">
+            <strong>Neighbourhood conversation</strong>
+            <p>{lastNpcGreeting}</p>
+            <button onClick={() => useGameStore.getState().clearNpcGreeting()}>CLOSE</button>
+          </div>
+        )}
+
+        <div className="mission-card" data-ui>
           <span className="eyebrow">{deliveryMissionStatus === "completed" ? "MISSION COMPLETE" : deliveryMissionStatus === "active" ? "ACTIVE MISSION" : "FIRST STORY TASK"}</span>
           <strong>{missionTitle}</strong>
           <small>{missionDescription}</small>
