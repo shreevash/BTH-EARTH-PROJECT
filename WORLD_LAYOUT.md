@@ -1,6 +1,6 @@
 # GTV 6 World Layout (working draft v0.1)
 
-Status: **Planned**. This is a proposal for owner review. No geometry exists yet. Numbers marked TBD must be decided by measurement.
+Status: **Partial blockout implemented**. The seven district centres, starter buildings, district landmarks, local cross streets, inter-district road graph, shallow ocean plane, shoreline band and an invisible island boundary now exist in the procedural scene. This is still a greybox: the detailed coastline, top-down map, road-level junctions, bridges, elevations and chunk streaming are not complete. Numbers marked TBD must be decided by measurement.
 
 ## 1. Coordinate conventions (proposal)
 Right-handed, Y up, 1 unit = 1 metre, X east, Z south, origin at the home base. Chunk grid aligned to the origin. Chunk size TBD (candidates to benchmark: 128 m and 256 m).
@@ -27,11 +27,16 @@ Districts: d1_meridian_core, d2_sunline_coast, d3_lanternwick, d4_ironquay, d5_c
 - Pedestrian routes connect plazas, parks and the beachfront.
 All segments must join at junctions. No floating roads, accidental dead ends or sidewalks ending inside buildings.
 
-## 5. Connectivity graph (proposal)
-d1 connects to d2, d3, d4. d2 connects to d1, d7. d3 connects to d1, d5. d4 connects to d1, d7. d5 connects to d3, d6. d6 connects to d5, d7. d7 connects to d2, d4, d6. Every district is reachable from every other district. Final geography and a top-down map are the next deliverable.
+## 5. Connectivity graph (approved starter graph; blockout roads implemented)
+d1 connects to d2, d3, d4. d2 connects to d1, d7. d3 connects to d1, d5. d4 connects to d1, d7. d5 connects to d3, d6. d6 connects to d5, d7. d7 connects to d2, d4, d6. Every district is reachable from every other district. The current blockout creates a direct road segment for each listed edge. Junction shaping, curved alignments, bridges and the detailed top-down map remain the next deliverables.
 
-## 6. Chunking rules
+## 6. Current implementation notes
+- The world currently loads as one scene; no district/chunk streaming is implemented.
+- The visible island is a circular land mass with a shallow water plane and a sand-coloured shoreline band. The boundary collider prevents the player and test vehicle from leaving the blockout island.
+- Inter-district roads follow the stable connectivity graph above; local roads are simple cross streets around each district centre.
+
+## 7. Chunking rules
 Stable chunk IDs with neighbour lists and per-chunk asset manifests. Never unload the chunk containing the player or mission-critical objects. Load ahead of movement within a budget. No full-world load at startup. Developer view shows chunk boundaries.
 
-## 7. Greybox completion criteria
+## 8. Greybox completion criteria
 All seven districts exist and are connected. Major roads and bridges link the region. Coastline reads clearly from ground and map view. Each district has representative massing and at least two landmarks. The player can cross the blockout without falling through or getting trapped. Chunk loading is verified. Map and world coordinates agree. Placeholder objects and missing art are listed.
