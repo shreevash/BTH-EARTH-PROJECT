@@ -68,6 +68,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
     const delta = Math.min(frameDelta, 0.05);
     const position = body.translation();
     const velocity = body.linvel();
+    store.setPlayerPosition(position.x, position.z);
 
     forward.current.set(-Math.sin(yawRef.current), 0, -Math.cos(yawRef.current));
     right.current.set(Math.cos(yawRef.current), 0, -Math.sin(yawRef.current));
