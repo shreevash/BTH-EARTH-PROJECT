@@ -22,14 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            echo "::warning::package-lock.json is missing; running npm install instead of npm ci"
-            npm install --no-audit --no-fund
-          fi
+      - name: Install dependencies (reproducible)
+        run: npm ci
       - name: TypeScript check
         run: npm run typecheck
       - name: Production build
