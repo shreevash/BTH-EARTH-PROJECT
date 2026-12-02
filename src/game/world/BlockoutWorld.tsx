@@ -1,5 +1,5 @@
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { DISTRICTS, DISTRICT_CONNECTIONS } from "../districts";
 import { useGameStore } from "../store";
@@ -259,7 +259,7 @@ function DistrictLandmarks() {
 
   useLayoutEffect(() => {
     const object = new THREE.Object3D();
-    const apply = (ref: React.RefObject<THREE.InstancedMesh | null>, positions: Array<[number, number, number]>, scale: [number, number, number]) => {
+    const apply = (ref: RefObject<THREE.InstancedMesh | null>, positions: Array<[number, number, number]>, scale: [number, number, number]) => {
       if (!ref.current) return;
       positions.forEach((position, index) => {
         object.position.set(...position);
