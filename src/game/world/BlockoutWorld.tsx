@@ -1,7 +1,8 @@
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
-import { DISTRICTS, DISTRICT_CONNECTIONS } from "../districts";
+import { DISTRICTS } from "../districts";
+import { DISTRICT_ROAD_PATHS } from "../roadNetwork";
 import { useGameStore } from "../store";
 import { AmbientLife } from "./AmbientLife";
 import { WORLD_COLLECTIBLES } from "../collectibles";
@@ -284,8 +285,8 @@ function DistrictLandmarks() {
       <instancedMesh ref={benchLegs} args={[box, legMaterial, layout.legs.length]} />
       <instancedMesh ref={treeTrunks} args={[trunkGeometry, wood, layout.trunks.length]} />
       <instancedMesh ref={treeCanopies} args={[canopyGeometry, leafMaterial, layout.canopies.length]} />
-      <group position={[0, 0, 0]}>
-        <mesh position={[0, 0.18, 18]}>
+      <group position={[20, 0, -38]}>
+        <mesh position={[0, 0.18, 18]>
           <cylinderGeometry args={[8.5, 9.2, 0.36, 20]} />
           <meshStandardMaterial color="#b8b5a8" roughness={0.88} />
         </mesh>
@@ -455,7 +456,7 @@ function NatureTrees() {
   const trees: [number, number, number][] = [];
   for (let row = 0; row < 5; row += 1) {
     for (let col = 0; col < 6; col += 1) {
-      trees.push([-40 + col * 16 + (row % 2) * 5, -220 + row * 16, 0.8 + ((row + col) % 3) * 0.15]);
+      trees.push([-40 + col * 16 + (row % 2) * 5, -228 + row * 18, 0.8 + ((row + col) % 3) * 0.15]);
     }
   }
   return (
@@ -547,15 +548,12 @@ export function BlockoutWorld() {
         </mesh>
       ))}
 
-      {DISTRICT_CONNECTIONS.map(([fromId, toId]) => {
-        const from = DISTRICTS.find((district) => district.id === fromId);
-        const to = DISTRICTS.find((district) => district.id === toId);
-        if (!from || !to) return null;
-        return (
-          <RoadSegment key={"road-" + fromId + "-" + toId}
-            from={from.center} to={to.center} width={13} color="#303c40" marking />
-        );
-      })}
+      {DISTRICT_ROAD_PATHS.map((route) => route.points.slice(1).map((point, index) => (
+        <RoadSegment
+          key={"road-" + route.fromId + "-" + route.toId + "-" + index}
+          from={route.points[index]} to={point} width={13} color="#303c40" marking
+        />
+      ))) }
 
       {WORLD_COLLECTIBLES.filter((item) => !collectedCollectibles.includes(item.id)).map((item) => (
         <CollectibleMarker key={item.id} position={item.position} />
@@ -589,7 +587,7 @@ export function BlockoutWorld() {
       <CommunityNPCs />
       <MarketStall />
       <AmbientLife />
-      <group position={[0, 0, 0]}>
+      <group position={[-20, 0, -20]}>
         <mesh position={[0, 6, 0]} castShadow>
           <cylinderGeometry args={[8, 10, 12, 8]} />
           <meshStandardMaterial color="#b69a72" roughness={0.8} />
