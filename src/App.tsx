@@ -7,6 +7,7 @@ import { VehicleController } from "./game/vehicles/VehicleController";
 import type { VehiclePose } from "./game/vehicles/vehicleTypes";
 import { createGameInput, clearGameInput, type GameInput } from "./game/controls/input";
 import { DISTRICTS } from "./game/districts";
+import { VEHICLE_SPAWN } from "./game/worldLayout";
 import { useGameStore } from "./game/store";
 import { TouchControls } from "./ui/TouchControls";
 import { DELIVERY_MISSION } from "./game/missions/deliveryMission";
@@ -23,7 +24,7 @@ export default function App() {
   const keysRef = useRef(new Set<string>());
   const yawRef = useRef(0);
   const pitchRef = useRef(0.24);
-  const vehiclePoseRef = useRef<VehiclePose>({ x: 22, z: 0, yaw: 0 });
+  const vehiclePoseRef = useRef<VehiclePose>({ x: VEHICLE_SPAWN[0], z: VEHICLE_SPAWN[1], yaw: 0 });
   const mousePointer = useRef<number | null>(null);
   const lastMouse = useRef({ x: 0, y: 0 });
   const [quality, setQuality] = useState<"PHONE" | "PC">(
@@ -241,7 +242,7 @@ export default function App() {
         onPointerDown={onMouseDown} onPointerMove={onMouseMove} onPointerUp={onMouseEnd}
         onPointerCancel={onMouseEnd} onLostPointerCapture={onMouseEnd}>
         <Canvas shadows={quality === "PC"} dpr={quality === "PHONE" ? [0.8, 1] : [1, 1.35]}
-          camera={{ position: [0, 4, 9], fov: 58, near: 0.1, far: 620 }}
+          camera={{ position: [0, 4, 9], fov: 58, near: 0.1, far: 2800 }}
           gl={{ antialias: quality === "PC", powerPreference: "high-performance" }}>
           <Physics gravity={[0, -18, 0]} timeStep="vary" paused={paused || mapOpen || shopOpen || journalOpen}>
             <BlockoutWorld />
@@ -254,7 +255,7 @@ export default function App() {
         <header className="top-hud" data-ui>
           <div className="brand">
             <div className="brand-title">GTV <span>6</span></div>
-            <div className="brand-subtitle">OPEN WORLD · BLOCKOUT BUILD</div>
+            <div className="brand-subtitle">OPEN WORLD · COASTAL GREYBOX</div>
           </div>
           <div className="district-card">
             <span className="eyebrow">{isDriving ? "VEHICLE MODE" : "CURRENT DISTRICT"}</span>
@@ -341,7 +342,7 @@ export default function App() {
         {paused && (
           <div className="pause-overlay" data-ui>
             <div className="pause-panel">
-              <span className="eyebrow">GTV 6 · BLOCKOUT BUILD</span>
+              <span className="eyebrow">GTV 6 · COASTAL GREYBOX</span>
               <h2>Paused</h2>
               <p>Explore the blockout region, discover districts and try the compact test car. Progress is saved in this browser.</p>
               <button onClick={togglePause}>RESUME</button>
