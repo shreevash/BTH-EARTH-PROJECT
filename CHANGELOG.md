@@ -1,8 +1,11 @@
 # Changelog
 
 ## 2026-12-02
-- Added first fresh playable blockout: procedural seven-district island region, player capsule, camera, keyboard/touch movement, jump, district discovery and local prototype save.
-- Fixed a JSX syntax error in the first CI attempt; subsequent CI typecheck, production build and GitHub Pages deploy passed on commit 68ffa6a.
-- Preserved the three original baseline documents under docs/source.
-- Updated working GDD/TDD/milestones/design review to distinguish blockout implementation from planned game systems.
-- Manual PC/Android gameplay tests and performance measurements remain outstanding.
+
+- Gameplay: added a first delivery mission from Central Plaza to the Sunline Coast pier, with start/delivery interaction, completion reward credits and a mission HUD.
+- Save: added version-2 local progress saving for discoveries, mission status and credits, with migration from the earlier discovery-only save format.
+- World: replaced radial spoke roads with the approved district connectivity graph, added centre markings, shoreline band, shallow ocean plane and an island boundary collider.
+- Player/vehicle: player exits beside the vehicle relative to its current heading instead of always spawning on the world +X side.
+- Docs: updated world layout, milestones and known issues to distinguish implemented greybox systems from outstanding work.
+
+
