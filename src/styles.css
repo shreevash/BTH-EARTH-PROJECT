@@ -14,11 +14,16 @@ body{min-height:100vh;overflow:hidden}
 .objective-pill{display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid rgba(255,255,255,.32);border-radius:999px;background:rgba(17,28,31,.42);backdrop-filter:blur(10px);font-size:9px;font-weight:850;letter-spacing:.14em;color:#fff}
 .objective-pill i{width:7px;height:7px;border-radius:50%;background:#e7bd78;box-shadow:0 0 12px #e7bd78}
 .control-hint{position:absolute;z-index:3;left:50%;top:24px;transform:translateX(-50%);color:rgba(255,255,255,.8);font-size:9px;font-weight:800;letter-spacing:.12em;text-shadow:0 1px 6px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap}
-.control-hint b{color:#e7bd78;margin:0 6px}
+.control-hint b{color:#e7bd78;margin:0 5px}
 .mobile-hint{display:none}
 .joystick-zone{position:absolute;z-index:4;left:22px;bottom:26px;width:142px;height:142px;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none}
 .joystick-zone .nipple{z-index:2}
+.action-controls{display:none}
+.action-button{width:66px;height:66px;border:1px solid rgba(255,255,255,.48);border-radius:50%;background:rgba(20,34,39,.72);backdrop-filter:blur(8px);color:#fff;font:900 11px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 5px 18px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}
+.action-button:active{background:rgba(185,137,75,.88);transform:scale(.96)}
+.sprint-button{width:58px;height:58px}
+.jump-button{width:70px;height:70px;background:rgba(145,94,54,.78)}
 .build-watermark{position:absolute;z-index:3;right:22px;bottom:18px;color:rgba(255,255,255,.75);font-size:8px;font-weight:800;letter-spacing:.15em;text-shadow:0 1px 5px rgba(0,0,0,.8);pointer-events:none}
 .build-watermark span{color:#e7bd78;margin:0 5px}
-@media(pointer:coarse),(max-width:700px){.game-hud{inset:14px 16px auto}.control-hint{top:auto;bottom:34px;left:50%;font-size:8px}.desktop-hint{display:none}.mobile-hint{display:inline}.joystick-zone{left:12px;bottom:18px;width:132px;height:132px}.objective-pill{padding:8px 10px;font-size:8px}.brand-name{font-size:26px}.brand-subtitle{font-size:8px}.build-watermark{right:12px;bottom:10px;font-size:7px}}
-@media(max-width:420px){.joystick-zone{left:8px;bottom:12px;width:122px;height:122px}.control-hint{bottom:20px;left:58%;font-size:7px}.objective-pill{gap:6px}}
+@media(pointer:coarse),(max-width:700px){.game-hud{inset:14px 16px auto}.control-hint{top:auto;bottom:34px;left:50%;font-size:8px}.desktop-hint{display:none}.mobile-hint{display:inline}.joystick-zone{left:12px;bottom:18px;width:132px;height:132px}.objective-pill{padding:8px 10px;font-size:8px}.brand-name{font-size:26px}.brand-subtitle{font-size:8px}.build-watermark{right:12px;bottom:10px;font-size:7px}.action-controls{position:absolute;z-index:5;right:18px;bottom:30px;display:flex;align-items:flex-end;gap:13px}.control-hint{bottom:15px;left:50%;font-size:7px}}
+@media(max-width:420px){.joystick-zone{left:8px;bottom:12px;width:122px;height:122px}.control-hint{bottom:8px;left:50%;font-size:6px}.objective-pill{gap:6px}.action-controls{right:12px;bottom:22px;gap:9px}.action-button{width:60px;height:60px}.sprint-button{width:52px;height:52px}}

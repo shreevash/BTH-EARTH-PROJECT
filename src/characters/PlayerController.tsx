@@ -3,9 +3,15 @@ import { CapsuleCollider, RigidBody, type RapierRigidBody } from "@react-three/r
 import { useEffect, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
 
-export type PlayerInput = { x: number; y: number };
+export type PlayerInput = { x: number; y: number; sprint: boolean; jump: boolean };
 
-function PlayerAvatar({ visualRef }: { visualRef: MutableRefObject<THREE.Group | null> }) {
+function PlayerAvatar({ visualRef, leftLegRef, rightLegRef, leftArmRef, rightArmRef }: {
+  visualRef: MutableRefObject<THREE.Group | null>;
+  leftLegRef: MutableRefObject<THREE.Group | null>;
+  rightLegRef: MutableRefObject<THREE.Group | null>;
+  leftArmRef: MutableRefObject<THREE.Group | null>;
+  rightArmRef: MutableRefObject<THREE.Group | null>;
+}) {
   const skin = new THREE.MeshStandardMaterial({ color: "#b77e59", roughness: 0.82 });
   const jacket = new THREE.MeshStandardMaterial({ color: "#273c4b", roughness: 0.9 });
   const trim = new THREE.MeshStandardMaterial({ color: "#b18a55", roughness: 0.72 });
@@ -25,7 +31,6 @@ function PlayerAvatar({ visualRef }: { visualRef: MutableRefObject<THREE.Group |
       <mesh castShadow position={[0, 0.83, 0.015]} material={hair}>
         <sphereGeometry args={[0.207, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
       </mesh>
-      {/* Facial features on local +Z make the avatar front visibly distinguishable. */}
       {([-1, 1] as const).map((side) => (
         <mesh key={`eye-${side}`} position={[side * 0.072, 0.755, 0.177]} material={eyes}>
           <sphereGeometry args={[0.018, 10, 8]} />
@@ -40,22 +45,39 @@ function PlayerAvatar({ visualRef }: { visualRef: MutableRefObject<THREE.Group |
       <mesh castShadow position={[0, 0.02, -0.015]} material={trim}>
         <boxGeometry args={[0.42, 0.1, 0.34]} />
       </mesh>
-      {([-1, 1] as const).map((side) => (
-        <group key={side} position={[side * 0.17, 0.06, 0]}>
-          <mesh castShadow position={[0, -0.17, 0]} material={trousers}>
-            <capsuleGeometry args={[0.105, 0.36, 4, 8]} />
-          </mesh>
-          <mesh castShadow position={[0, -0.39, -0.045]} material={boots}>
-            <boxGeometry args={[0.19, 0.12, 0.32]} />
-          </mesh>
-          <mesh castShadow position={[side * 0.02, 0.34, 0]} rotation={[0, 0, side * -0.13]} material={jacket}>
-            <capsuleGeometry args={[0.09, 0.3, 4, 8]} />
-          </mesh>
-          <mesh castShadow position={[side * 0.025, 0.16, -0.015]} material={skin}>
-            <sphereGeometry args={[0.075, 12, 10]} />
-          </mesh>
-        </group>
-      ))}
+
+      <group ref={leftLegRef} position={[-0.17, 0.06, 0]}>
+        <mesh castShadow position={[0, -0.17, 0]} material={trousers}>
+          <capsuleGeometry args={[0.105, 0.36, 4, 8]} />
+        </mesh>
+        <mesh castShadow position={[0, -0.39, -0.045]} material={boots}>
+          <boxGeometry args={[0.19, 0.12, 0.32]} />
+        </mesh>
+      </group>
+      <group ref={rightLegRef} position={[0.17, 0.06, 0]}>
+        <mesh castShadow position={[0, -0.17, 0]} material={trousers}>
+          <capsuleGeometry args={[0.105, 0.36, 4, 8]} />
+        </mesh>
+        <mesh castShadow position={[0, -0.39, -0.045]} material={boots}>
+          <boxGeometry args={[0.19, 0.12, 0.32]} />
+        </mesh>
+      </group>
+      <group ref={leftArmRef} position={[-0.31, 0.49, 0]}>
+        <mesh castShadow position={[0, -0.13, 0]} rotation={[0, 0, 0.13]} material={jacket}>
+          <capsuleGeometry args={[0.09, 0.3, 4, 8]} />
+        </mesh>
+        <mesh castShadow position={[-0.025, -0.31, 0.015]} material={skin}>
+          <sphereGeometry args={[0.075, 12, 10]} />
+        </mesh>
+      </group>
+      <group ref={rightArmRef} position={[0.31, 0.49, 0]}>
+        <mesh castShadow position={[0, -0.13, 0]} rotation={[0, 0, -0.13]} material={jacket}>
+          <capsuleGeometry args={[0.09, 0.3, 4, 8]} />
+        </mesh>
+        <mesh castShadow position={[0.025, -0.31, 0.015]} material={skin}>
+          <sphereGeometry args={[0.075, 12, 10]} />
+        </mesh>
+      </group>
       <mesh castShadow position={[0, 0.35, -0.15]} material={trim}>
         <boxGeometry args={[0.055, 0.42, 0.035]} />
       </mesh>
@@ -70,13 +92,17 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
 }) {
   const bodyRef = useRef<RapierRigidBody>(null);
   const visualRef = useRef<THREE.Group>(null);
+  const leftLegRef = useRef<THREE.Group>(null);
+  const rightLegRef = useRef<THREE.Group>(null);
+  const leftArmRef = useRef<THREE.Group>(null);
+  const rightArmRef = useRef<THREE.Group>(null);
   const keys = useRef(new Set<string>());
+  const jumpLatch = useRef(false);
   const desiredCamera = useRef(new THREE.Vector3());
   const cameraTarget = useRef(new THREE.Vector3());
-  const movement = useRef(new THREE.Vector2());
 
   useEffect(() => {
-    const accepted = new Set(["w", "a", "s", "d", "shift", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
+    const accepted = new Set(["w", "a", "s", "d", "shift", " ", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
       if (accepted.has(key)) {
@@ -85,7 +111,11 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
       }
     };
     const onKeyUp = (event: KeyboardEvent) => keys.current.delete(event.key.toLowerCase());
-    const clearKeys = () => keys.current.clear();
+    const clearKeys = () => {
+      keys.current.clear();
+      inputRef.current.sprint = false;
+      inputRef.current.jump = false;
+    };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", clearKeys);
@@ -96,7 +126,7 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
       window.removeEventListener("blur", clearKeys);
       document.removeEventListener("visibilitychange", clearKeys);
     };
-  }, []);
+  }, [inputRef]);
 
   useFrame((state, delta) => {
     const body = bodyRef.current;
@@ -118,26 +148,45 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
     const right = rightInput / divisor;
     const yaw = yawRef.current;
 
-    // Camera-relative basis from the orbit camera position (sin(yaw), cos(yaw)).
-    // Forward points away from the camera; screen-right is (cos(yaw), 0, -sin(yaw)).
-    // This keeps joystick LEFT/RIGHT aligned with the visible screen at every camera angle.
+    // Camera-relative basis: preserve the validated joystick/camera directions.
     const moveX = -Math.sin(yaw) * forward + Math.cos(yaw) * right;
     const moveZ = -Math.cos(yaw) * forward - Math.sin(yaw) * right;
-    movement.current.set(moveX, moveZ);
-
     const velocity = body.linvel();
-    const speed = pressed.has("shift") ? 7.1 : 4.8;
+    const sprinting = pressed.has("shift") || inputRef.current.sprint;
+    const speed = sprinting ? 7.1 : 4.8;
     body.setLinvel({ x: moveX * speed, y: velocity.y, z: moveZ * speed }, true);
 
+    const position = body.translation();
+    const grounded = position.y <= 0.82 && velocity.y <= 0.18;
+    const jumpRequested = pressed.has(" ") || inputRef.current.jump;
+    if (jumpRequested && !jumpLatch.current && grounded) {
+      body.applyImpulse({ x: 0, y: 5.2, z: 0 }, true);
+      jumpLatch.current = true;
+    }
+    if (!jumpRequested) jumpLatch.current = false;
+    inputRef.current.jump = false;
+
+    const moving = length > 0.08;
+    const airborne = !grounded;
     if (visualRef.current) {
-      // Camera position is (sin(yaw), cos(yaw)); face directly away from it.
-      // The avatar's local +Z therefore rotates to (-sin(yaw), -cos(yaw)).
       visualRef.current.rotation.y = Math.PI + yaw;
-      const moving = length > 0.08;
-      visualRef.current.position.y = moving ? Math.sin(state.clock.elapsedTime * 10) * 0.025 : 0;
+      visualRef.current.position.y = grounded && moving
+        ? Math.abs(Math.sin(state.clock.elapsedTime * (sprinting ? 13 : 9))) * 0.035
+        : 0;
     }
 
-    const position = body.translation();
+    // Lightweight procedural gait: alternating legs and counter-swinging arms.
+    const gait = state.clock.elapsedTime * (sprinting ? 13 : 9);
+    const stride = moving && grounded ? (sprinting ? 0.78 : 0.52) : 0;
+    if (leftLegRef.current) leftLegRef.current.rotation.x = Math.sin(gait) * stride + (airborne ? -0.22 : 0);
+    if (rightLegRef.current) rightLegRef.current.rotation.x = Math.sin(gait + Math.PI) * stride + (airborne ? -0.22 : 0);
+    if (leftArmRef.current) leftArmRef.current.rotation.x = moving && grounded
+      ? Math.sin(gait + Math.PI) * stride * 0.78
+      : airborne ? -0.55 : 0;
+    if (rightArmRef.current) rightArmRef.current.rotation.x = moving && grounded
+      ? Math.sin(gait) * stride * 0.78
+      : airborne ? -0.55 : 0;
+
     const targetY = position.y + 0.7;
     const distance = 6.6;
     const pitch = pitchRef.current;
@@ -165,7 +214,13 @@ export function PlayerController({ inputRef, yawRef, pitchRef }: {
       ccd
     >
       <CapsuleCollider args={[0.43, 0.25]} />
-      <PlayerAvatar visualRef={visualRef} />
+      <PlayerAvatar
+        visualRef={visualRef}
+        leftLegRef={leftLegRef}
+        rightLegRef={rightLegRef}
+        leftArmRef={leftArmRef}
+        rightArmRef={rightArmRef}
+      />
     </RigidBody>
   );
 }

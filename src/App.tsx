@@ -6,7 +6,7 @@ import { PrototypeWorld } from "./world/PrototypeWorld";
 import { VirtualJoystick } from "./ui/VirtualJoystick";
 
 export default function App() {
-  const inputRef = useRef<PlayerInput>({ x: 0, y: 0 });
+  const inputRef = useRef<PlayerInput>({ x: 0, y: 0, sprint: false, jump: false });
   const yawRef = useRef(0);
   const pitchRef = useRef(0.24);
   const lookPointer = useRef<number | null>(null);
@@ -34,6 +34,10 @@ export default function App() {
   const onLookEnd = (event: ReactPointerEvent<HTMLElement>) => {
     if (lookPointer.current === event.pointerId) lookPointer.current = null;
   };
+
+  const startSprint = () => { inputRef.current.sprint = true; };
+  const stopSprint = () => { inputRef.current.sprint = false; };
+  const requestJump = () => { inputRef.current.jump = true; };
 
   return (
     <main className="game-shell">
@@ -69,11 +73,29 @@ export default function App() {
         </header>
 
         <div className="control-hint hud-ui">
-          <span className="desktop-hint">WASD MOVE <b>·</b> DRAG LOOK</span>
-          <span className="mobile-hint">LEFT JOYSTICK MOVE <b>·</b> RIGHT SIDE DRAG LOOK</span>
+          <span className="desktop-hint">WASD MOVE <b>·</b> SHIFT SPRINT <b>·</b> SPACE JUMP <b>·</b> DRAG LOOK</span>
+          <span className="mobile-hint">JOYSTICK MOVE <b>·</b> RUN + JUMP <b>·</b> DRAG LOOK</span>
         </div>
 
         <VirtualJoystick inputRef={inputRef} />
+
+        <div className="action-controls hud-ui">
+          <button
+            type="button"
+            className="action-button sprint-button"
+            aria-label="Hold to sprint"
+            onPointerDown={startSprint}
+            onPointerUp={stopSprint}
+            onPointerCancel={stopSprint}
+            onPointerLeave={stopSprint}
+          >RUN</button>
+          <button
+            type="button"
+            className="action-button jump-button"
+            aria-label="Jump"
+            onPointerDown={requestJump}
+          >JUMP</button>
+        </div>
 
         <div className="build-watermark hud-ui">GTV 6 <span>·</span> ORIGINAL GAME PROTOTYPE</div>
       </section>
