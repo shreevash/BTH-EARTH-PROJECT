@@ -6,7 +6,9 @@ import type { GameInput } from "../controls/input";
 import type { VehiclePose } from "./vehicleTypes";
 import { useGameStore } from "../store";
 import { DELIVERY_MISSION, getDeliveryMissionInteraction } from "../missions/deliveryMission";
-import { VEHICLE_SPAWN, VEHICLE_SPAWN_YAW } from "../worldLayout";
+import { VEHICLE_SPAWN, VEHICLE_SPAWN_DIRECTION } from "../worldLayout";
+
+const VEHICLE_SPAWN_YAW = Math.atan2(-VEHICLE_SPAWN_DIRECTION[0], -VEHICLE_SPAWN_DIRECTION[1]);
 
 
 interface VehicleControllerProps {
