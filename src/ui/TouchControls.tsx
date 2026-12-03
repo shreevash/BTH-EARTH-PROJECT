@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 
 interface TouchControlsProps {
@@ -7,6 +7,8 @@ interface TouchControlsProps {
   onJump: () => void;
   onSprint: (pressed: boolean) => void;
   onBrake: (pressed: boolean) => void;
+  onSteer: (x: number) => void;
+  onAccelerate: (pressed: boolean) => void;
   onAction: () => void;
   actionLabel: string | null;
   onPause: () => void;
@@ -14,18 +16,27 @@ interface TouchControlsProps {
   isDriving: boolean;
 }
 
-export function TouchControls({ onMove, onLook, onJump, onSprint, onBrake, onAction, actionLabel, onPause, paused, isDriving }: TouchControlsProps) {
+export function TouchControls({
+  onMove, onLook, onJump, onSprint, onBrake, onSteer, onAccelerate,
+  onAction, actionLabel, onPause, paused, isDriving,
+}: TouchControlsProps) {
   const joystickPointer = useRef<number | null>(null);
   const joystickCenter = useRef({ x: 0, y: 0 });
+  const steeringPointer = useRef<number | null>(null);
   const lookPointers = useRef(new Map<number, { x: number; y: number }>());
+  const [steeringVisual, setSteeringVisual] = useState(0);
 
   useEffect(() => {
     const resetPointers = () => {
       joystickPointer.current = null;
+      steeringPointer.current = null;
       lookPointers.current.clear();
       onMove(0, 0);
+      onSteer(0);
+      onAccelerate(false);
       onSprint(false);
       onBrake(false);
+      setSteeringVisual(0);
     };
     if (paused) resetPointers();
     window.addEventListener("blur", resetPointers);
@@ -34,7 +45,7 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onBrake, onAct
       window.removeEventListener("blur", resetPointers);
       document.removeEventListener("visibilitychange", resetPointers);
     };
-  }, [paused, onMove, onSprint, onBrake]);
+  }, [paused, onMove, onSteer, onAccelerate, onSprint, onBrake]);
 
   const updateJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (paused) return;
@@ -60,13 +71,35 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onBrake, onAct
     updateJoystick(event);
   };
   const onJoystickMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (paused) return;
-    if (joystickPointer.current !== event.pointerId) return;
+    if (paused || joystickPointer.current !== event.pointerId) return;
     event.preventDefault(); updateJoystick(event);
   };
   const onJoystickEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (joystickPointer.current !== event.pointerId) return;
     joystickPointer.current = null; onMove(0, 0);
+  };
+  const updateSteering = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const normalized = Math.max(-1, Math.min(1, (event.clientX - (rect.left + rect.width / 2)) / (rect.width * 0.42)));
+    onSteer(normalized);
+    setSteeringVisual(normalized);
+  };
+  const onSteeringDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (paused || steeringPointer.current !== null) return;
+    event.preventDefault(); event.stopPropagation();
+    steeringPointer.current = event.pointerId;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    updateSteering(event);
+  };
+  const onSteeringMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (paused || steeringPointer.current !== event.pointerId) return;
+    event.preventDefault(); updateSteering(event);
+  };
+  const onSteeringEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (steeringPointer.current !== event.pointerId) return;
+    steeringPointer.current = null;
+    onSteer(0);
+    setSteeringVisual(0);
   };
   const onLookDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (paused) return;
@@ -88,32 +121,68 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onBrake, onAct
     <div className="touch-layer" data-ui>
       <div className="look-zone" aria-label="Drag to rotate camera"
         onPointerDown={onLookDown} onPointerMove={onLookMove} onPointerUp={onLookEnd}
-        onPointerCancel={onLookEnd} onLostPointerCapture={onLookEnd} style={{ pointerEvents: paused ? "none" : "auto" }} />
-      <div className="joystick" aria-label="Movement joystick"
-        onPointerDown={onJoystickDown} onPointerMove={onJoystickMove} onPointerUp={onJoystickEnd}
-        onPointerCancel={onJoystickEnd} onLostPointerCapture={onJoystickEnd} style={{ pointerEvents: paused ? "none" : "auto" }}>
-        <span className="joystick-ring" /><span className="joystick-center" />
-      </div>
-      <div className="touch-actions">
-        {actionLabel && <button className="touch-button discover-button" disabled={paused} onPointerDown={(event) => {
-          if (paused) return;
-          event.preventDefault(); event.stopPropagation(); onAction();
-        }}>{actionLabel}</button>}
-        <button className="touch-button sprint-button" disabled={paused} onPointerDown={(event) => {
-          if (paused) return;
-          event.preventDefault(); event.stopPropagation(); onSprint(true);
-        }} onPointerUp={() => onSprint(false)} onPointerCancel={() => onSprint(false)}
-          onLostPointerCapture={() => onSprint(false)}>{isDriving ? "BOOST" : "RUN"}</button>
-        {isDriving && <button className="touch-button brake-button" disabled={paused} onPointerDown={(event) => {
-          if (paused) return;
-          event.preventDefault(); event.stopPropagation(); onBrake(true);
-        }} onPointerUp={() => onBrake(false)} onPointerCancel={() => onBrake(false)}
-          onLostPointerCapture={() => onBrake(false)}>BRAKE</button>}
-        {!isDriving && <button className="touch-button jump-button" disabled={paused} onPointerDown={(event) => {
-          if (paused) return;
-          event.preventDefault(); event.stopPropagation(); onJump();
-        }}>JUMP</button>}
-      </div>
+        onPointerCancel={onLookEnd} onLostPointerCapture={onLookEnd}
+        style={{ pointerEvents: paused ? "none" : "auto" }} />
+      {!isDriving && (
+        <div className="joystick" aria-label="Movement joystick"
+          onPointerDown={onJoystickDown} onPointerMove={onJoystickMove} onPointerUp={onJoystickEnd}
+          onPointerCancel={onJoystickEnd} onLostPointerCapture={onJoystickEnd}
+          style={{ pointerEvents: paused ? "none" : "auto" }}>
+          <span className="joystick-ring" /><span className="joystick-center" />
+        </div>
+      )}
+      {isDriving ? (
+        <>
+          <div className="steering-wheel" aria-label="Drag left or right to steer"
+            onPointerDown={onSteeringDown} onPointerMove={onSteeringMove} onPointerUp={onSteeringEnd}
+            onPointerCancel={onSteeringEnd} onLostPointerCapture={onSteeringEnd}
+            style={{ pointerEvents: paused ? "none" : "auto" }}>
+            <span className="steering-wheel-rotor" style={{ transform: `rotate(${steeringVisual * 125}deg)` }}>
+              <i /><b /><em />
+            </span>
+            <span className="steering-wheel-hub" />
+          </div>
+          <div className="car-pedals" style={{ pointerEvents: paused ? "none" : "auto" }}>
+            <div className="car-action-row">
+              {actionLabel && <button className="touch-button discover-button" disabled={paused} onPointerDown={(event) => {
+                if (paused) return;
+                event.preventDefault(); event.stopPropagation(); onAction();
+              }}>{actionLabel}</button>}
+              <button className="touch-button sprint-button" disabled={paused} onPointerDown={(event) => {
+                if (paused) return;
+                event.preventDefault(); event.stopPropagation(); onSprint(true);
+              }} onPointerUp={() => onSprint(false)} onPointerCancel={() => onSprint(false)}
+                onLostPointerCapture={() => onSprint(false)}>BOOST</button>
+            </div>
+            <div className="pedal-row">
+              <button className="touch-button brake-button pedal-button" disabled={paused}
+                onPointerDown={(event) => { if (paused) return; event.preventDefault(); event.stopPropagation(); onBrake(true); }}
+                onPointerUp={() => onBrake(false)} onPointerCancel={() => onBrake(false)}
+                onLostPointerCapture={() => onBrake(false)}>BRAKE</button>
+              <button className="touch-button accelerator-button pedal-button" disabled={paused}
+                onPointerDown={(event) => { if (paused) return; event.preventDefault(); event.stopPropagation(); onAccelerate(true); }}
+                onPointerUp={() => onAccelerate(false)} onPointerCancel={() => onAccelerate(false)}
+                onLostPointerCapture={() => onAccelerate(false)}>GAS</button>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="touch-actions">
+          {actionLabel && <button className="touch-button discover-button" disabled={paused} onPointerDown={(event) => {
+            if (paused) return;
+            event.preventDefault(); event.stopPropagation(); onAction();
+          }}>{actionLabel}</button>}
+          <button className="touch-button sprint-button" disabled={paused} onPointerDown={(event) => {
+            if (paused) return;
+            event.preventDefault(); event.stopPropagation(); onSprint(true);
+          }} onPointerUp={() => onSprint(false)} onPointerCancel={() => onSprint(false)}
+            onLostPointerCapture={() => onSprint(false)}>RUN</button>
+          <button className="touch-button jump-button" disabled={paused} onPointerDown={(event) => {
+            if (paused) return;
+            event.preventDefault(); event.stopPropagation(); onJump();
+          }}>JUMP</button>
+        </div>
+      )}
       <button className="pause-button" aria-label="Pause" onClick={onPause}>Ⅱ</button>
     </div>
   );
