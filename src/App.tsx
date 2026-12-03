@@ -100,7 +100,8 @@ export default function App() {
     const keys = keysRef.current;
     const refreshMovement = () => {
       input.moveX = Number(keys.has("KeyD") || keys.has("ArrowRight")) - Number(keys.has("KeyA") || keys.has("ArrowLeft"));
-      input.moveY = Number(keys.has("KeyW") || keys.has("ArrowUp")) - Number(keys.has("KeyS") || keys.has("ArrowDown"));
+      input.moveY = Number(keys.has("KeyW") || keys.has("ArrowUp"));
+      input.reverse = useGameStore.getState().isDriving && (keys.has("KeyS") || keys.has("ArrowDown"));
     };
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -207,6 +208,9 @@ export default function App() {
   const setAccelerate = useCallback((pressed: boolean) => {
     inputRef.current.moveY = pressed ? 1 : 0;
   }, []);
+  const setReverse = useCallback((pressed: boolean) => {
+    inputRef.current.reverse = pressed;
+  }, []);
   const requestAction = () => { inputRef.current.interactPressed = true; };
   const togglePause = () => {
     clearGameInput(inputRef.current);
@@ -276,7 +280,7 @@ export default function App() {
           <div className="district-card">
             <span className="eyebrow">{isDriving ? "VEHICLE MODE" : "CURRENT DISTRICT"}</span>
             <strong>{isDriving ? "Compact Test Car" : currentDistrict.name}</strong>
-            <small>{isDriving ? "W/S accelerate · A/D steer · Space brake · E exit" : currentDistrict.type}</small>
+            <small>{isDriving ? "W accelerate · S reverse · A/D steer · Space brake · E exit" : currentDistrict.type}</small>
             {isDriving && <small className="vehicle-speed">SPEED · {vehicleSpeedKmh} KM/H <span className="vehicle-gear">GEAR · {vehicleGear}</span></small>}
             <small>Credits: {credits}</small>
           <small>Outfit: {equippedOutfitId === "outfit_default" ? "Everyday Traveller" : equippedOutfitId.replace("outfit_", "").replace("_", " ")}</small>
@@ -340,8 +344,8 @@ export default function App() {
         ) : null}
 
         <div className="bottom-hint" data-ui>
-          <span className="pc-hint">{isDriving ? "W/S ACCELERATE/REVERSE · A/D STEER · SPACE BRAKE · SHIFT BOOST · E EXIT · DRAG LOOK" : "WASD MOVE · CTRL WALK · SHIFT RUN · SPACE JUMP · E ACTION · DRAG LOOK"}</span>
-          <span className="phone-hint">{isDriving ? "LEFT/RIGHT STEER · GAS · BRAKE · BOOST · EXIT · DRAG LOOK" : "JOYSTICK MOVE · RIGHT SIDE LOOK · ACTION BUTTON"}</span>
+          <span className="pc-hint">{isDriving ? "W ACCELERATE · S REVERSE · A/D STEER · SPACE BRAKE · SHIFT BOOST · E EXIT · DRAG LOOK" : "WASD MOVE · CTRL WALK · SHIFT RUN · SPACE JUMP · E ACTION · DRAG LOOK"}</span>
+          <span className="phone-hint">{isDriving ? "LEFT/RIGHT STEER · GAS · BRAKE · REV · BOOST · EXIT · DRAG LOOK" : "JOYSTICK MOVE · RIGHT SIDE LOOK · ACTION BUTTON"}</span>
         </div>
 
         <button className="map-button" data-ui onClick={openMap}>MAP</button>
@@ -356,6 +360,7 @@ export default function App() {
           onBrake={setBrake}
           onSteer={setSteer}
           onAccelerate={setAccelerate}
+          onReverse={setReverse}
           onAction={requestAction} actionLabel={actionLabel} onPause={togglePause}
           paused={paused || mapOpen || shopOpen || journalOpen} isDriving={isDriving} />
 
