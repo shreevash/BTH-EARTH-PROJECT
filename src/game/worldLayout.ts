@@ -25,6 +25,27 @@ export const DISTRICT_BEACON_OFFSETS: Record<string, WorldPoint> = {
   d7_gullwing_gateway: [10, 10],
 };
 
+// Bench and tree positions are authored relative to district anchors and audited against roads.
+export const DISTRICT_BENCH_OFFSETS: Record<string, WorldPoint[]> = {
+  d1_meridian_core: [[-20, 20], [14, -26]],
+  d2_sunline_coast: [[-20, 20], [20, -20]],
+  d3_lanternwick: [[-20, 20], [20, -20]],
+  d4_ironquay: [[-20, 20], [10, -26]],
+  d5_cedar_rise: [[-20, 20], [20, -20]],
+  d6_willowmere_reserve: [[-20, 20], [16, -24]],
+  d7_gullwing_gateway: [[-20, 20], [20, -20]],
+};
+
+export const DISTRICT_TREE_OFFSETS: Record<string, WorldPoint[]> = {
+  d1_meridian_core: [[-26, 25]],
+  d2_sunline_coast: [[-25, -24], [27, -26]],
+  d3_lanternwick: [[-25, 24], [26, 25], [-28, -25]],
+  d4_ironquay: [[-26, 25]],
+  d5_cedar_rise: [[-25, 24], [26, 25], [-36, -17]],
+  d6_willowmere_reserve: [[-25, 24], [26, 25], [-28, -25]],
+  d7_gullwing_gateway: [[-26, 25]],
+};
+
 // World-space shoreline controls. These are deliberately irregular, not a circular island.
 export const MAINLAND_SHORELINE: WorldPoint[] = [
   [-1050,-650],[-980,-830],[-720,-900],[-350,-920],[0,-880],[330,-790],
