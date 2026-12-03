@@ -38,11 +38,11 @@ export const DISTRICT_BENCH_OFFSETS: Record<string, WorldPoint[]> = {
 
 export const DISTRICT_TREE_OFFSETS: Record<string, WorldPoint[]> = {
   d1_meridian_core: [[-26, 25]],
-  d2_sunline_coast: [[-25, -24], [27, -26]],
-  d3_lanternwick: [[-25, 24], [26, 25], [-28, -25]],
+  d2_sunline_coast: [[-25, -24], [21, -26]],
+  d3_lanternwick: [[-25, 24], [20, 25], [-28, -25]],
   d4_ironquay: [[-26, 25]],
-  d5_cedar_rise: [[-25, 24], [26, 25], [-36, -17]],
-  d6_willowmere_reserve: [[-25, 24], [26, 25], [-28, -25]],
+  d5_cedar_rise: [[-25, 24], [-20, 25], [-36, -17]],
+  d6_willowmere_reserve: [[-25, 24], [26, 25], [-28, -19]],
   d7_gullwing_gateway: [[-26, 25]],
 };
 
