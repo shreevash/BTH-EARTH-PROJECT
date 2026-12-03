@@ -6,6 +6,7 @@ interface TouchControlsProps {
   onLook: (dx: number, dy: number) => void;
   onJump: () => void;
   onSprint: (pressed: boolean) => void;
+  onBrake: (pressed: boolean) => void;
   onAction: () => void;
   actionLabel: string | null;
   onPause: () => void;
@@ -13,7 +14,7 @@ interface TouchControlsProps {
   isDriving: boolean;
 }
 
-export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, actionLabel, onPause, paused, isDriving }: TouchControlsProps) {
+export function TouchControls({ onMove, onLook, onJump, onSprint, onBrake, onAction, actionLabel, onPause, paused, isDriving }: TouchControlsProps) {
   const joystickPointer = useRef<number | null>(null);
   const joystickCenter = useRef({ x: 0, y: 0 });
   const lookPointers = useRef(new Map<number, { x: number; y: number }>());
@@ -24,6 +25,7 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, acti
       lookPointers.current.clear();
       onMove(0, 0);
       onSprint(false);
+      onBrake(false);
     };
     if (paused) resetPointers();
     window.addEventListener("blur", resetPointers);
@@ -32,7 +34,7 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, acti
       window.removeEventListener("blur", resetPointers);
       document.removeEventListener("visibilitychange", resetPointers);
     };
-  }, [paused, onMove, onSprint]);
+  }, [paused, onMove, onSprint, onBrake]);
 
   const updateJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (paused) return;
@@ -102,6 +104,11 @@ export function TouchControls({ onMove, onLook, onJump, onSprint, onAction, acti
           event.preventDefault(); event.stopPropagation(); onSprint(true);
         }} onPointerUp={() => onSprint(false)} onPointerCancel={() => onSprint(false)}
           onLostPointerCapture={() => onSprint(false)}>{isDriving ? "BOOST" : "RUN"}</button>
+        {isDriving && <button className="touch-button brake-button" disabled={paused} onPointerDown={(event) => {
+          if (paused) return;
+          event.preventDefault(); event.stopPropagation(); onBrake(true);
+        }} onPointerUp={() => onBrake(false)} onPointerCancel={() => onBrake(false)}
+          onLostPointerCapture={() => onBrake(false)}>BRAKE</button>}
         {!isDriving && <button className="touch-button jump-button" disabled={paused} onPointerDown={(event) => {
           if (paused) return;
           event.preventDefault(); event.stopPropagation(); onJump();
