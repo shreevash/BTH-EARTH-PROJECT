@@ -1,6 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 import { Physics } from "@react-three/rapier";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { BlockoutWorld } from "./game/world/BlockoutWorld";
 import { PlayerController } from "./game/player/PlayerController";
 import { VehicleController } from "./game/vehicles/VehicleController";
@@ -190,10 +190,16 @@ export default function App() {
   const onMouseEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (mousePointer.current === event.pointerId) mousePointer.current = null;
   };
-  const setMove = (x: number, y: number) => {
+  const setMove = useCallback((x: number, y: number) => {
     inputRef.current.moveX = x;
     inputRef.current.moveY = y;
-  };
+  }, []);
+  const setSprint = useCallback((pressed: boolean) => {
+    inputRef.current.sprint = pressed;
+  }, []);
+  const setBrake = useCallback((pressed: boolean) => {
+    inputRef.current.brake = pressed;
+  }, []);
   const requestAction = () => { inputRef.current.interactPressed = true; };
   const togglePause = () => {
     clearGameInput(inputRef.current);
@@ -339,8 +345,8 @@ export default function App() {
 
         <TouchControls onMove={setMove} onLook={applyLook}
           onJump={() => { inputRef.current.jumpPressed = true; }}
-          onSprint={(pressed) => { inputRef.current.sprint = pressed; }}
-          onBrake={(pressed) => { inputRef.current.brake = pressed; }}
+          onSprint={setSprint}
+          onBrake={setBrake}
           onAction={requestAction} actionLabel={actionLabel} onPause={togglePause}
           paused={paused || mapOpen || shopOpen || journalOpen} isDriving={isDriving} />
 
