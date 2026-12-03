@@ -323,17 +323,17 @@ function DistrictLandmarks() {
       </group>
       <group position={[PORT_LANDMARK_POSITION[0], 0, PORT_LANDMARK_POSITION[1]]}>
         {[-20, 0, 20].map((x, index) => (
-          <mesh key={x} position={[x, 2.1 + (index % 2) * 2.5, -24]}>
+          <mesh key={x} position={[x, 2.1 + (index % 2) * 2.5, 24]}>
             <boxGeometry args={[13, 4.2, 8]} />
             <meshStandardMaterial color={index === 1 ? "#8b6852" : "#657c80"} roughness={0.86} metalness={0.12} />
           </mesh>
         ))}
-        <mesh position={[0, 8, -24]}>
+        <mesh position={[0, 8, 24]}>
           <boxGeometry args={[54, 0.8, 1.2]} />
           <meshStandardMaterial color="#59666a" metalness={0.48} roughness={0.62} />
         </mesh>
         {[-25, 25].map((x) => (
-          <mesh key={x} position={[x, 4, -24]}>
+          <mesh key={x} position={[x, 4, 24]}>
             <boxGeometry args={[0.8, 8, 1.2]} />
             <meshStandardMaterial color="#59666a" metalness={0.48} roughness={0.62} />
           </mesh>
