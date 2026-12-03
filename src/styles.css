@@ -276,3 +276,22 @@ button { font: inherit; cursor: pointer; }
 
 /* Automatic transmission readout */
 .vehicle-gear { display: inline-block; margin-left: 8px; padding: 3px 7px; border: 1px solid rgba(255,255,255,.28); border-radius: 6px; background: rgba(18,31,35,.82); color: #f4d28a; font-weight: 800; letter-spacing: .08em; }
+
+
+/* Dedicated reverse control stays above the left steering cluster. */
+.drive-reverse {
+  position: absolute;
+  left: 20px;
+  bottom: 104px;
+  width: 60px;
+  height: 48px;
+  border-radius: 13px;
+  border-color: rgba(255,205,190,.7);
+  background: rgba(145,65,54,.92);
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+.drive-reverse:active { background: rgba(185,76,59,.98); transform: scale(.96); }
+@media (max-width: 420px) {
+  .drive-reverse { left: 9px; bottom: 96px; width: 54px; height: 43px; }
+}

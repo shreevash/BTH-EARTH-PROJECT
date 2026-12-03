@@ -9,6 +9,7 @@ interface TouchControlsProps {
   onBrake: (pressed: boolean) => void;
   onSteer: (x: number) => void;
   onAccelerate: (pressed: boolean) => void;
+  onReverse: (pressed: boolean) => void;
   onAction: () => void;
   actionLabel: string | null;
   onPause: () => void;
@@ -17,7 +18,7 @@ interface TouchControlsProps {
 }
 
 export function TouchControls({
-  onMove, onLook, onJump, onSprint, onBrake, onSteer, onAccelerate,
+  onMove, onLook, onJump, onSprint, onBrake, onSteer, onAccelerate, onReverse,
   onAction, actionLabel, onPause, paused, isDriving,
 }: TouchControlsProps) {
   const joystickPointer = useRef<number | null>(null);
@@ -34,6 +35,7 @@ export function TouchControls({
       onMove(0, 0);
       onSteer(0);
       onAccelerate(false);
+      onReverse(false);
       onSprint(false);
       onBrake(false);
       setSteeringVisual(0);
@@ -45,7 +47,7 @@ export function TouchControls({
       window.removeEventListener("blur", resetPointers);
       document.removeEventListener("visibilitychange", resetPointers);
     };
-  }, [paused, onMove, onSteer, onAccelerate, onSprint, onBrake]);
+  }, [paused, onMove, onSteer, onAccelerate, onReverse, onSprint, onBrake]);
 
   const updateJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (paused) return;
@@ -143,6 +145,10 @@ export function TouchControls({
               onPointerUp={() => onSteer(0)} onPointerCancel={() => onSteer(0)}
               onLostPointerCapture={() => onSteer(0)}>▶</button>
           </div>
+          <button className="touch-button drive-reverse" aria-label="Hold to reverse" disabled={paused}
+            onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); onReverse(true); }}
+            onPointerUp={() => onReverse(false)} onPointerCancel={() => onReverse(false)}
+            onLostPointerCapture={() => onReverse(false)}>REV</button>
           <div className="drive-right-controls" style={{ pointerEvents: paused ? "none" : "auto" }}>
             <div className="drive-utility-row">
               <button className="touch-button sprint-button drive-boost" disabled={paused}

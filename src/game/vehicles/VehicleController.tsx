@@ -97,18 +97,46 @@ export function VehicleController({
     vehicleYaw.current -= input.moveX * delta * steeringRate * steeringAuthority * (projectedSpeed < -0.2 ? -1 : 1);
 
     forward.current.set(-Math.sin(vehicleYaw.current), 0, -Math.cos(vehicleYaw.current));
-    // 2.5x speed tuning: 135 km/h standard top speed, up to 198 km/h with boost.
-    const targetSpeed = input.brake
-      ? 0
-      : input.moveY > 0
-        ? (input.sprint ? 55 : 37.5) * Math.min(1, input.moveY)
-        : input.moveY < 0
-          ? -15 * Math.abs(input.moveY)
-          : 0;
-    const response = input.brake ? 16 : Math.abs(input.moveY) > 0.01 ? 6.5 : 2.8;
-    const blend = 1 - Math.exp(-response * delta);
     const currentSpeed = velocity.x * forward.current.x + velocity.z * forward.current.z;
-    const speed = currentSpeed + (targetSpeed - currentSpeed) * blend;
+    const currentSpeedKmh = Math.abs(currentSpeed) * 3.6;
+    const reverseRequested = input.reverse;
+    const direction = reverseRequested ? -1 : 1;
+
+    // Six real drive ranges: each gear changes both acceleration and its speed ceiling.
+    const gearSpeedCaps = [7.0, 12.0, 18.0, 25.0, 32.0, 37.5];
+    const gearAcceleration = [3.0, 2.6, 2.25, 1.9, 1.6, 1.35];
+    const upshiftAt = [22, 40, 62, 88, 114];
+    const downshiftAt = [15, 32, 52, 76, 101];
+
+    if (reverseRequested) {
+      automaticGear.current = 1;
+      store.setVehicleGear("R");
+    } else {
+      while (automaticGear.current < 6 && currentSpeedKmh >= upshiftAt[automaticGear.current - 1]) automaticGear.current += 1;
+      while (automaticGear.current > 1 && currentSpeedKmh < downshiftAt[automaticGear.current - 2]) automaticGear.current -= 1;
+      store.setVehicleGear(`D${automaticGear.current}`);
+    }
+
+    let speed = currentSpeed;
+    if (input.brake) {
+      const brakingStep = 12.5 * delta;
+      speed = Math.abs(speed) <= brakingStep ? 0 : speed - Math.sign(speed) * brakingStep;
+    } else if (reverseRequested || input.moveY > 0.01) {
+      const throttle = reverseRequested ? 1 : Math.min(1, input.moveY);
+      // A direction change first brakes the car; it cannot instantly snap through zero.
+      if (Math.abs(speed) > 0.35 && Math.sign(speed) !== direction) {
+        speed -= Math.sign(speed) * Math.min(Math.abs(speed), 5.5 * delta);
+      } else {
+        const gearIndex = reverseRequested ? 0 : automaticGear.current - 1;
+        const speedCap = reverseRequested ? 8.0 : gearSpeedCaps[gearIndex] * (input.sprint ? 55 / 37.5 : 1);
+        const acceleration = (reverseRequested ? 3.8 : gearAcceleration[gearIndex]) * throttle;
+        speed += direction * acceleration * delta;
+        if (Math.abs(speed) > speedCap) speed = direction * speedCap;
+      }
+    } else {
+      const rollingDrag = 1.15 * delta;
+      speed = Math.abs(speed) <= rollingDrag ? 0 : speed - Math.sign(speed) * rollingDrag;
+    }
 
     body.setLinvel({
       x: forward.current.x * speed,
@@ -124,16 +152,6 @@ export function VehicleController({
 
     telemetryElapsed.current += delta;
     const speedKmh = Math.round(Math.hypot(velocity.x, velocity.z) * 3.6);
-    // Six-speed automatic gearbox with hysteresis to prevent rapid gear hunting.
-    if (projectedSpeed < -0.5) {
-      store.setVehicleGear("R");
-    } else {
-      const upshiftAt = [22, 45, 72, 101, 128];
-      const downshiftAt = [14, 36, 61, 89, 115];
-      while (automaticGear.current < 6 && speedKmh >= upshiftAt[automaticGear.current - 1]) automaticGear.current += 1;
-      while (automaticGear.current > 1 && speedKmh < downshiftAt[automaticGear.current - 2]) automaticGear.current -= 1;
-      store.setVehicleGear(`D${automaticGear.current}`);
-    }
     if (telemetryElapsed.current >= 0.12 && Math.abs(speedKmh - lastSpeedKmh.current) >= 1) {
       store.setVehicleSpeed(speedKmh);
       lastSpeedKmh.current = speedKmh;
