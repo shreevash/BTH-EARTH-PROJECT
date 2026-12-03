@@ -152,7 +152,7 @@ export function VehicleController({
 
     telemetryElapsed.current += delta;
     const speedKmh = Math.round(Math.hypot(velocity.x, velocity.z) * 3.6);
-remove old display-only gearbox    if (telemetryElapsed.current >= 0.12 && Math.abs(speedKmh - lastSpeedKmh.current) >= 1) {
+    if (telemetryElapsed.current >= 0.12 && Math.abs(speedKmh - lastSpeedKmh.current) >= 1) {
       store.setVehicleSpeed(speedKmh);
       lastSpeedKmh.current = speedKmh;
       telemetryElapsed.current = 0;
