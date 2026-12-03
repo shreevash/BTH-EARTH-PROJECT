@@ -103,7 +103,30 @@ function isLand(point) {
 }
 function isBridge(point) {
   return bridges.some((bridge) => bridge.points.slice(1).some((p, i) =>
-    pointSegmentDistance(point, bridge.points[i], p) <= bridge.width / 2 + 1));
+    pointSegmentDistance(point, bridge.points[i], p) <= bridge.width / 2 + 0.75));
+}
+
+let roadEdgeSamples = 0;
+function assertRoadEdgesSupported(road, allowBridge = true) {
+  for (let segment = 1; segment < road.points.length; segment += 1) {
+    const a = road.points[segment - 1], b = road.points[segment];
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const length = Math.hypot(dx, dz);
+    assert(length > 0, "Road has a zero-length segment: " + road.id);
+    const steps = Math.max(1, Math.ceil(length / 5));
+    const normalX = -dz / length, normalZ = dx / length;
+    for (let step = 0; step <= steps; step += 1) {
+      const t = step / steps;
+      const centerX = a[0] + dx * t, centerZ = a[1] + dz * t;
+      for (const side of [-1, 1]) {
+        const edge = [centerX + normalX * road.width / 2 * side, centerZ + normalZ * road.width / 2 * side];
+        assert(inBounds(edge), "Road edge leaves world bounds: " + road.id);
+        assert(isLand(edge) || (allowBridge && isBridge(edge)),
+          "Road " + road.id + " edge leaves land/bridge support at " + edge.map((value) => value.toFixed(1)).join(","));
+        roadEdgeSamples += 1;
+      }
+    }
+  }
 }
 
 for (const [id, point] of Object.entries(anchors)) {
@@ -158,6 +181,7 @@ for (const street of districtCrossStreets) {
       }
     }
   }
+  assertRoadEdgesSupported(street, false);
 }
 
 const roadIds = new Set();
@@ -183,6 +207,7 @@ for (const road of roads) {
       roadSamples += 1;
     }
   }
+  assertRoadEdgesSupported(road);
 }
 for (const road of localRoads) {
   const anchor = anchors[road.districtId];
@@ -212,6 +237,7 @@ for (const road of localRoads) {
       }
     }
   }
+  assertRoadEdgesSupported(road);
 }
 
 const allRoadSegments = [...roads, ...localRoads, ...districtCrossStreets];
@@ -237,4 +263,4 @@ assert(visited.size === Object.keys(anchors).length, "District road graph is dis
 
 console.log("World layout validation passed: " + roads.length + " arterials, " + localRoads.length +
   " local roads, " + districtCrossStreets.length + " district cross-streets, " + buildingCount + " building footprints, " + roadSamples +
-  " sampled road points, " + bridges.length + " bridge spans, " + visited.size + " connected districts.");
+  " sampled road points, " + roadEdgeSamples + " road-edge samples, " + bridges.length + " bridge spans, " + visited.size + " connected districts.");
