@@ -10,7 +10,7 @@ function readExportFromText(fileSource, name, sourceLabel) {
   const match = marker.exec(fileSource);
   if (!match) throw new Error("Missing export " + name + " in " + sourceLabel);
   let start = match.index + match[0].length;
-  while (/\\s/.test(fileSource[start] ?? "")) start += 1;
+  while (/\s/.test(fileSource[start] ?? "")) start += 1;
   const opening = fileSource[start];
   const closing = opening === "[" ? "]" : opening === "{" ? "}" : null;
   if (!closing) throw new Error("Unsupported export value: " + name + " in " + sourceLabel);
@@ -21,11 +21,11 @@ function readExportFromText(fileSource, name, sourceLabel) {
     const char = fileSource[index];
     if (quote) {
       if (escaped) escaped = false;
-      else if (char === "\\\\") escaped = true;
+      else if (char === "\\") escaped = true;
       else if (char === quote) quote = null;
       continue;
     }
-    if (char === "\\\"" || char === "'" || char === "`") {
+    if (char.charCodeAt(0) === 34 || char.charCodeAt(0) === 39 || char.charCodeAt(0) === 96) {
       quote = char;
       continue;
     }
@@ -33,7 +33,7 @@ function readExportFromText(fileSource, name, sourceLabel) {
     if (char === closing) {
       depth -= 1;
       if (depth === 0) {
-        const expression = fileSource.slice(start, index + 1).replace(/\\s+as const/g, "");
+        const expression = fileSource.slice(start, index + 1).replace(/\s+as const/g, "");
         return Function('"use strict"; return (' + expression + ');')();
       }
     }
