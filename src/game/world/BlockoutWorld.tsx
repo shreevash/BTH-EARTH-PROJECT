@@ -235,7 +235,7 @@ function DistrictLandmarks() {
     DISTRICTS.forEach((district) => {
       const [x, z] = district.center;
       const benchSpots: [number, number][] = (DISTRICT_BENCH_OFFSETS[district.id] ?? [])
-        .map(([ox, oz]) => [x + ox, z + oz]);
+        .map(([ox, oz]): [number, number] => [x + ox, z + oz]);
       benchSpots.forEach(([bx, bz]) => {
         seats.push([bx, 0.62, bz]);
         backs.push([bx, 1.12, bz - 0.48]);
