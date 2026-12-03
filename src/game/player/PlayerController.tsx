@@ -60,6 +60,8 @@ export function PlayerController({ inputRef, yawRef, pitchRef, vehiclePoseRef, p
 
     if (wasDriving.current) {
       body.setEnabled(true);
+      // Convert the vehicle-relative camera orbit back to the on-foot world yaw.
+      yawRef.current = vehiclePoseRef.current.yaw + yawRef.current;
       const exitOffset = 2.4;
       const exitX = Math.cos(vehiclePoseRef.current.yaw) * exitOffset;
       const exitZ = -Math.sin(vehiclePoseRef.current.yaw) * exitOffset;

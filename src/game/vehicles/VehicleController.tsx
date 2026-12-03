@@ -50,6 +50,7 @@ export function VehicleController({
         w: Math.cos(VEHICLE_SPAWN_YAW / 2),
       }, true);
       poseRef.current = { x: VEHICLE_SPAWN[0], z: VEHICLE_SPAWN[1], yaw: VEHICLE_SPAWN_YAW };
+      cameraYawRef.current = 0;
       store.setVehicleSpeed(0);
       lastSpeedKmh.current = 0;
       if (store.isDriving) store.setDriving(false);
@@ -72,7 +73,7 @@ export function VehicleController({
     }
     if (driving && !wasDriving.current) {
       vehicleYaw.current = poseRef.current.yaw;
-      cameraYawRef.current = vehicleYaw.current;
+      cameraYawRef.current = 0;
       wasDriving.current = true;
     }
     if (!driving) {
@@ -124,7 +125,8 @@ export function VehicleController({
 
     poseRef.current = { x: position.x, z: position.z, yaw: vehicleYaw.current };
 
-    const cameraYaw = cameraYawRef.current;
+    // Keep the chase camera behind the car while preserving player-controlled orbit offset.
+    const cameraYaw = vehicleYaw.current + cameraYawRef.current;
     const pitch = cameraPitchRef.current;
     desiredCamera.current.set(
       position.x + Math.sin(cameraYaw) * 10 * Math.cos(pitch),
