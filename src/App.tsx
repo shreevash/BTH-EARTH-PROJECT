@@ -48,6 +48,7 @@ export default function App() {
   const discoveredDistricts = useGameStore((state) => state.discoveredDistricts);
   const nearbyVehicle = useGameStore((state) => state.nearbyVehicle);
   const isDriving = useGameStore((state) => state.isDriving);
+  const vehicleSpeedKmh = useGameStore((state) => state.vehicleSpeedKmh);
   const nearbyMissionAction = useGameStore((state) => state.nearbyMissionAction);
   const deliveryMissionStatus = useGameStore((state) => state.deliveryMissionStatus);
   const activeSideMissionId = useGameStore((state) => state.activeSideMissionId);
@@ -135,7 +136,8 @@ export default function App() {
       refreshMovement();
       if (code === "ShiftLeft" || code === "ShiftRight") input.sprint = true;
       if (code === "ControlLeft" || code === "ControlRight") input.walk = true;
-      if (code === "Space" && !event.repeat) input.jumpPressed = true;
+      if (code === "Space" && useGameStore.getState().isDriving) input.brake = true;
+      else if (code === "Space" && !event.repeat) input.jumpPressed = true;
       if (code === "KeyE" && !event.repeat) input.interactPressed = true;
       if (code === "Escape" && !event.repeat) {
         clearGameInput(input);
@@ -152,6 +154,7 @@ export default function App() {
       keys.delete(event.code);
       refreshMovement();
       if (event.code === "ShiftLeft" || event.code === "ShiftRight") input.sprint = keys.has("ShiftLeft") || keys.has("ShiftRight");
+      if (event.code === "Space") input.brake = false;
       if (event.code === "ControlLeft" || event.code === "ControlRight") input.walk = keys.has("ControlLeft") || keys.has("ControlRight");
     };
     const onBlur = () => { clearGameInput(input); keys.clear(); };
@@ -260,7 +263,8 @@ export default function App() {
           <div className="district-card">
             <span className="eyebrow">{isDriving ? "VEHICLE MODE" : "CURRENT DISTRICT"}</span>
             <strong>{isDriving ? "Compact Test Car" : currentDistrict.name}</strong>
-            <small>{isDriving ? "W/S accelerate · A/D steer · E exit" : currentDistrict.type}</small>
+            <small>{isDriving ? "W/S accelerate · A/D steer · Space brake · E exit" : currentDistrict.type}</small>
+            {isDriving && <small className="vehicle-speed">SPEED · {vehicleSpeedKmh} KM/H</small>}
             <small>Credits: {credits}</small>
           <small>Outfit: {equippedOutfitId === "outfit_default" ? "Everyday Traveller" : equippedOutfitId.replace("outfit_", "").replace("_", " ")}</small>
           </div>
@@ -323,8 +327,8 @@ export default function App() {
         ) : null}
 
         <div className="bottom-hint" data-ui>
-          <span className="pc-hint">{isDriving ? "W/S ACCELERATE/REVERSE · A/D STEER · SHIFT BOOST · E EXIT · DRAG LOOK" : "WASD MOVE · CTRL WALK · SHIFT RUN · SPACE JUMP · E ACTION · DRAG LOOK"}</span>
-          <span className="phone-hint">{isDriving ? "JOYSTICK STEER/DRIVE · RIGHT SIDE LOOK · ACTION EXIT" : "JOYSTICK MOVE · RIGHT SIDE LOOK · ACTION BUTTON"}</span>
+          <span className="pc-hint">{isDriving ? "W/S ACCELERATE/REVERSE · A/D STEER · SPACE BRAKE · SHIFT BOOST · E EXIT · DRAG LOOK" : "WASD MOVE · CTRL WALK · SHIFT RUN · SPACE JUMP · E ACTION · DRAG LOOK"}</span>
+          <span className="phone-hint">{isDriving ? "JOYSTICK DRIVE · BRAKE BUTTON · RIGHT SIDE LOOK · ACTION EXIT" : "JOYSTICK MOVE · RIGHT SIDE LOOK · ACTION BUTTON"}</span>
         </div>
 
         <button className="map-button" data-ui onClick={openMap}>MAP</button>
@@ -336,6 +340,7 @@ export default function App() {
         <TouchControls onMove={setMove} onLook={applyLook}
           onJump={() => { inputRef.current.jumpPressed = true; }}
           onSprint={(pressed) => { inputRef.current.sprint = pressed; }}
+          onBrake={(pressed) => { inputRef.current.brake = pressed; }}
           onAction={requestAction} actionLabel={actionLabel} onPause={togglePause}
           paused={paused || mapOpen || shopOpen || journalOpen} isDriving={isDriving} />
 
