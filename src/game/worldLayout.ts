@@ -79,9 +79,9 @@ export const WORLD_LOCAL_ROADS: WorldLocalRoad[] = [
   { id:"L-DOWNTOWN-CIVIC", districtId:"d1_meridian_core", width:7, points:[[0,0],[40,-40],[80,-80]] },
   { id:"L-DOWNTOWN-PARKING", districtId:"d1_meridian_core", width:6, points:[[0,0],[38,25],[54,25]] },
   { id:"L-BEACH-PIER", districtId:"d2_sunline_coast", width:7, points:[[620,-180],[680,-180],[720,-220],[718,-270]] },
-  { id:"L-RESIDENTIAL-MARKET", districtId:"d3_lanternwick", width:7, points:[[-470,130],[-470,170],[-500,175]] },
+  { id:"L-RESIDENTIAL-MARKET", districtId:"d3_lanternwick", width:7, points:[[-470,130],[-470,170],[-440,185]] },
   { id:"L-PORT-ACCESS", districtId:"d4_ironquay", width:7, points:[[420,540],[450,500],[460,585]] },
-  { id:"L-PORT-YARD", districtId:"d4_ironquay", width:7, points:[[420,540],[350,500]] },
+  { id:"L-PORT-YARD", districtId:"d4_ironquay", width:7, points:[[420,540],[500,500],[540,500]] },
   { id:"L-SUBURB-LOOKOUT", districtId:"d5_cedar_rise", width:7, points:[[-680,610],[-760,540],[-760,700]] },
   { id:"L-COUNTRY-LAKE", districtId:"d6_willowmere_reserve", width:7, points:[[-720,-520],[-850,-520],[-850,-630]] },
   { id:"L-COUNTRY-KEEPSAKE", districtId:"d6_willowmere_reserve", width:6, points:[[-720,-520],[-620,-480]] },
@@ -90,10 +90,10 @@ export const WORLD_LOCAL_ROADS: WorldLocalRoad[] = [
 
 export const PLAYER_SPAWN: WorldPoint = [38, 25];
 export const VEHICLE_SPAWN: WorldPoint = [54, 25];
-export const MARKET_STALL_POSITION: WorldPoint = [-470, 185];
+export const MARKET_STALL_POSITION: WorldPoint = [-430, 185];
 export const CIVIC_LANDMARK_POSITION: WorldPoint = [80, -80];
 export const BEACH_PIER_POSITION: WorldPoint = [740, -270];
-export const PORT_LANDMARK_POSITION: WorldPoint = [350, 500];
+export const PORT_LANDMARK_POSITION: WorldPoint = [560, 500];
 export const SUBURB_LOOKOUT_POSITION: WorldPoint = [-760, 730];
 export const NATURE_LAKE_POSITION: WorldPoint = [-820, -630];
 export const AIRPORT_TERMINAL_POSITION: WorldPoint = [1080, 820];
@@ -102,11 +102,11 @@ export const AIRPORT_RUNWAY_POSITION: WorldPoint = [1050, 900];
 export const WORLD_FIXED_OBSTACLES: { id: string; x: number; z: number; width: number; depth: number }[] = [
   { id: "civic-fountain", x: 80, z: -52, width: 18, depth: 18 },
   { id: "beach-pier", x: 740, z: -270, width: 34, depth: 18 },
-  { id: "port-cargo", x: 350, z: 476, width: 54, depth: 8 },
+  { id: "port-cargo", x: 560, z: 524, width: 54, depth: 8 },
   { id: "suburb-lookout", x: -760, z: 752, width: 28, depth: 22 },
   { id: "nature-lake", x: -820, z: -610, width: 30, depth: 30 },
   { id: "airport-terminal", x: 1080, z: 840, width: 30, depth: 18 },
-  { id: "market-stall", x: -470, z: 185, width: 6.8, depth: 3 },
+  { id: "market-stall", x: -430, z: 185, width: 6.8, depth: 3 },
 ];
 
 export const WORLD_BRIDGE_SPANS: { id: string; width: number; points: WorldPoint[] }[] = [
