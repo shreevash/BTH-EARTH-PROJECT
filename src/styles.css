@@ -52,7 +52,8 @@ button { font: inherit; cursor: pointer; }
   .brand-subtitle, .eyebrow { font-size: 8px; }
   .district-card { min-width: 125px; padding: 8px 10px; }
   .district-card strong { font-size: 12px; }
-  .district-card small { font-size: 9px; }
+  .vehicle-speed { color: #f0c477 !important; font-weight: 900; letter-spacing: .12em; }
+.district-card small { font-size: 9px; }
   .objective-card { top: 82px; left: 12px; width: 200px; min-width: 0; padding: 9px 10px; }
   .district-list { top: 82px; right: 12px; min-width: 145px; gap: 5px; padding: 9px; }
   .mission-card { top: 208px; left: 12px; width: 205px; padding: 9px 10px; }
@@ -71,6 +72,7 @@ button { font: inherit; cursor: pointer; }
   .touch-button, .pause-button { border: 1px solid rgba(255,255,255,.45); border-radius: 50%; color: #fff; background: rgba(20,34,38,.76); box-shadow: 0 5px 18px rgba(0,0,0,.25); backdrop-filter: blur(8px); font-size: 9px; font-weight: 900; letter-spacing: .07em; touch-action: none; user-select: none; -webkit-user-select: none; }
   .touch-button { width: 60px; height: 60px; }
   .sprint-button { width: 52px; height: 52px; }
+  .brake-button { width: 60px; height: 60px; background: rgba(145,65,54,.88); border-color: rgba(255,205,190,.62); }
   .jump-button { width: 70px; height: 70px; background: rgba(145,94,54,.82); }
   .discover-button { width: 58px; height: 58px; background: rgba(155,117,65,.88); }
   .pause-button { position: absolute; top: 16px; right: 12px; width: 34px; height: 34px; pointer-events: auto; }
@@ -85,6 +87,7 @@ button { font: inherit; cursor: pointer; }
   .touch-actions { right: 9px; bottom: 14px; gap: 6px; }
   .touch-button { width: 54px; height: 54px; }
   .sprint-button { width: 47px; height: 47px; }
+  .brake-button { width: 54px; height: 54px; }
   .jump-button { width: 64px; height: 64px; }
   .discover-button { width: 52px; height: 52px; }
 }
