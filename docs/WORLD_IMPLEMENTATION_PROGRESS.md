@@ -14,6 +14,7 @@ Status: **Coastal foundation and district local-access roads merged to main; CI 
 - Added a fall recovery to player and vehicle controllers so leaving land does not leave the prototype falling indefinitely.
 - Added `scripts/validate-world-layout.mjs` and wired it into `npm run build`; the validator checks full road-width land/bridge support, arterial/local/cross-street clearance, building footprints, fixed landmark obstacles, off-road district beacon placement and district graph connectivity.
 - Moved district beacons away from road junction centre-lines into validated nearby plaza pockets.
+- Repositioned benches, trees, NPCs, keepsakes and mission markers that were intruding into road corridors; their locations now receive automated road-clearance checks.
 
 ## Automated validation scope
 

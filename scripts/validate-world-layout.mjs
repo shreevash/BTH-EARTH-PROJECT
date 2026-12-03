@@ -5,27 +5,27 @@ import { dirname, resolve } from "node:path";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const source = readFileSync(resolve(root, "src/game/worldLayout.ts"), "utf8");
 
-function readExport(name) {
+function readExportFromText(fileSource, name, sourceLabel) {
   const marker = new RegExp("export\\s+const\\s+" + name + "(?:\\s*:[^=]+)?\\s*=");
-  const match = marker.exec(source);
-  if (!match) throw new Error("Missing world layout export: " + name);
+  const match = marker.exec(fileSource);
+  if (!match) throw new Error("Missing export " + name + " in " + sourceLabel);
   let start = match.index + match[0].length;
-  while (/\s/.test(source[start] ?? "")) start += 1;
-  const opening = source[start];
+  while (/\s/.test(fileSource[start] ?? "")) start += 1;
+  const opening = fileSource[start];
   const closing = opening === "[" ? "]" : opening === "{" ? "}" : null;
-  if (!closing) throw new Error("Unsupported world layout value: " + name);
+  if (!closing) throw new Error("Unsupported export value: " + name + " in " + sourceLabel);
   let depth = 0;
   let quote = null;
   let escaped = false;
-  for (let index = start; index < source.length; index += 1) {
-    const char = source[index];
+  for (let index = start; index < fileSource.length; index += 1) {
+    const char = fileSource[index];
     if (quote) {
       if (escaped) escaped = false;
       else if (char === "\\") escaped = true;
       else if (char === quote) quote = null;
       continue;
     }
-    if (char === "\"" || char === "'" || char === "`") {
+    if (char.charCodeAt(0) === 34 || char.charCodeAt(0) === 39 || char.charCodeAt(0) === 96) {
       quote = char;
       continue;
     }
@@ -33,12 +33,21 @@ function readExport(name) {
     if (char === closing) {
       depth -= 1;
       if (depth === 0) {
-        const expression = source.slice(start, index + 1);
+        const expression = fileSource.slice(start, index + 1).replace(/\s+as const/g, "");
         return Function('"use strict"; return (' + expression + ');')();
       }
     }
   }
-  throw new Error("Unclosed world layout export: " + name);
+  throw new Error("Unclosed export: " + name + " in " + sourceLabel);
+}
+
+function readExport(name) {
+  return readExportFromText(source, name, "src/game/worldLayout.ts");
+}
+
+function readFileExport(path, name) {
+  const fileSource = readFileSync(resolve(root, path), "utf8");
+  return readExportFromText(fileSource, name, path);
 }
 
 const bounds = readExport("WORLD_BOUNDS");
@@ -53,6 +62,12 @@ const bridges = readExport("WORLD_BRIDGE_SPANS");
 const crossStreetOffsets = readExport("DISTRICT_CROSS_STREET_X_OFFSETS");
 const fixedObstacles = readExport("WORLD_FIXED_OBSTACLES");
 const beaconOffsets = readExport("DISTRICT_BEACON_OFFSETS");
+const benchOffsets = readExport("DISTRICT_BENCH_OFFSETS");
+const treeOffsets = readExport("DISTRICT_TREE_OFFSETS");
+const communityNpcs = readFileExport("src/game/communityNpcs.ts", "COMMUNITY_NPCS");
+const collectibles = readFileExport("src/game/collectibles.ts", "WORLD_COLLECTIBLES");
+const sideMissions = readFileExport("src/game/missions/sideMissions.ts", "SIDE_MISSIONS");
+const deliveryMission = readFileExport("src/game/missions/deliveryMission.ts", "DELIVERY_MISSION");
 const land = [mainland, gateway, neck];
 
 function assert(condition, message) {
@@ -242,6 +257,100 @@ for (const road of localRoads) {
 }
 
 const allRoadSegments = [...roads, ...localRoads, ...districtCrossStreets];
+
+function assertRoadClearance(point, clearance, label) {
+  assert(inBounds(point) && isLand(point), label + " is outside playable land");
+  for (const road of allRoadSegments) {
+    for (let segment = 1; segment < road.points.length; segment += 1) {
+      const distance = pointSegmentDistance(point, road.points[segment - 1], road.points[segment]);
+      assert(distance > road.width / 2 + clearance,
+        label + " obstructs road " + road.id + " (edge clearance " + (distance - road.width / 2).toFixed(1) + " m)");
+    }
+  }
+}
+
+function assertStaticPointClear(point, radius, label) {
+  for (const [districtId, offsets] of Object.entries(buildings)) {
+    const anchor = anchors[districtId];
+    const districtIndex = Object.keys(anchors).indexOf(districtId);
+    for (let index = 0; index < offsets.length; index += 1) {
+      const [ox, oz] = offsets[index];
+      const width = 13 + ((districtIndex * 3 + index) % 4) * 3;
+      const depth = 12 + ((districtIndex + index * 2) % 3) * 3;
+      assert(Math.abs(point[0] - (anchor[0] + ox)) > width / 2 + radius ||
+        Math.abs(point[1] - (anchor[1] + oz)) > depth / 2 + radius,
+        label + " overlaps " + districtId + " building #" + (index + 1));
+    }
+  }
+  for (const obstacle of fixedObstacles) {
+    assert(Math.abs(point[0] - obstacle.x) > obstacle.width / 2 + radius ||
+      Math.abs(point[1] - obstacle.z) > obstacle.depth / 2 + radius,
+      label + " overlaps fixed obstacle " + obstacle.id);
+  }
+}
+
+function assertSeparated(pointsA, pointsB, minimum, label) {
+  for (let indexA = 0; indexA < pointsA.length; indexA += 1) {
+    for (let indexB = 0; indexB < pointsB.length; indexB += 1) {
+      if (pointsA === pointsB && indexB <= indexA) continue;
+      const a = pointsA[indexA], b = pointsB[indexB];
+      assert(Math.hypot(a.point[0] - b.point[0], a.point[1] - b.point[1]) >= minimum,
+        label + " are too close: " + a.id + " / " + b.id);
+    }
+  }
+}
+
+const benchPoints = [];
+for (const [districtId, offsets] of Object.entries(benchOffsets)) {
+  const anchor = anchors[districtId];
+  assert(anchor, "Bench layout has unknown district: " + districtId);
+  for (let index = 0; index < offsets.length; index += 1) {
+    const point = [anchor[0] + offsets[index][0], anchor[1] + offsets[index][1]];
+    assertRoadClearance(point, 2.5, "Bench " + districtId + " #" + (index + 1));
+    assertStaticPointClear(point, 1.5, "Bench " + districtId + " #" + (index + 1));
+    benchPoints.push({ id: districtId + "#" + (index + 1), point });
+  }
+}
+const treePoints = [];
+for (const [districtId, offsets] of Object.entries(treeOffsets)) {
+  const anchor = anchors[districtId];
+  assert(anchor, "Tree layout has unknown district: " + districtId);
+  for (let index = 0; index < offsets.length; index += 1) {
+    const point = [anchor[0] + offsets[index][0], anchor[1] + offsets[index][1]];
+    assertRoadClearance(point, 4.5, "Tree " + districtId + " #" + (index + 1));
+    assertStaticPointClear(point, 4, "Tree " + districtId + " #" + (index + 1));
+    treePoints.push({ id: districtId + "#" + (index + 1), point });
+  }
+}
+assert(Object.keys(benchOffsets).length === Object.keys(anchors).length,
+  "Every district must define bench positions");
+assert(Object.keys(treeOffsets).length === Object.keys(anchors).length,
+  "Every district must define tree positions");
+
+const npcPoints = communityNpcs.map((npc) => {
+  assertRoadClearance(npc.position, 1.5, "NPC " + npc.id);
+  return { id: npc.id, point: npc.position };
+});
+const collectiblePoints = collectibles.map((item) => {
+  assertRoadClearance(item.position, 3.2, "Collectible " + item.id);
+  return { id: item.id, point: item.position };
+});
+const missionPoints = [];
+for (const mission of sideMissions) {
+  for (const [kind, point] of [["start", mission.start], ["destination", mission.destination]]) {
+    assertRoadClearance(point, 5.5, "Mission marker " + mission.id + " " + kind);
+    missionPoints.push({ id: mission.id + ":" + kind, point });
+  }
+}
+for (const [kind, point] of [["pickup", deliveryMission.pickup], ["destination", deliveryMission.destination]]) {
+  assertRoadClearance(point, 5.5, "Delivery marker " + kind);
+  missionPoints.push({ id: "delivery:" + kind, point });
+}
+assertSeparated(npcPoints, collectiblePoints, 3.5, "NPC and collectible markers");
+assertSeparated(npcPoints, missionPoints, 4.5, "NPC and mission markers");
+assertSeparated(collectiblePoints, missionPoints, 6.5, "Collectible and mission markers");
+assertSeparated(missionPoints, missionPoints, 7.5, "Mission markers");
+
 for (const road of allRoadSegments) {
   for (let segment = 1; segment < road.points.length; segment += 1) {
     for (const obstacle of fixedObstacles) {
@@ -296,4 +405,6 @@ assert(visited.size === Object.keys(anchors).length, "District road graph is dis
 
 console.log("World layout validation passed: " + roads.length + " arterials, " + localRoads.length +
   " local roads, " + districtCrossStreets.length + " district cross-streets, " + buildingCount + " building footprints, " + roadSamples +
-  " sampled road points, " + roadEdgeSamples + " road-edge samples, " + bridges.length + " bridge spans, " + visited.size + " connected districts.");
+  " sampled road points, " + roadEdgeSamples + " road-edge samples, " + bridges.length + " bridge spans, " + visited.size +
+  " connected districts, " + benchPoints.length + " benches, " + treePoints.length + " trees, " + npcPoints.length +
+  " NPCs, " + collectiblePoints.length + " collectibles and " + missionPoints.length + " mission markers.");
