@@ -1,6 +1,6 @@
 # GTV 6 World Layout (working draft v0.1)
 
-Status: **Coastal-world foundation merged to main; district local-access roads are in progress**. The circular island is replaced by polygonal mainland, gateway landmass and dry north-neck. Eight authored arterial routes and two collidable bridges are live; the map uses the same shared data. Local streets now branch toward district activities and landmarks. This remains a flat greybox: terrain elevation, curved shoreline smoothing, detailed junctions, traffic tuning, chunk streaming and visual traversal are not complete.
+Status: **Coastal-world foundation and district local-access roads merged to main; CI and Pages deployment successful.** The circular island is replaced by polygonal mainland, gateway landmass and dry north-neck. Eight authored arterial routes, two collidable bridges and ten local access routes are live; the map uses the same shared data. This remains a flat greybox: terrain elevation, curved shoreline smoothing, detailed junctions, traffic tuning, chunk streaming and browser/device traversal are not complete.
 
 ## 0. Source authority and provisional mapping
 
@@ -45,14 +45,15 @@ Districts: d1_meridian_core, d2_sunline_coast, d3_lanternwick, d4_ironquay, d5_c
 - Pedestrian routes connect plazas, parks and the beachfront.
 All segments must join at junctions. No floating roads, accidental dead ends or sidewalks ending inside buildings.
 
-## 5. Prototype connectivity graph (to be replaced by approved coastal arterial plan)
-d1 connects to d2, d3, d4. d2 connects to d1, d7. d3 connects to d1, d5. d4 connects to d1, d7. d5 connects to d3, d6. d6 connects to d5, d7. d7 connects to d2, d4, d6. Every district is reachable from every other district. The current prototype graph is retained only until migration. The approved eight-route coastal arterial graph, shaped centreline nodes and two bridge spans are defined in `docs/WORLD_COORDINATE_PLAN_v1.md`; implement that graph in staged PRs.
+## 5. Implemented coastal connectivity graph
+The approved eight-route A1–A8 coastal arterial graph is implemented in `src/game/worldLayout.ts`, along with two collidable bridge spans and ten local access routes. The seven districts are connected. `src/game/roadNetwork.ts`, the 3D blockout and the schematic map consume the shared road data. Automated validation checks road sampling, land/bridge coverage, building clearance and fixed landmark obstacles. Browser driving/walking traversal and elevation review remain outstanding.
 
 ## 6. Current implementation notes
-- The world currently loads as one scene; no district/chunk streaming is implemented. The current schematic top-down map still reflects the old prototype until the map migration updates its projection and content.
-- The visible island is still a circular land mass with a shallow water plane and a sand-coloured shoreline band. The boundary collider prevents the player and test vehicle from leaving the old blockout island.
-- Prototype arterial roads now route around the existing building footprints; this is a temporary collision correction, not the approved final coastal road geometry.
-- The approved coastal geography and road graph are not live yet. Migrate terrain/coastline, roads/bridges, district content and map overlay in separate validated steps.
+- The world currently loads as one scene; district/chunk streaming is not implemented.
+- The circular island and old boundary have been replaced by polygonal coastal land, a visible ocean plane, a gateway landmass and a narrow dry north-neck. Static trimesh land colliders and fixed bridge colliders are present.
+- The schematic map uses the shared shoreline, district, arterial, local-road, mission and collectible data.
+- Player and vehicle spawns, district buildings, selected landmarks, missions, NPCs and collectibles were migrated while preserving stable gameplay IDs and save compatibility.
+- The world remains a flat greybox; coastline smoothing, terrain elevation, slopes, final art, detailed interiors and streaming are future work.
 
 ## 7. Chunking rules
 Stable chunk IDs with neighbour lists and per-chunk asset manifests. Never unload the chunk containing the player or mission-critical objects. Load ahead of movement within a budget. No full-world load at startup. Developer view shows chunk boundaries.
