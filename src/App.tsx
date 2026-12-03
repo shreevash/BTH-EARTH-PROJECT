@@ -49,6 +49,7 @@ export default function App() {
   const nearbyVehicle = useGameStore((state) => state.nearbyVehicle);
   const isDriving = useGameStore((state) => state.isDriving);
   const vehicleSpeedKmh = useGameStore((state) => state.vehicleSpeedKmh);
+  const vehicleGear = useGameStore((state) => state.vehicleGear);
   const nearbyMissionAction = useGameStore((state) => state.nearbyMissionAction);
   const deliveryMissionStatus = useGameStore((state) => state.deliveryMissionStatus);
   const activeSideMissionId = useGameStore((state) => state.activeSideMissionId);
@@ -276,7 +277,7 @@ export default function App() {
             <span className="eyebrow">{isDriving ? "VEHICLE MODE" : "CURRENT DISTRICT"}</span>
             <strong>{isDriving ? "Compact Test Car" : currentDistrict.name}</strong>
             <small>{isDriving ? "W/S accelerate · A/D steer · Space brake · E exit" : currentDistrict.type}</small>
-            {isDriving && <small className="vehicle-speed">SPEED · {vehicleSpeedKmh} KM/H</small>}
+            {isDriving && <small className="vehicle-speed">SPEED · {vehicleSpeedKmh} KM/H <span className="vehicle-gear">GEAR · {vehicleGear}</span></small>}
             <small>Credits: {credits}</small>
           <small>Outfit: {equippedOutfitId === "outfit_default" ? "Everyday Traveller" : equippedOutfitId.replace("outfit_", "").replace("_", " ")}</small>
           </div>
