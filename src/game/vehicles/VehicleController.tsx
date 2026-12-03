@@ -26,6 +26,8 @@ export function VehicleController({
   const camera = useThree((state) => state.camera);
   const vehicleYaw = useRef(VEHICLE_SPAWN_YAW);
   const wasDriving = useRef(false);
+  const telemetryElapsed = useRef(0);
+  const lastSpeedKmh = useRef(-1);
   const forward = useRef(new Vector3());
   const desiredCamera = useRef(new Vector3());
   const lookTarget = useRef(new Vector3());
@@ -48,6 +50,8 @@ export function VehicleController({
         w: Math.cos(VEHICLE_SPAWN_YAW / 2),
       }, true);
       poseRef.current = { x: VEHICLE_SPAWN[0], z: VEHICLE_SPAWN[1], yaw: VEHICLE_SPAWN_YAW };
+      store.setVehicleSpeed(0);
+      lastSpeedKmh.current = 0;
       if (store.isDriving) store.setDriving(false);
       return;
     }
@@ -73,6 +77,10 @@ export function VehicleController({
     }
     if (!driving) {
       wasDriving.current = false;
+      if (lastSpeedKmh.current !== 0) {
+        store.setVehicleSpeed(0);
+        lastSpeedKmh.current = 0;
+      }
       return;
     }
 
@@ -82,12 +90,15 @@ export function VehicleController({
     vehicleYaw.current -= input.moveX * delta * 1.55 * steeringAuthority * (projectedSpeed < -0.2 ? -1 : 1);
 
     forward.current.set(-Math.sin(vehicleYaw.current), 0, -Math.cos(vehicleYaw.current));
-    const targetSpeed = input.moveY > 0
-      ? (input.sprint ? 22 : 15) * Math.min(1, input.moveY)
-      : input.moveY < 0
-        ? -6 * Math.abs(input.moveY)
-        : 0;
-    const blend = 1 - Math.exp(-(Math.abs(input.moveY) > 0.01 ? 4.5 : 2.4) * delta);
+    const targetSpeed = input.brake
+      ? 0
+      : input.moveY > 0
+        ? (input.sprint ? 22 : 15) * Math.min(1, input.moveY)
+        : input.moveY < 0
+          ? -6 * Math.abs(input.moveY)
+          : 0;
+    const response = input.brake ? 13 : Math.abs(input.moveY) > 0.01 ? 4.5 : 2.4;
+    const blend = 1 - Math.exp(-response * delta);
     const currentSpeed = velocity.x * forward.current.x + velocity.z * forward.current.z;
     const speed = currentSpeed + (targetSpeed - currentSpeed) * blend;
 
@@ -102,6 +113,14 @@ export function VehicleController({
       z: 0,
       w: Math.cos(vehicleYaw.current / 2),
     }, true);
+
+    telemetryElapsed.current += delta;
+    const speedKmh = Math.round(Math.hypot(velocity.x, velocity.z) * 3.6);
+    if (telemetryElapsed.current >= 0.15 && Math.abs(speedKmh - lastSpeedKmh.current) >= 1) {
+      store.setVehicleSpeed(speedKmh);
+      lastSpeedKmh.current = speedKmh;
+      telemetryElapsed.current = 0;
+    }
 
     poseRef.current = { x: position.x, z: position.z, yaw: vehicleYaw.current };
 

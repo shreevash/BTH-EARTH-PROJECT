@@ -12,6 +12,7 @@ interface GameStore {
   discoveredDistricts: string[];
   nearbyVehicle: boolean;
   isDriving: boolean;
+  vehicleSpeedKmh: number;
   nearbyMissionAction: MissionInteraction;
   deliveryMissionStatus: DeliveryMissionStatus;
   activeSideMissionId: string | null;
@@ -34,6 +35,7 @@ interface GameStore {
   loadDiscoveredDistricts: (ids: string[]) => void;
   setNearbyVehicle: (nearby: boolean) => void;
   setDriving: (driving: boolean) => void;
+  setVehicleSpeed: (speedKmh: number) => void;
   setNearbyMissionAction: (action: MissionInteraction) => void;
   setDeliveryMissionStatus: (status: DeliveryMissionStatus) => void;
   setNearbySideMissionAction: (action: SideMissionAction) => void;
@@ -73,6 +75,7 @@ export const useGameStore = create<GameStore>((set) => ({
   nearbyDistrict: "d1_meridian_core",
   nearbyVehicle: false,
   isDriving: false,
+  vehicleSpeedKmh: 0,
   nearbyMissionAction: null,
   nearbySideMissionAction: null,
   nearbyCollectibleId: null,
@@ -90,7 +93,8 @@ export const useGameStore = create<GameStore>((set) => ({
   }),
   loadDiscoveredDistricts: (ids) => set({ discoveredDistricts: Array.from(new Set(ids)) }),
   setNearbyVehicle: (nearby) => set((state) => state.nearbyVehicle === nearby ? state : { nearbyVehicle: nearby }),
-  setDriving: (driving) => set((state) => state.isDriving === driving ? state : { isDriving: driving }),
+  setDriving: (driving) => set((state) => state.isDriving === driving ? state : { isDriving: driving, ...(driving ? {} : { vehicleSpeedKmh: 0 }) }),
+  setVehicleSpeed: (speedKmh) => set((state) => Math.abs(state.vehicleSpeedKmh - speedKmh) < 1 ? state : { vehicleSpeedKmh: speedKmh }),
   setNearbyMissionAction: (action) => set((state) => state.nearbyMissionAction === action ? state : { nearbyMissionAction: action }),
   setDeliveryMissionStatus: (status) => set((state) => state.deliveryMissionStatus === status ? state : { deliveryMissionStatus: status }),
   setNearbySideMissionAction: (action) => set((state) => JSON.stringify(state.nearbySideMissionAction) === JSON.stringify(action) ? state : { nearbySideMissionAction: action }),
