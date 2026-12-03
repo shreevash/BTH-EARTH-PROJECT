@@ -133,34 +133,32 @@ export function TouchControls({
       )}
       {isDriving ? (
         <>
-          <div className="steering-wheel" aria-label="Drag left or right to steer"
-            onPointerDown={onSteeringDown} onPointerMove={onSteeringMove} onPointerUp={onSteeringEnd}
-            onPointerCancel={onSteeringEnd} onLostPointerCapture={onSteeringEnd}
-            style={{ pointerEvents: paused ? "none" : "auto" }}>
-            <span className="steering-wheel-rotor" style={{ transform: `rotate(${steeringVisual * 125}deg)` }}>
-              <i /><b /><em />
-            </span>
-            <span className="steering-wheel-hub" />
+          <div className="drive-steering-pad" aria-label="Vehicle steering controls" style={{ pointerEvents: paused ? "none" : "auto" }}>
+            <button className="drive-steer-button" aria-label="Steer left" disabled={paused}
+              onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); onSteer(-1); }}
+              onPointerUp={() => onSteer(0)} onPointerCancel={() => onSteer(0)}
+              onLostPointerCapture={() => onSteer(0)}>◀</button>
+            <button className="drive-steer-button" aria-label="Steer right" disabled={paused}
+              onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); onSteer(1); }}
+              onPointerUp={() => onSteer(0)} onPointerCancel={() => onSteer(0)}
+              onLostPointerCapture={() => onSteer(0)}>▶</button>
           </div>
-          <div className="car-pedals" style={{ pointerEvents: paused ? "none" : "auto" }}>
-            <div className="car-action-row">
-              {actionLabel && <button className="touch-button discover-button" disabled={paused} onPointerDown={(event) => {
-                if (paused) return;
-                event.preventDefault(); event.stopPropagation(); onAction();
-              }}>{actionLabel}</button>}
-              <button className="touch-button sprint-button" disabled={paused} onPointerDown={(event) => {
-                if (paused) return;
-                event.preventDefault(); event.stopPropagation(); onSprint(true);
-              }} onPointerUp={() => onSprint(false)} onPointerCancel={() => onSprint(false)}
+          <div className="drive-right-controls" style={{ pointerEvents: paused ? "none" : "auto" }}>
+            <div className="drive-utility-row">
+              <button className="touch-button sprint-button drive-boost" disabled={paused}
+                onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); onSprint(true); }}
+                onPointerUp={() => onSprint(false)} onPointerCancel={() => onSprint(false)}
                 onLostPointerCapture={() => onSprint(false)}>BOOST</button>
+              {actionLabel && <button className="touch-button discover-button drive-exit" disabled={paused}
+                onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); onAction(); }}>{actionLabel}</button>}
             </div>
-            <div className="pedal-row">
-              <button className="touch-button brake-button pedal-button" disabled={paused}
-                onPointerDown={(event) => { if (paused) return; event.preventDefault(); event.stopPropagation(); onBrake(true); }}
+            <div className="drive-pedal-row">
+              <button className="touch-button brake-button drive-pedal" disabled={paused}
+                onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); onBrake(true); }}
                 onPointerUp={() => onBrake(false)} onPointerCancel={() => onBrake(false)}
                 onLostPointerCapture={() => onBrake(false)}>BRAKE</button>
-              <button className="touch-button accelerator-button pedal-button" disabled={paused}
-                onPointerDown={(event) => { if (paused) return; event.preventDefault(); event.stopPropagation(); onAccelerate(true); }}
+              <button className="touch-button accelerator-button drive-pedal drive-gas" disabled={paused}
+                onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); onAccelerate(true); }}
                 onPointerUp={() => onAccelerate(false)} onPointerCancel={() => onAccelerate(false)}
                 onLostPointerCapture={() => onAccelerate(false)}>GAS</button>
             </div>
