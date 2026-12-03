@@ -12,7 +12,8 @@ Status: **Coastal foundation and district local-access roads merged to main; CI 
 - Updated the map to draw the same shoreline, road paths, districts, mission marker and keepsakes from shared world data.
 - Preserved stable district, mission, NPC, collectible and outfit IDs, plus save version 7.
 - Added a fall recovery to player and vehicle controllers so leaving land does not leave the prototype falling indefinitely.
-- Added `scripts/validate-world-layout.mjs` and wired it into `npm run build`; the validator checks arterial/local/cross-street clearance, land coverage, building footprints, fixed landmark obstacles and district graph connectivity.
+- Added `scripts/validate-world-layout.mjs` and wired it into `npm run build`; the validator checks full road-width land/bridge support, arterial/local/cross-street clearance, building footprints, fixed landmark obstacles, off-road district beacon placement and district graph connectivity.
+- Moved district beacons away from road junction centre-lines into validated nearby plaza pockets.
 
 ## Automated validation scope
 
