@@ -104,7 +104,7 @@ export function VehicleController({
 
     // Six real drive ranges: each gear changes both acceleration and its speed ceiling.
     const gearSpeedCaps = [7.0, 12.0, 18.0, 25.0, 32.0, 37.5];
-    const gearAcceleration = [4.8, 4.0, 3.35, 2.8, 2.35, 1.95];
+    const gearAcceleration = [3.0, 2.6, 2.25, 1.9, 1.6, 1.35];
     const upshiftAt = [22, 40, 62, 88, 114];
     const downshiftAt = [15, 32, 52, 76, 101];
 
@@ -128,7 +128,7 @@ export function VehicleController({
         speed -= Math.sign(speed) * Math.min(Math.abs(speed), 5.5 * delta);
       } else {
         const gearIndex = reverseRequested ? 0 : automaticGear.current - 1;
-        const speedCap = reverseRequested ? 8.0 : gearSpeedCaps[gearIndex] * (input.sprint ? 1.18 : 1);
+        const speedCap = reverseRequested ? 8.0 : gearSpeedCaps[gearIndex] * (input.sprint ? 55 / 37.5 : 1);
         const acceleration = (reverseRequested ? 3.8 : gearAcceleration[gearIndex]) * throttle;
         speed += direction * acceleration * delta;
         if (Math.abs(speed) > speedCap) speed = direction * speedCap;
