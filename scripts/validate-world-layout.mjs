@@ -68,6 +68,7 @@ const pedestrianPaths = readExport("DISTRICT_PEDESTRIAN_PATHS");
 const streetlightOffsets = readExport("DISTRICT_STREETLIGHT_OFFSETS");
 const playerSpawn = readExport("PLAYER_SPAWN");
 const vehicleSpawn = readExport("VEHICLE_SPAWN");
+const vehicleSpawnYaw = readExport("VEHICLE_SPAWN_YAW");
 const communityNpcs = readFileExport("src/game/communityNpcs.ts", "COMMUNITY_NPCS");
 const collectibles = readFileExport("src/game/collectibles.ts", "WORLD_COLLECTIBLES");
 const sideMissions = readFileExport("src/game/missions/sideMissions.ts", "SIDE_MISSIONS");
@@ -262,6 +263,28 @@ for (const road of localRoads) {
 
 const allRoadSegments = [...roads, ...localRoads, ...districtCrossStreets];
 
+const VEHICLE_HALF_WIDTH = 1.08;
+const VEHICLE_SIDE_CLEARANCE = 0.75;
+const MIN_VEHICLE_ROAD_WIDTH = VEHICLE_HALF_WIDTH * 2 + VEHICLE_SIDE_CLEARANCE * 2;
+
+// Bridge collision decks must exactly cover consecutive authored road segments.
+let bridgeDeckSegments = 0;
+for (const bridge of bridges) {
+  const road = roads.find((candidate) => candidate.id === bridge.id);
+  assert(road, "Bridge deck has no matching road route: " + bridge.id);
+  assert(Math.abs(bridge.width - road.width) < 1e-6,
+    "Bridge deck width does not match road " + bridge.id);
+  for (let segment = 1; segment < bridge.points.length; segment += 1) {
+    const from = bridge.points[segment - 1], to = bridge.points[segment];
+    const matches = road.points.some((point, index) => index > 0 &&
+      JSON.stringify(road.points[index - 1]) === JSON.stringify(from) &&
+      JSON.stringify(point) === JSON.stringify(to));
+    assert(matches, "Bridge " + bridge.id + " deck segment is not aligned with its road centreline");
+    bridgeDeckSegments += 1;
+  }
+}
+assert(bridgeDeckSegments > 0, "No physical bridge deck segments were validated");
+
 function assertRoadClearance(point, clearance, label) {
   assert(inBounds(point) && isLand(point), label + " is outside playable land");
   for (const road of allRoadSegments) {
@@ -433,9 +456,32 @@ assertOnRoad(playerSpawn, "Player spawn");
 assertOnRoad(vehicleSpawn, "Vehicle spawn");
 assert(Math.hypot(playerSpawn[0] - vehicleSpawn[0], playerSpawn[1] - vehicleSpawn[1]) >= 5,
   "Player and vehicle spawns overlap");
+
+// Spawn heading must follow the nearest parking-road segment, not point across its lane.
+let nearestSpawnSegment = { distance: Infinity, direction: [0, 0] };
 for (const road of allRoadSegments) {
-  assert(road.width >= 4.2,
-    "Road " + road.id + " is too narrow for the 1.8 m ambient traffic cars with clearance");
+  for (let segment = 1; segment < road.points.length; segment += 1) {
+    const from = road.points[segment - 1], to = road.points[segment];
+    const distance = pointSegmentDistance(vehicleSpawn, from, to);
+    if (distance < nearestSpawnSegment.distance) {
+      const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+      nearestSpawnSegment = {
+        distance,
+        direction: [(to[0] - from[0]) / length, (to[1] - from[1]) / length],
+      };
+    }
+  }
+}
+const vehicleForward = [-Math.sin(vehicleSpawnYaw), -Math.cos(vehicleSpawnYaw)];
+const headingAlignment = Math.abs(
+  vehicleForward[0] * nearestSpawnSegment.direction[0] +
+  vehicleForward[1] * nearestSpawnSegment.direction[1],
+);
+assert(nearestSpawnSegment.distance <= 0.1 && headingAlignment >= 0.95,
+  "Vehicle spawn heading does not align with the nearest parking-road segment");
+for (const road of allRoadSegments) {
+  assert(road.width >= MIN_VEHICLE_ROAD_WIDTH,
+    "Road " + road.id + " is too narrow for the 2.16 m player vehicle plus side clearance");
 }
 
 for (const road of allRoadSegments) {
@@ -496,4 +542,4 @@ console.log("World layout validation passed: " + roads.length + " arterials, " +
   " connected districts, " + benchPoints.length + " benches, " + treePoints.length + " trees, " + npcPoints.length +
   " NPCs, " + collectiblePoints.length + " collectibles, " + missionPoints.length + " mission markers, " +
   pedestrianPaths.length + " pedestrian paths (" + pedestrianSamples.length + " path samples), " + streetlightCount +
-  " streetlights, and verified player/vehicle spawns and traffic-car road widths.");
+  " streetlights, " + bridgeDeckSegments + " aligned physical bridge-deck segments, and verified player/vehicle spawn heading and vehicle road-width clearance.");
