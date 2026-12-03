@@ -24,7 +24,7 @@ export const MAINLAND_SHORELINE: WorldPoint[] = [
 // Airport / marina land on the far side of the sheltered inlet.
 export const GATEWAY_SHORELINE: WorldPoint[] = [
   [840,260],[960,340],[1090,500],[1170,690],[1190,900],[1100,1080],
-  [930,1120],[760,1020],[700,850],[700,700],[760,580],[850,500],
+  [930,1120],[760,1020],[700,850],[700,700],[760,580],[850,500],[820,430],[810,350],
 ];
 
 // Narrow dry north-neck joins the mainland to the airport side; A6 stays on land.
@@ -111,5 +111,5 @@ export const WORLD_FIXED_OBSTACLES: { id: string; x: number; z: number; width: n
 
 export const WORLD_BRIDGE_SPANS: { id: string; width: number; points: WorldPoint[] }[] = [
   { id: "A7", width: 18, points: [[780, 100], [850, 330]] },
-  { id: "A8", width: 16, points: [[650, 690], [790, 735]] },
+  { id: "A8", width: 16, points: [[550, 620], [650, 690], [790, 735]] },
 ];
