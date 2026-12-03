@@ -7,7 +7,6 @@ import { DISTRICT_ROAD_PATHS } from "../roadNetwork";
 interface PedestrianProps {
   path: [[number, number], [number, number]];
   phase: number;
-  lane: number;
   color: string;
 }
 
@@ -20,7 +19,7 @@ function Pedestrian({ path, phase, color }: PedestrianProps) {
   useFrame(({ clock }) => {
     const group = ref.current;
     if (!group) return;
-    // Walk along the existing sidewalk instead of looping across the road.
+    // Follow the audited pedestrian path instead of looping across a road.
     const progress = (clock.elapsedTime * 0.035 + phase) % 2;
     const alpha = progress <= 1 ? progress : 2 - progress;
     const direction = progress <= 1 ? 1 : -1;
