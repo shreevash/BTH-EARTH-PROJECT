@@ -200,6 +200,12 @@ export default function App() {
   const setBrake = useCallback((pressed: boolean) => {
     inputRef.current.brake = pressed;
   }, []);
+  const setSteer = useCallback((x: number) => {
+    inputRef.current.moveX = x;
+  }, []);
+  const setAccelerate = useCallback((pressed: boolean) => {
+    inputRef.current.moveY = pressed ? 1 : 0;
+  }, []);
   const requestAction = () => { inputRef.current.interactPressed = true; };
   const togglePause = () => {
     clearGameInput(inputRef.current);
@@ -347,6 +353,8 @@ export default function App() {
           onJump={() => { inputRef.current.jumpPressed = true; }}
           onSprint={setSprint}
           onBrake={setBrake}
+          onSteer={setSteer}
+          onAccelerate={setAccelerate}
           onAction={requestAction} actionLabel={actionLabel} onPause={togglePause}
           paused={paused || mapOpen || shopOpen || journalOpen} isDriving={isDriving} />
 
