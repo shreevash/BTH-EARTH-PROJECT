@@ -340,7 +340,7 @@ export default function App() {
 
         <div className="bottom-hint" data-ui>
           <span className="pc-hint">{isDriving ? "W/S ACCELERATE/REVERSE · A/D STEER · SPACE BRAKE · SHIFT BOOST · E EXIT · DRAG LOOK" : "WASD MOVE · CTRL WALK · SHIFT RUN · SPACE JUMP · E ACTION · DRAG LOOK"}</span>
-          <span className="phone-hint">{isDriving ? "JOYSTICK DRIVE · BRAKE BUTTON · RIGHT SIDE LOOK · ACTION EXIT" : "JOYSTICK MOVE · RIGHT SIDE LOOK · ACTION BUTTON"}</span>
+          <span className="phone-hint">{isDriving ? "LEFT/RIGHT STEER · GAS · BRAKE · BOOST · EXIT · DRAG LOOK" : "JOYSTICK MOVE · RIGHT SIDE LOOK · ACTION BUTTON"}</span>
         </div>
 
         <button className="map-button" data-ui onClick={openMap}>MAP</button>
