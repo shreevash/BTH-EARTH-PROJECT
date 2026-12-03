@@ -6,7 +6,9 @@ import type { GameInput } from "../controls/input";
 import type { VehiclePose } from "./vehicleTypes";
 import { useGameStore } from "../store";
 import { DELIVERY_MISSION, getDeliveryMissionInteraction } from "../missions/deliveryMission";
-import { VEHICLE_SPAWN } from "../worldLayout";
+import { VEHICLE_SPAWN, VEHICLE_SPAWN_DIRECTION } from "../worldLayout";
+
+const VEHICLE_SPAWN_YAW = Math.atan2(-VEHICLE_SPAWN_DIRECTION[0], -VEHICLE_SPAWN_DIRECTION[1]);
 
 
 interface VehicleControllerProps {
@@ -22,7 +24,7 @@ export function VehicleController({
 }: VehicleControllerProps) {
   const bodyRef = useRef<RapierRigidBody>(null);
   const camera = useThree((state) => state.camera);
-  const vehicleYaw = useRef(0);
+  const vehicleYaw = useRef(VEHICLE_SPAWN_YAW);
   const wasDriving = useRef(false);
   const forward = useRef(new Vector3());
   const desiredCamera = useRef(new Vector3());
@@ -38,8 +40,14 @@ export function VehicleController({
     if (position.y < -2) {
       body.setTranslation({ x: VEHICLE_SPAWN[0], y: 0.72, z: VEHICLE_SPAWN[1] }, true);
       body.setLinvel({ x: 0, y: 0, z: 0 }, true);
-      vehicleYaw.current = 0;
-      poseRef.current = { x: VEHICLE_SPAWN[0], z: VEHICLE_SPAWN[1], yaw: 0 };
+      vehicleYaw.current = VEHICLE_SPAWN_YAW;
+      body.setRotation({
+        x: 0,
+        y: Math.sin(VEHICLE_SPAWN_YAW / 2),
+        z: 0,
+        w: Math.cos(VEHICLE_SPAWN_YAW / 2),
+      }, true);
+      poseRef.current = { x: VEHICLE_SPAWN[0], z: VEHICLE_SPAWN[1], yaw: VEHICLE_SPAWN_YAW };
       if (store.isDriving) store.setDriving(false);
       return;
     }
@@ -111,6 +119,7 @@ export function VehicleController({
 
   return (
     <RigidBody ref={bodyRef} type="dynamic" colliders={false} position={[VEHICLE_SPAWN[0], 0.72, VEHICLE_SPAWN[1]]}
+      rotation={[0, VEHICLE_SPAWN_YAW, 0]}
       enabledRotations={[false, true, false]} linearDamping={1.1} angularDamping={8}
       ccd canSleep={false}>
       <CuboidCollider args={[1.08, 0.38, 2.0]} friction={0.8} restitution={0.02} />

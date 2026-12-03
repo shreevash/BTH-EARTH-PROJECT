@@ -31,9 +31,9 @@ The validator checks:
 - All seven districts are connected through the road graph.
 - All seven pedestrian paths are sampled along their full length and checked against road corridors, buildings, fixed landmarks, benches, trees and community NPCs.
 - All fourteen district streetlights are checked against roads, buildings, landmarks, footpaths and NPCs.
-- Player and vehicle spawn points are checked to sit on the drivable road network, remain separated, and every road is checked for the ambient traffic-car width budget.
+- Player and vehicle spawn points are checked to sit on the drivable road network and remain separated; the vehicle's initial heading is checked against its parking-road direction, road widths are checked against the 2.16 m vehicle collider plus side clearance, and every physical bridge deck segment must match its authored road centreline and width.
 
-It does not yet validate every decorative prop or every possible player-driven route through the live physics scene. It also does not prove actual traffic/pedestrian collision behaviour, detailed shoreline smoothing, slope/grade, bridge rail appearance or real vehicle handling.
+It does not yet validate every decorative prop or every possible player-driven route through the live physics scene. The new checks remain geometry-level tests: they do not simulate Rapier vehicle acceleration, steering, collisions, braking or camera response. It also does not prove actual traffic/pedestrian collision behaviour, detailed shoreline smoothing, slope/grade, bridge rail appearance or real vehicle handling.
 
 ## Remaining before this phase is accepted
 
