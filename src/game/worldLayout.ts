@@ -79,7 +79,7 @@ export const WORLD_LOCAL_ROADS: WorldLocalRoad[] = [
   { id:"L-DOWNTOWN-CIVIC", districtId:"d1_meridian_core", width:7, points:[[0,0],[40,-40],[80,-80]] },
   { id:"L-DOWNTOWN-PARKING", districtId:"d1_meridian_core", width:6, points:[[0,0],[38,25],[54,25]] },
   { id:"L-BEACH-PIER", districtId:"d2_sunline_coast", width:7, points:[[620,-180],[680,-180],[720,-220],[718,-270]] },
-  { id:"L-RESIDENTIAL-MARKET", districtId:"d3_lanternwick", width:7, points:[[-470,130],[-470,170],[-440,185]] },
+  { id:"L-RESIDENTIAL-MARKET", districtId:"d3_lanternwick", width:7, points:[[-470,130],[-470,170],[-500,175]] },
   { id:"L-PORT-ACCESS", districtId:"d4_ironquay", width:7, points:[[420,540],[450,500],[460,585]] },
   { id:"L-PORT-YARD", districtId:"d4_ironquay", width:7, points:[[420,540],[500,500],[540,500]] },
   { id:"L-SUBURB-LOOKOUT", districtId:"d5_cedar_rise", width:7, points:[[-680,610],[-760,540],[-760,700]] },
@@ -90,7 +90,7 @@ export const WORLD_LOCAL_ROADS: WorldLocalRoad[] = [
 
 export const PLAYER_SPAWN: WorldPoint = [38, 25];
 export const VEHICLE_SPAWN: WorldPoint = [54, 25];
-export const MARKET_STALL_POSITION: WorldPoint = [-430, 185];
+export const MARKET_STALL_POSITION: WorldPoint = [-500, 185];
 export const CIVIC_LANDMARK_POSITION: WorldPoint = [80, -80];
 export const BEACH_PIER_POSITION: WorldPoint = [740, -270];
 export const PORT_LANDMARK_POSITION: WorldPoint = [560, 500];
@@ -106,7 +106,7 @@ export const WORLD_FIXED_OBSTACLES: { id: string; x: number; z: number; width: n
   { id: "suburb-lookout", x: -760, z: 752, width: 28, depth: 22 },
   { id: "nature-lake", x: -820, z: -610, width: 30, depth: 30 },
   { id: "airport-terminal", x: 1080, z: 840, width: 30, depth: 18 },
-  { id: "market-stall", x: -430, z: 185, width: 6.8, depth: 3 },
+  { id: "market-stall", x: -500, z: 185, width: 6.8, depth: 3 },
 ];
 
 export const WORLD_BRIDGE_SPANS: { id: string; width: number; points: WorldPoint[] }[] = [
