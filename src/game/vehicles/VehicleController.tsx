@@ -28,6 +28,7 @@ export function VehicleController({
   const wasDriving = useRef(false);
   const telemetryElapsed = useRef(0);
   const lastSpeedKmh = useRef(-1);
+  const automaticGear = useRef(1);
   const forward = useRef(new Vector3());
   const desiredCamera = useRef(new Vector3());
   const lookTarget = useRef(new Vector3());
@@ -52,6 +53,8 @@ export function VehicleController({
       poseRef.current = { x: VEHICLE_SPAWN[0], z: VEHICLE_SPAWN[1], yaw: VEHICLE_SPAWN_YAW };
       cameraYawRef.current = 0;
       store.setVehicleSpeed(0);
+      store.setVehicleGear("D1");
+      automaticGear.current = 1;
       lastSpeedKmh.current = 0;
       if (store.isDriving) store.setDriving(false);
       return;
@@ -87,18 +90,20 @@ export function VehicleController({
 
     const input = inputRef.current;
     const projectedSpeed = velocity.x * -Math.sin(vehicleYaw.current) + velocity.z * -Math.cos(vehicleYaw.current);
-    const steeringAuthority = Math.min(1, Math.abs(projectedSpeed) / 4);
-    vehicleYaw.current -= input.moveX * delta * 1.55 * steeringAuthority * (projectedSpeed < -0.2 ? -1 : 1);
+    const steeringAuthority = Math.min(1, Math.abs(projectedSpeed) / 3.5);
+    const steeringRate = 1.2 / (1 + Math.abs(projectedSpeed) * 0.035);
+    vehicleYaw.current -= input.moveX * delta * steeringRate * steeringAuthority * (projectedSpeed < -0.2 ? -1 : 1);
 
     forward.current.set(-Math.sin(vehicleYaw.current), 0, -Math.cos(vehicleYaw.current));
+    // 2.5x speed tuning: 135 km/h standard top speed, up to 198 km/h with boost.
     const targetSpeed = input.brake
       ? 0
       : input.moveY > 0
-        ? (input.sprint ? 22 : 15) * Math.min(1, input.moveY)
+        ? (input.sprint ? 55 : 37.5) * Math.min(1, input.moveY)
         : input.moveY < 0
-          ? -6 * Math.abs(input.moveY)
+          ? -15 * Math.abs(input.moveY)
           : 0;
-    const response = input.brake ? 13 : Math.abs(input.moveY) > 0.01 ? 4.5 : 2.4;
+    const response = input.brake ? 16 : Math.abs(input.moveY) > 0.01 ? 6.5 : 2.8;
     const blend = 1 - Math.exp(-response * delta);
     const currentSpeed = velocity.x * forward.current.x + velocity.z * forward.current.z;
     const speed = currentSpeed + (targetSpeed - currentSpeed) * blend;
@@ -117,7 +122,17 @@ export function VehicleController({
 
     telemetryElapsed.current += delta;
     const speedKmh = Math.round(Math.hypot(velocity.x, velocity.z) * 3.6);
-    if (telemetryElapsed.current >= 0.15 && Math.abs(speedKmh - lastSpeedKmh.current) >= 1) {
+    // Six-speed automatic gearbox with hysteresis to prevent rapid gear hunting.
+    if (speedKmh < 2 && projectedSpeed < -0.5) {
+      store.setVehicleGear("R");
+    } else {
+      const upshiftAt = [22, 45, 72, 101, 128];
+      const downshiftAt = [14, 36, 61, 89, 115];
+      while (automaticGear.current < 6 && speedKmh >= upshiftAt[automaticGear.current - 1]) automaticGear.current += 1;
+      while (automaticGear.current > 1 && speedKmh < downshiftAt[automaticGear.current - 2]) automaticGear.current -= 1;
+      store.setVehicleGear(`D${automaticGear.current}`);
+    }
+    if (telemetryElapsed.current >= 0.12 && Math.abs(speedKmh - lastSpeedKmh.current) >= 1) {
       store.setVehicleSpeed(speedKmh);
       lastSpeedKmh.current = speedKmh;
       telemetryElapsed.current = 0;
