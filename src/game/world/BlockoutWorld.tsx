@@ -2,7 +2,7 @@ import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { DISTRICTS } from "../districts";
-import { AIRPORT_RUNWAY_POSITION, AIRPORT_TERMINAL_POSITION, BEACH_PIER_POSITION, CIVIC_LANDMARK_POSITION, DISTRICT_BUILDING_OFFSETS, GATEWAY_SHORELINE, MAINLAND_SHORELINE, MARKET_STALL_POSITION, NATURE_LAKE_POSITION, NORTH_NECK_SHORELINE, PORT_LANDMARK_POSITION, SUBURB_LOOKOUT_POSITION, DISTRICT_BEACON_OFFSETS, WORLD_BRIDGE_SPANS, WORLD_LOCAL_ROADS, DISTRICT_CROSS_STREET_X_OFFSETS } from "../worldLayout";
+import { AIRPORT_RUNWAY_POSITION, AIRPORT_TERMINAL_POSITION, BEACH_PIER_POSITION, CIVIC_LANDMARK_POSITION, DISTRICT_BUILDING_OFFSETS, GATEWAY_SHORELINE, MAINLAND_SHORELINE, MARKET_STALL_POSITION, NATURE_LAKE_POSITION, NORTH_NECK_SHORELINE, PORT_LANDMARK_POSITION, SUBURB_LOOKOUT_POSITION, DISTRICT_BEACON_OFFSETS, DISTRICT_BENCH_OFFSETS, DISTRICT_TREE_OFFSETS, WORLD_BRIDGE_SPANS, WORLD_LOCAL_ROADS, DISTRICT_CROSS_STREET_X_OFFSETS } from "../worldLayout";
 import { DELIVERY_MISSION } from "../missions/deliveryMission";
 import { DISTRICT_ROAD_PATHS } from "../roadNetwork";
 import { useGameStore } from "../store";
@@ -232,21 +232,17 @@ function DistrictLandmarks() {
     const legs: Array<[number, number, number]> = [];
     const trunks: Array<[number, number, number]> = [];
     const canopies: Array<[number, number, number]> = [];
-    DISTRICTS.forEach((district, index) => {
+    DISTRICTS.forEach((district) => {
       const [x, z] = district.center;
-      const benchSpots: Array<[number, number]> = [
-        [x - 20, z + 20], [x + 20, z - 20],
-      ];
+      const benchSpots: [number, number][] = (DISTRICT_BENCH_OFFSETS[district.id] ?? [])
+        .map(([ox, oz]) => [x + ox, z + oz]);
       benchSpots.forEach(([bx, bz]) => {
         seats.push([bx, 0.62, bz]);
         backs.push([bx, 1.12, bz - 0.48]);
         legs.push([bx - 0.72, 0.3, bz], [bx + 0.72, 0.3, bz]);
       });
-      const treeSpots: Array<[number, number]> = index === 1
-        ? [[x - 25, z - 24], [x + 27, z - 26]]
-        : index === 2 || index === 4 || index === 5
-          ? [[x - 25, z + 24], [x + 26, z + 25], [x - 28, z - 25]]
-          : [[x - 26, z + 25]];
+      const treeSpots: [number, number][] = (DISTRICT_TREE_OFFSETS[district.id] ?? [])
+        .map(([ox, oz]) => [x + ox, z + oz]);
       treeSpots.forEach(([tx, tz]) => {
         trunks.push([tx, 2.3, tz]);
         canopies.push([tx, 5.1, tz]);
