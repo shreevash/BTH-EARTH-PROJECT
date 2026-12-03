@@ -150,8 +150,8 @@ export const WORLD_LOCAL_ROADS: WorldLocalRoad[] = [
 
 export const PLAYER_SPAWN: WorldPoint = [38, 25];
 export const VEHICLE_SPAWN: WorldPoint = [54, 25];
-// Local parking road runs east (+X); vehicle forward is local -Z, so face east on spawn.
-export const VEHICLE_SPAWN_YAW = -Math.PI / 2;
+// Local parking road runs east (+X); this is the vehicle's world-space forward direction.
+export const VEHICLE_SPAWN_DIRECTION: WorldPoint = [1, 0];
 export const MARKET_STALL_POSITION: WorldPoint = [-520, 185];
 export const CIVIC_LANDMARK_POSITION: WorldPoint = [80, -80];
 export const BEACH_PIER_POSITION: WorldPoint = [740, -270];
