@@ -235,3 +235,40 @@ button { font: inherit; cursor: pointer; }
   .pedal-button { width: 57px; height: 74px; }
   .car-action-row, .pedal-row { gap: 6px; }
 }
+
+
+/* BGMI-inspired vehicle HUD: discrete steering buttons and clear right-side pedals. */
+.drive-steering-pad {
+  position: absolute; left: 16px; bottom: 24px; display: flex; align-items: center; gap: 10px;
+  pointer-events: auto; touch-action: none;
+}
+.drive-steer-button {
+  width: 66px; height: 66px; border: 1px solid rgba(255,255,255,.52); border-radius: 18px;
+  color: #fff; background: linear-gradient(145deg, rgba(42,58,64,.92), rgba(10,20,24,.88));
+  box-shadow: 0 5px 18px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.16);
+  font-size: 25px; font-weight: 900; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.drive-steer-button:active { background: rgba(203,155,75,.95); transform: scale(.96); }
+.drive-right-controls { position: absolute; right: 14px; bottom: 18px; display: grid; justify-items: end; gap: 10px; }
+.drive-utility-row, .drive-pedal-row { display: flex; align-items: flex-end; gap: 9px; }
+.drive-pedal { width: 68px; height: 82px; border-radius: 17px; font-size: 10px; }
+.drive-gas { width: 78px; height: 94px; }
+.drive-boost { width: 54px; height: 54px; background: rgba(72,115,166,.9); border-color: rgba(195,220,255,.72); }
+.drive-exit { width: 58px; height: 58px; background: rgba(155,117,65,.92); }
+@media (pointer: coarse), (max-width: 760px) {
+  .drive-steering-pad { left: 12px; bottom: 18px; gap: 8px; }
+  .drive-steer-button { width: 62px; height: 62px; }
+  .drive-right-controls { right: 12px; bottom: 14px; gap: 8px; }
+  .drive-pedal { width: 62px; height: 78px; }
+  .drive-gas { width: 70px; height: 88px; }
+}
+@media (max-width: 420px) {
+  .drive-steering-pad { left: 8px; bottom: 12px; gap: 6px; }
+  .drive-steer-button { width: 54px; height: 58px; border-radius: 15px; }
+  .drive-right-controls { right: 8px; bottom: 10px; gap: 6px; }
+  .drive-pedal-row, .drive-utility-row { gap: 6px; }
+  .drive-pedal { width: 55px; height: 70px; font-size: 9px; }
+  .drive-gas { width: 62px; height: 80px; }
+  .drive-boost { width: 48px; height: 48px; }
+  .drive-exit { width: 52px; height: 52px; }
+}
