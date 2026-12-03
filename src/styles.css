@@ -272,3 +272,7 @@ button { font: inherit; cursor: pointer; }
   .drive-boost { width: 48px; height: 48px; }
   .drive-exit { width: 52px; height: 52px; }
 }
+
+
+/* Automatic transmission readout */
+.vehicle-gear { display: inline-block; margin-left: 8px; padding: 3px 7px; border: 1px solid rgba(255,255,255,.28); border-radius: 6px; background: rgba(18,31,35,.82); color: #f4d28a; font-weight: 800; letter-spacing: .08em; }
