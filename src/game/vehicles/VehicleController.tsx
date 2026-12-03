@@ -81,6 +81,8 @@ export function VehicleController({
     }
     if (!driving) {
       wasDriving.current = false;
+      automaticGear.current = 1;
+      store.setVehicleGear("D1");
       if (lastSpeedKmh.current !== 0) {
         store.setVehicleSpeed(0);
         lastSpeedKmh.current = 0;
@@ -123,7 +125,7 @@ export function VehicleController({
     telemetryElapsed.current += delta;
     const speedKmh = Math.round(Math.hypot(velocity.x, velocity.z) * 3.6);
     // Six-speed automatic gearbox with hysteresis to prevent rapid gear hunting.
-    if (speedKmh < 2 && projectedSpeed < -0.5) {
+    if (projectedSpeed < -0.5) {
       store.setVehicleGear("R");
     } else {
       const upshiftAt = [22, 45, 72, 101, 128];
