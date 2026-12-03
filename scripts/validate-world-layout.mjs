@@ -52,6 +52,7 @@ const neck = readExport("NORTH_NECK_SHORELINE");
 const bridges = readExport("WORLD_BRIDGE_SPANS");
 const crossStreetOffsets = readExport("DISTRICT_CROSS_STREET_X_OFFSETS");
 const fixedObstacles = readExport("WORLD_FIXED_OBSTACLES");
+const beaconOffsets = readExport("DISTRICT_BEACON_OFFSETS");
 const land = [mainland, gateway, neck];
 
 function assert(condition, message) {
@@ -248,6 +249,38 @@ for (const road of allRoadSegments) {
       assert(!segmentHitsRect(road.points[segment - 1], road.points[segment], rect, road.width / 2 + 0.75),
         "Road " + road.id + " intersects fixed obstacle " + obstacle.id);
     }
+  }
+}
+
+assert(Object.keys(beaconOffsets).length === Object.keys(anchors).length,
+  "Every district must define exactly one off-road beacon position");
+for (const [districtId, offset] of Object.entries(beaconOffsets)) {
+  const anchor = anchors[districtId];
+  assert(anchor && Array.isArray(offset) && offset.length === 2, "Invalid beacon offset: " + districtId);
+  const point = [anchor[0] + offset[0], anchor[1] + offset[1]];
+  assert(inBounds(point) && isLand(point), "District beacon is outside playable land: " + districtId);
+  for (const road of allRoadSegments) {
+    for (let segment = 1; segment < road.points.length; segment += 1) {
+      assert(pointSegmentDistance(point, road.points[segment - 1], road.points[segment]) > road.width / 2 + 3.5,
+        "District beacon " + districtId + " obstructs road " + road.id);
+    }
+  }
+  for (const [buildingDistrictId, offsets] of Object.entries(buildings)) {
+    const buildingAnchor = anchors[buildingDistrictId];
+    const districtIndex = Object.keys(anchors).indexOf(buildingDistrictId);
+    for (let index = 0; index < offsets.length; index += 1) {
+      const [ox, oz] = offsets[index];
+      const width = 13 + ((districtIndex * 3 + index) % 4) * 3;
+      const depth = 12 + ((districtIndex + index * 2) % 3) * 3;
+      assert(Math.abs(point[0] - (buildingAnchor[0] + ox)) > width / 2 + 3.5 ||
+        Math.abs(point[1] - (buildingAnchor[1] + oz)) > depth / 2 + 3.5,
+        "District beacon " + districtId + " overlaps " + buildingDistrictId + " building #" + (index + 1));
+    }
+  }
+  for (const obstacle of fixedObstacles) {
+    assert(Math.abs(point[0] - obstacle.x) > obstacle.width / 2 + 3.5 ||
+      Math.abs(point[1] - obstacle.z) > obstacle.depth / 2 + 3.5,
+      "District beacon " + districtId + " overlaps fixed obstacle " + obstacle.id);
   }
 }
 
