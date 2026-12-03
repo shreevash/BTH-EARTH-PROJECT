@@ -2,7 +2,7 @@ import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { DISTRICTS } from "../districts";
-import { AIRPORT_RUNWAY_POSITION, AIRPORT_TERMINAL_POSITION, BEACH_PIER_POSITION, CIVIC_LANDMARK_POSITION, DISTRICT_BUILDING_OFFSETS, GATEWAY_SHORELINE, MAINLAND_SHORELINE, MARKET_STALL_POSITION, NATURE_LAKE_POSITION, NORTH_NECK_SHORELINE, PORT_LANDMARK_POSITION, SUBURB_LOOKOUT_POSITION, DISTRICT_BEACON_OFFSETS, DISTRICT_BENCH_OFFSETS, DISTRICT_TREE_OFFSETS, WORLD_BRIDGE_SPANS, WORLD_LOCAL_ROADS, DISTRICT_CROSS_STREET_X_OFFSETS } from "../worldLayout";
+import { AIRPORT_RUNWAY_POSITION, AIRPORT_TERMINAL_POSITION, BEACH_PIER_POSITION, CIVIC_LANDMARK_POSITION, DISTRICT_BUILDING_OFFSETS, GATEWAY_SHORELINE, MAINLAND_SHORELINE, MARKET_STALL_POSITION, NATURE_LAKE_POSITION, NORTH_NECK_SHORELINE, PORT_LANDMARK_POSITION, SUBURB_LOOKOUT_POSITION, DISTRICT_BEACON_OFFSETS, DISTRICT_BENCH_OFFSETS, DISTRICT_TREE_OFFSETS, DISTRICT_PEDESTRIAN_PATHS, DISTRICT_STREETLIGHT_OFFSETS, WORLD_BRIDGE_SPANS, WORLD_LOCAL_ROADS, DISTRICT_CROSS_STREET_X_OFFSETS } from "../worldLayout";
 import { DELIVERY_MISSION } from "../missions/deliveryMission";
 import { DISTRICT_ROAD_PATHS } from "../roadNetwork";
 import { useGameStore } from "../store";
@@ -152,19 +152,22 @@ function DistrictStreetDetails() {
     const paths: Array<{ position: [number, number, number]; scale: [number, number, number]; rotationY: number }> = [];
     const posts: Array<[number, number, number]> = [];
     const heads: Array<[number, number, number]> = [];
+    DISTRICT_PEDESTRIAN_PATHS.forEach((route) => {
+      const [from, to] = route.points;
+      const dx = to[0] - from[0];
+      const dz = to[1] - from[1];
+      const length = Math.hypot(dx, dz);
+      paths.push({
+        position: [(from[0] + to[0]) / 2, 0.075, (from[1] + to[1]) / 2],
+        scale: [2.4, 0.15, length],
+        rotationY: Math.atan2(dx, dz),
+      });
+    });
     DISTRICTS.forEach((district) => {
       const [x, z] = district.center;
-      paths.push(
-        { position: [x, 0.075, z - 5.8], scale: [2.4, 0.15, 108], rotationY: Math.PI / 2 },
-        { position: [x, 0.075, z + 5.8], scale: [2.4, 0.15, 108], rotationY: Math.PI / 2 },
-        { position: [x - 5.8, 0.075, z], scale: [2.4, 0.15, 108], rotationY: 0 },
-        { position: [x + 5.8, 0.075, z], scale: [2.4, 0.15, 108], rotationY: 0 },
-      );
-      const lampPositions: Array<[number, number, number]> = [
-        [x - 44, 0, z - 7], [x + 44, 0, z + 7],
-        [x - 7, 0, z - 44], [x + 7, 0, z + 44],
-      ];
-      lampPositions.forEach(([lx, , lz]) => {
+      const lampOffsets = DISTRICT_STREETLIGHT_OFFSETS[district.id] ?? [];
+      lampOffsets.forEach(([ox, oz]) => {
+        const lx = x + ox, lz = z + oz;
         posts.push([lx, 2.55, lz]);
         heads.push([lx, 5.15, lz]);
       });

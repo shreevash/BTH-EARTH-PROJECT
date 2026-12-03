@@ -64,6 +64,10 @@ const fixedObstacles = readExport("WORLD_FIXED_OBSTACLES");
 const beaconOffsets = readExport("DISTRICT_BEACON_OFFSETS");
 const benchOffsets = readExport("DISTRICT_BENCH_OFFSETS");
 const treeOffsets = readExport("DISTRICT_TREE_OFFSETS");
+const pedestrianPaths = readExport("DISTRICT_PEDESTRIAN_PATHS");
+const streetlightOffsets = readExport("DISTRICT_STREETLIGHT_OFFSETS");
+const playerSpawn = readExport("PLAYER_SPAWN");
+const vehicleSpawn = readExport("VEHICLE_SPAWN");
 const communityNpcs = readFileExport("src/game/communityNpcs.ts", "COMMUNITY_NPCS");
 const collectibles = readFileExport("src/game/collectibles.ts", "WORLD_COLLECTIBLES");
 const sideMissions = readFileExport("src/game/missions/sideMissions.ts", "SIDE_MISSIONS");
@@ -269,6 +273,24 @@ function assertRoadClearance(point, clearance, label) {
   }
 }
 
+function nearestRoad(point) {
+  let nearest = { distance: Infinity, roadId: null, width: 0 };
+  for (const road of allRoadSegments) {
+    for (let segment = 1; segment < road.points.length; segment += 1) {
+      const distance = pointSegmentDistance(point, road.points[segment - 1], road.points[segment]);
+      if (distance < nearest.distance) nearest = { distance, roadId: road.id, width: road.width };
+    }
+  }
+  return nearest;
+}
+
+function assertOnRoad(point, label) {
+  assert(inBounds(point) && isLand(point), label + " is outside playable land");
+  const nearest = nearestRoad(point);
+  assert(nearest.distance <= nearest.width / 2,
+    label + " is not on a drivable road surface");
+}
+
 function assertStaticPointClear(point, radius, label) {
   for (const [districtId, offsets] of Object.entries(buildings)) {
     const anchor = anchors[districtId];
@@ -351,6 +373,71 @@ assertSeparated(npcPoints, missionPoints, 4.5, "NPC and mission markers");
 assertSeparated(collectiblePoints, missionPoints, 6.5, "Collectible and mission markers");
 assertSeparated(missionPoints, missionPoints, 7.5, "Mission markers");
 
+// Pedestrian paths are separate from the vehicle network and must stay clear for their full length.
+assert(pedestrianPaths.length === Object.keys(anchors).length,
+  "Every district must have one dedicated pedestrian path");
+const pedestrianSamples = [];
+for (const route of pedestrianPaths) {
+  assert(anchors[route.districtId], "Pedestrian path has unknown district: " + route.id);
+  assert(Array.isArray(route.points) && route.points.length === 2,
+    "Pedestrian path must be a single authored segment: " + route.id);
+  const [from, to] = route.points;
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  assert(length >= 40, "Pedestrian path is too short: " + route.id);
+  const steps = Math.max(1, Math.ceil(length));
+  for (let step = 0; step <= steps; step += 1) {
+    const t = step / steps;
+    const point = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+    assertRoadClearance(point, 1.2, "Pedestrian path " + route.id);
+    assertStaticPointClear(point, 1.2, "Pedestrian path " + route.id);
+    for (const bench of benchPoints) {
+      assert(Math.hypot(point[0] - bench.point[0], point[1] - bench.point[1]) >= 3.5,
+        "Pedestrian path " + route.id + " intersects a bench " + bench.id);
+    }
+    for (const tree of treePoints) {
+      assert(Math.hypot(point[0] - tree.point[0], point[1] - tree.point[1]) >= 5.5,
+        "Pedestrian path " + route.id + " intersects a tree " + tree.id);
+    }
+    for (const npc of npcPoints) {
+      assert(Math.hypot(point[0] - npc.point[0], point[1] - npc.point[1]) >= 3.5,
+        "Pedestrian path " + route.id + " intersects NPC " + npc.id);
+    }
+    pedestrianSamples.push({ id: route.id, point });
+  }
+}
+
+let streetlightCount = 0;
+for (const [districtId, offsets] of Object.entries(streetlightOffsets)) {
+  const anchor = anchors[districtId];
+  assert(anchor && offsets.length === 2, "Each district needs two streetlights: " + districtId);
+  for (let index = 0; index < offsets.length; index += 1) {
+    const point = [anchor[0] + offsets[index][0], anchor[1] + offsets[index][1]];
+    assertRoadClearance(point, 1.2, "Streetlight " + districtId + " #" + (index + 1));
+    assertStaticPointClear(point, 0.5, "Streetlight " + districtId + " #" + (index + 1));
+    for (const sample of pedestrianSamples) {
+      assert(Math.hypot(point[0] - sample.point[0], point[1] - sample.point[1]) >= 3.2,
+        "Streetlight " + districtId + " obstructs pedestrian path " + sample.id);
+    }
+    for (const npc of npcPoints) {
+      assert(Math.hypot(point[0] - npc.point[0], point[1] - npc.point[1]) >= 2.5,
+        "Streetlight " + districtId + " overlaps NPC " + npc.id);
+    }
+    streetlightCount += 1;
+  }
+}
+assert(Object.keys(streetlightOffsets).length === Object.keys(anchors).length,
+  "Every district must define streetlight positions");
+
+// The player and parked vehicle must spawn on the same connected drivable surface.
+assertOnRoad(playerSpawn, "Player spawn");
+assertOnRoad(vehicleSpawn, "Vehicle spawn");
+assert(Math.hypot(playerSpawn[0] - vehicleSpawn[0], playerSpawn[1] - vehicleSpawn[1]) >= 5,
+  "Player and vehicle spawns overlap");
+for (const road of allRoadSegments) {
+  assert(road.width >= 4.2,
+    "Road " + road.id + " is too narrow for the 1.8 m ambient traffic cars with clearance");
+}
+
 for (const road of allRoadSegments) {
   for (let segment = 1; segment < road.points.length; segment += 1) {
     for (const obstacle of fixedObstacles) {
@@ -407,4 +494,6 @@ console.log("World layout validation passed: " + roads.length + " arterials, " +
   " local roads, " + districtCrossStreets.length + " district cross-streets, " + buildingCount + " building footprints, " + roadSamples +
   " sampled road points, " + roadEdgeSamples + " road-edge samples, " + bridges.length + " bridge spans, " + visited.size +
   " connected districts, " + benchPoints.length + " benches, " + treePoints.length + " trees, " + npcPoints.length +
-  " NPCs, " + collectiblePoints.length + " collectibles and " + missionPoints.length + " mission markers.");
+  " NPCs, " + collectiblePoints.length + " collectibles, " + missionPoints.length + " mission markers, " +
+  pedestrianPaths.length + " pedestrian paths (" + pedestrianSamples.length + " path samples), " + streetlightCount +
+  " streetlights, and verified player/vehicle spawns and traffic-car road widths.");

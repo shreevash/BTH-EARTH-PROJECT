@@ -1,28 +1,30 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Group } from "three";
-import { DISTRICTS } from "../districts";
+import { DISTRICT_PEDESTRIAN_PATHS } from "../worldLayout";
 import { DISTRICT_ROAD_PATHS } from "../roadNetwork";
 
 interface PedestrianProps {
-  center: [number, number];
+  path: [[number, number], [number, number]];
   phase: number;
-  lane: number;
   color: string;
 }
 
-function Pedestrian({ center, phase, lane, color }: PedestrianProps) {
+function Pedestrian({ path, phase, color }: PedestrianProps) {
+  const [start, end] = path;
+  const dx = end[0] - start[0];
+  const dz = end[1] - start[1];
   const ref = useRef<Group>(null);
 
   useFrame(({ clock }) => {
     const group = ref.current;
     if (!group) return;
-    // Walk along the existing sidewalk instead of looping across the road.
+    // Follow the audited pedestrian path instead of looping across a road.
     const progress = (clock.elapsedTime * 0.035 + phase) % 2;
     const alpha = progress <= 1 ? progress : 2 - progress;
     const direction = progress <= 1 ? 1 : -1;
-    group.position.set(center[0] - 42 + alpha * 84, 0, center[1] + lane);
-    group.rotation.y = direction > 0 ? Math.PI / 2 : -Math.PI / 2;
+    group.position.set(start[0] + dx * alpha, 0, start[1] + dz * alpha);
+    group.rotation.y = Math.atan2(dx * direction, dz * direction);
   });
 
   return (
@@ -55,7 +57,7 @@ function TrafficCar({ path, phase, color }: TrafficCarProps) {
   });
   const totalLength = segments.reduce((sum, segment) => sum + segment.length, 0);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, frameDelta) => {
     const group = ref.current;
     if (!group || totalLength <= 0) return;
     const travel = (clock.elapsedTime * 0.025 + phase) % 2;
@@ -77,7 +79,9 @@ function TrafficCar({ path, phase, color }: TrafficCarProps) {
       0.42,
       selected.from[1] + selected.dz * segmentAlpha,
     );
-    group.rotation.y = Math.atan2(selected.dx * direction, selected.dz * direction);
+    const targetYaw = Math.atan2(selected.dx * direction, selected.dz * direction);
+    const yawDelta = Math.atan2(Math.sin(targetYaw - group.rotation.y), Math.cos(targetYaw - group.rotation.y));
+    group.rotation.y += yawDelta * (1 - Math.exp(-8 * Math.min(frameDelta, 0.05)));
   });
 
   return (
@@ -116,14 +120,13 @@ export function AmbientLife() {
 
   return (
     <group>
-      {DISTRICTS.flatMap((district, districtIndex) =>
+      {DISTRICT_PEDESTRIAN_PATHS.flatMap((route, routeIndex) =>
         [0, 1].map((personIndex) => (
           <Pedestrian
-            key={district.id + "-ped-" + personIndex}
-            center={district.center}
-            phase={districtIndex * 1.7 + personIndex * Math.PI}
-            lane={personIndex === 0 ? -5.8 : 5.8}
-            color={PEDESTRIAN_COLORS[(districtIndex + personIndex) % PEDESTRIAN_COLORS.length]}
+            key={route.id + "-ped-" + personIndex}
+            path={route.points}
+            phase={routeIndex * 1.7 + personIndex * Math.PI}
+            color={PEDESTRIAN_COLORS[(routeIndex + personIndex) % PEDESTRIAN_COLORS.length]}
           />
         )),
       )}
