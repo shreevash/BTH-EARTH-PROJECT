@@ -14,6 +14,17 @@ export const WORLD_DISTRICT_ANCHORS: Record<string, WorldPoint> = {
   d7_gullwing_gateway: [930, 760],
 };
 
+// Keep the district beacon plinths in nearby plaza pockets, clear of road corridors.
+export const DISTRICT_BEACON_OFFSETS: Record<string, WorldPoint> = {
+  d1_meridian_core: [-10, -15],
+  d2_sunline_coast: [10, -10],
+  d3_lanternwick: [-10, -10],
+  d4_ironquay: [-10, 10],
+  d5_cedar_rise: [-10, 10],
+  d6_willowmere_reserve: [-10, -10],
+  d7_gullwing_gateway: [10, 10],
+};
+
 // World-space shoreline controls. These are deliberately irregular, not a circular island.
 export const MAINLAND_SHORELINE: WorldPoint[] = [
   [-1050,-650],[-980,-830],[-720,-900],[-350,-920],[0,-880],[330,-790],
