@@ -99,9 +99,11 @@ export default function App() {
     const input = inputRef.current;
     const keys = keysRef.current;
     const refreshMovement = () => {
+      const driving = useGameStore.getState().isDriving;
+      const backward = keys.has("KeyS") || keys.has("ArrowDown");
       input.moveX = Number(keys.has("KeyD") || keys.has("ArrowRight")) - Number(keys.has("KeyA") || keys.has("ArrowLeft"));
-      input.moveY = Number(keys.has("KeyW") || keys.has("ArrowUp"));
-      input.reverse = useGameStore.getState().isDriving && (keys.has("KeyS") || keys.has("ArrowDown"));
+      input.moveY = Number(keys.has("KeyW") || keys.has("ArrowUp")) - Number(!driving && backward);
+      input.reverse = driving && backward;
     };
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
