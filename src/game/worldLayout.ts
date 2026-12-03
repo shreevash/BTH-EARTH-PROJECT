@@ -46,6 +46,34 @@ export const DISTRICT_TREE_OFFSETS: Record<string, WorldPoint[]> = {
   d7_gullwing_gateway: [[-26, 25]],
 };
 
+// Pedestrians use dedicated footpaths away from arterial/local road corridors.
+export interface WorldPedestrianPath {
+  id: string;
+  districtId: string;
+  points: [WorldPoint, WorldPoint];
+}
+
+export const DISTRICT_PEDESTRIAN_PATHS: WorldPedestrianPath[] = [
+  { id: "P-MERIDIAN", districtId: "d1_meridian_core", points: [[-64, -12], [-8, -12]] },
+  { id: "P-SUNLINE", districtId: "d2_sunline_coast", points: [[592, -194], [648, -194]] },
+  { id: "P-LANTERNWICK", districtId: "d3_lanternwick", points: [[-534, 120], [-478, 120]] },
+  { id: "P-IRONQUAY", districtId: "d4_ironquay", points: [[356, 550], [412, 550]] },
+  { id: "P-CEDAR", districtId: "d5_cedar_rise", points: [[-708, 622], [-652, 622]] },
+  { id: "P-WILLOWMERE", districtId: "d6_willowmere_reserve", points: [[-784, -528], [-728, -528]] },
+  { id: "P-GULLWING", districtId: "d7_gullwing_gateway", points: [[938, 770], [994, 770]] },
+];
+
+// Two low-profile streetlights per footpath, outside both the walking line and road edges.
+export const DISTRICT_STREETLIGHT_OFFSETS: Record<string, WorldPoint[]> = {
+  d1_meridian_core: [[-68, -12], [-8, -16]],
+  d2_sunline_coast: [[-32, -14], [28, -18]],
+  d3_lanternwick: [[-68, -10], [-8, -14]],
+  d4_ironquay: [[-68, 10], [-8, 14]],
+  d5_cedar_rise: [[-32, 12], [28, 8]],
+  d6_willowmere_reserve: [[-68, -8], [-8, -12]],
+  d7_gullwing_gateway: [[8, 14], [64, 14]],
+};
+
 // World-space shoreline controls. These are deliberately irregular, not a circular island.
 export const MAINLAND_SHORELINE: WorldPoint[] = [
   [-1050,-650],[-980,-830],[-720,-900],[-350,-920],[0,-880],[330,-790],
