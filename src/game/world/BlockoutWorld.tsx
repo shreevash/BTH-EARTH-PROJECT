@@ -2,7 +2,7 @@ import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { DISTRICTS } from "../districts";
-import { AIRPORT_RUNWAY_POSITION, AIRPORT_TERMINAL_POSITION, BEACH_PIER_POSITION, CIVIC_LANDMARK_POSITION, DISTRICT_BUILDING_OFFSETS, GATEWAY_SHORELINE, MAINLAND_SHORELINE, MARKET_STALL_POSITION, NATURE_LAKE_POSITION, NORTH_NECK_SHORELINE, PORT_LANDMARK_POSITION, SUBURB_LOOKOUT_POSITION, WORLD_BRIDGE_SPANS, WORLD_LOCAL_ROADS } from "../worldLayout";
+import { AIRPORT_RUNWAY_POSITION, AIRPORT_TERMINAL_POSITION, BEACH_PIER_POSITION, CIVIC_LANDMARK_POSITION, DISTRICT_BUILDING_OFFSETS, GATEWAY_SHORELINE, MAINLAND_SHORELINE, MARKET_STALL_POSITION, NATURE_LAKE_POSITION, NORTH_NECK_SHORELINE, PORT_LANDMARK_POSITION, SUBURB_LOOKOUT_POSITION, WORLD_BRIDGE_SPANS, WORLD_LOCAL_ROADS, DISTRICT_CROSS_STREET_X_OFFSETS } from "../worldLayout";
 import { DELIVERY_MISSION } from "../missions/deliveryMission";
 import { DISTRICT_ROAD_PATHS } from "../roadNetwork";
 import { useGameStore } from "../store";
@@ -290,15 +290,15 @@ function DistrictLandmarks() {
       <instancedMesh ref={treeTrunks} args={[trunkGeometry, wood, layout.trunks.length]} />
       <instancedMesh ref={treeCanopies} args={[canopyGeometry, leafMaterial, layout.canopies.length]} />
       <group position={[CIVIC_LANDMARK_POSITION[0], 0, CIVIC_LANDMARK_POSITION[1]]}>
-        <mesh position={[0, 0.18, 18]}>
+        <mesh position={[0, 0.18, 28]}>
           <cylinderGeometry args={[8.5, 9.2, 0.36, 20]} />
           <meshStandardMaterial color="#b8b5a8" roughness={0.88} />
         </mesh>
-        <mesh position={[0, 0.4, 18]}>
+        <mesh position={[0, 0.4, 28]}>
           <cylinderGeometry args={[6.8, 6.8, 0.12, 20]} />
           <meshStandardMaterial color="#6e9c9b" roughness={0.25} metalness={0.12} />
         </mesh>
-        <mesh position={[0, 1.35, 18]}>
+        <mesh position={[0, 1.35, 28]}>
           <cylinderGeometry args={[0.7, 1.0, 1.8, 8]} />
           <meshStandardMaterial color="#c2ad83" roughness={0.72} />
         </mesh>
@@ -608,7 +608,11 @@ export function BlockoutWorld() {
       {DISTRICTS.map((district, index) => (
         <group key={district.id}>
           <RoadSegment from={[district.center[0] - 54, district.center[1]]} to={[district.center[0] + 54, district.center[1]]} width={8} />
-          <RoadSegment from={[district.center[0], district.center[1] - 54]} to={[district.center[0], district.center[1] + 54]} width={8} />
+          <RoadSegment
+            from={[district.center[0] + (DISTRICT_CROSS_STREET_X_OFFSETS[district.id] ?? 0), district.center[1] - 54]}
+            to={[district.center[0] + (DISTRICT_CROSS_STREET_X_OFFSETS[district.id] ?? 0), district.center[1] + 54]}
+            width={8}
+          />
           <DistrictBuildings districtId={district.id} districtIndex={index} center={district.center} />
           <Beacon position={[district.center[0], 0, district.center[1]]} color={district.color} />
         </group>

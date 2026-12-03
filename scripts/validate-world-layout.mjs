@@ -50,6 +50,8 @@ const mainland = readExport("MAINLAND_SHORELINE");
 const gateway = readExport("GATEWAY_SHORELINE");
 const neck = readExport("NORTH_NECK_SHORELINE");
 const bridges = readExport("WORLD_BRIDGE_SPANS");
+const crossStreetOffsets = readExport("DISTRICT_CROSS_STREET_X_OFFSETS");
+const fixedObstacles = readExport("WORLD_FIXED_OBSTACLES");
 const land = [mainland, gateway, neck];
 
 function assert(condition, message) {
@@ -132,6 +134,32 @@ for (const [districtId, offsets] of Object.entries(buildings)) {
   }
 }
 
+const districtCrossStreets = [];
+for (const [districtId, anchor] of Object.entries(anchors)) {
+  const x = anchor[0] + (crossStreetOffsets[districtId] ?? 0);
+  const z = anchor[1];
+  districtCrossStreets.push(
+    { id: "C-" + districtId + "-H", width: 8, points: [[x - 54, z], [x + 54, z]] },
+    { id: "C-" + districtId + "-V", width: 8, points: [[x, z - 54], [x, z + 54]] },
+  );
+}
+for (const street of districtCrossStreets) {
+  for (let segment = 1; segment < street.points.length; segment += 1) {
+    for (const [districtId, offsets] of Object.entries(buildings)) {
+      const anchor = anchors[districtId];
+      const districtIndex = Object.keys(anchors).indexOf(districtId);
+      for (let index = 0; index < offsets.length; index += 1) {
+        const [ox, oz] = offsets[index];
+        const width = 13 + ((districtIndex * 3 + index) % 4) * 3;
+        const depth = 12 + ((districtIndex + index * 2) % 3) * 3;
+        const rect = { x: anchor[0] + ox, z: anchor[1] + oz, width, depth };
+        assert(!segmentHitsRect(street.points[segment - 1], street.points[segment], rect, street.width / 2 + 0.75),
+          "District cross-street " + street.id + " overlaps " + districtId + " building #" + (index + 1));
+      }
+    }
+  }
+}
+
 const roadIds = new Set();
 const adjacency = new Map(Object.keys(anchors).map((id) => [id, []]));
 let roadSamples = 0;
@@ -186,6 +214,17 @@ for (const road of localRoads) {
   }
 }
 
+const allRoadSegments = [...roads, ...localRoads, ...districtCrossStreets];
+for (const road of allRoadSegments) {
+  for (let segment = 1; segment < road.points.length; segment += 1) {
+    for (const obstacle of fixedObstacles) {
+      const rect = { x: obstacle.x, z: obstacle.z, width: obstacle.width, depth: obstacle.depth };
+      assert(!segmentHitsRect(road.points[segment - 1], road.points[segment], rect, road.width / 2 + 0.75),
+        "Road " + road.id + " intersects fixed obstacle " + obstacle.id);
+    }
+  }
+}
+
 const visited = new Set();
 const queue = [Object.keys(anchors)[0]];
 while (queue.length) {
@@ -197,5 +236,5 @@ while (queue.length) {
 assert(visited.size === Object.keys(anchors).length, "District road graph is disconnected");
 
 console.log("World layout validation passed: " + roads.length + " arterials, " + localRoads.length +
-  " local roads, " + buildingCount + " building footprints, " + roadSamples +
+  " local roads, " + districtCrossStreets.length + " district cross-streets, " + buildingCount + " building footprints, " + roadSamples +
   " sampled road points, " + bridges.length + " bridge spans, " + visited.size + " connected districts.");
