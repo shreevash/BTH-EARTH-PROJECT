@@ -290,9 +290,13 @@ function assertStaticPointClear(point, radius, label) {
 }
 
 function assertSeparated(pointsA, pointsB, minimum, label) {
-  for (const a of pointsA) for (const b of pointsB) {
-    assert(Math.hypot(a.point[0] - b.point[0], a.point[1] - b.point[1]) >= minimum,
-      label + " are too close: " + a.id + " / " + b.id);
+  for (let indexA = 0; indexA < pointsA.length; indexA += 1) {
+    for (let indexB = 0; indexB < pointsB.length; indexB += 1) {
+      if (pointsA === pointsB && indexB <= indexA) continue;
+      const a = pointsA[indexA], b = pointsB[indexB];
+      assert(Math.hypot(a.point[0] - b.point[0], a.point[1] - b.point[1]) >= minimum,
+        label + " are too close: " + a.id + " / " + b.id);
+    }
   }
 }
 
