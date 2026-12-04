@@ -152,7 +152,7 @@ export function TouchControls({
           <div className="drive-right-controls" style={{ pointerEvents: paused ? "none" : "auto" }}>
             <div className="drive-utility-row">
               <button className="touch-button sprint-button drive-boost" disabled={paused}
-                onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); onSprint(true); }}
+                onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); onSprint(true); }}
                 onPointerUp={() => onSprint(false)} onPointerCancel={() => onSprint(false)}
                 onLostPointerCapture={() => onSprint(false)}>BOOST</button>
               {actionLabel && <button className="touch-button discover-button drive-exit" disabled={paused}
@@ -160,11 +160,11 @@ export function TouchControls({
             </div>
             <div className="drive-pedal-row">
               <button className="touch-button brake-button drive-pedal" disabled={paused}
-                onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); onBrake(true); }}
+                onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); onBrake(true); }}
                 onPointerUp={() => onBrake(false)} onPointerCancel={() => onBrake(false)}
                 onLostPointerCapture={() => onBrake(false)}>BRAKE</button>
               <button className="touch-button accelerator-button drive-pedal drive-gas" disabled={paused}
-                onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); onAccelerate(true); }}
+                onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); onAccelerate(true); }}
                 onPointerUp={() => onAccelerate(false)} onPointerCancel={() => onAccelerate(false)}
                 onLostPointerCapture={() => onAccelerate(false)}>GAS</button>
             </div>
