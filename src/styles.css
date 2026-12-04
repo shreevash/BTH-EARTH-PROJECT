@@ -295,3 +295,8 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 420px) {
   .drive-reverse { left: 9px; bottom: 96px; width: 54px; height: 43px; }
 }
+
+
+/* The touch layer is pointer-transparent; explicitly re-enable the driving controls. */
+.drive-right-controls,
+.drive-reverse { pointer-events: auto; }
